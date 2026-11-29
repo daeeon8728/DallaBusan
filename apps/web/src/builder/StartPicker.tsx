@@ -18,7 +18,7 @@ function SelectPoint({point,onPick}:{point:CoursePoint|null;onPick:(p:CoursePoin
 }
 export function StartPicker({locale,first,onPick,point,pointName,pointAddress}:{locale:Locale;first:CoursePoint;onPick:(p:CoursePoint,name?:string,address?:string)=>void;point:CoursePoint|null;pointName:string;pointAddress:string}){
  const c=myJourneyCopy(locale),[error,setError]=useState(false),[mapError,setMapError]=useState(false);
- const [expanded,setExpanded]=useState(true);
+ const [expanded,setExpanded]=useState(()=>!point);
  const mapFailure=useCallback(()=>setMapError(true),[]);
  function locate(){
    if(!navigator.geolocation){setError(true);return;}
