@@ -71,7 +71,7 @@ function Journey({course,locale,onNavigate}:{course:Course;locale:Locale;onNavig
      <div className="walk-actions"><button disabled={busy||request.pending} onClick={()=>void check('location')}>{c.check}</button><button disabled={busy||request.pending} onClick={()=>void check('manual')}>{c.manual}</button></div>
    </>}
    {savedVisit&&!request.pending&&<aside className="visit-saved" role="status"><strong>{c.saved} · {savedVisit}</strong>{active>=0&&<p><a href="#my-journey">{c.continueWalk} → {target.name}</a></p>}</aside>}
-   <ol>{course.steps.map((s,i)=>{const done=visits.find(v=>v.id===s.kind+':'+s.id);return <li key={s.kind+':'+s.id}>{i+1}. {s.name}{done&&<strong> · {done.method==='location'?common.locationRecord:common.manualRecord}</strong>}</li>;})}</ol>
+   <ol>{course.steps.map(s=>{const done=visits.find(v=>v.id===s.kind+':'+s.id);return <li key={s.kind+':'+s.id}>{s.name}{done&&<strong> · {done.method==='location'?common.locationRecord:common.manualRecord}</strong>}</li>;})}</ol>
    {active<0&&<div className="quest-earned" data-testid="my-route-badge"><BadgeMark earned/><h3>{c.complete}</h3><p>{visits.every(v=>v.method==='location')?common.locationRecord:common.manualRecord}</p></div>}
  </section>;
 }
