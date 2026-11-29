@@ -7,7 +7,7 @@ import { BadgeMark } from './BadgeMark.js';
 
 function MemberBadges({locale}:{locale:Locale}) {
   const c=communityCopy(locale),request=useGuideRequest('/api/community/quest/progress?locale='+locale,QuestProgressSchema);
-  return <section><h2>{c.badge}</h2>{request.pending?<p role="status">{c.loading}</p>:request.error?<button onClick={request.retry}>{c.retry}</button>:request.value?.badge?<div className="quest-earned"><BadgeMark earned={true}/><strong>{request.value.badge.name}</strong><p>{request.value.badge.method==='location'?c.locationRecord:c.manualRecord}</p><time>{request.value.badge.earnedAt.slice(0,10)}</time></div>:<p>{c.noBadge}</p>}</section>;
+  return <section><h2>{c.badge}</h2>{request.pending?<p role="status">{c.loading}</p>:request.error?<button onClick={request.retry}>{c.retry}</button>:request.value?.badge?<div className="quest-earned"><BadgeMark earned={true}/><strong>{request.value.badge.name}</strong><p>{request.value.badge.method==='location'?c.locationRecord:c.manualRecord}</p><time>{new Intl.DateTimeFormat(locale,{timeZone:'Asia/Seoul',dateStyle:'medium'}).format(new Date(request.value.badge.earnedAt))}</time></div>:<p>{c.noBadge}</p>}</section>;
 }
 export function AccountPage({locale,onNavigate}:{locale:Locale;onNavigate:(path:string)=>void}) {
   const c=communityCopy(locale),member=useMember();
