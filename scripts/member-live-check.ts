@@ -32,7 +32,7 @@ async function main(){
   if(!own.items.some(p=>p.id===post.id)||publicPosts.items.some(p=>p.id===post.id))throw Error('Post visibility is incorrect');
   await call('auth/logout','POST',{});authenticate(await call('auth/login','POST',{username,password}));
   if(QuestProgressSchema.parse((await call('quest/progress')).data).badge?.method!=='manual')throw Error('Badge lost after new login');
-  await call('posts/'+post.id,'DELETE');
+  await call('posts/'+post.id,'DELETE',{});
   await call('auth/account','DELETE',{password});registered=false;
   if(MemberSessionSchema.parse((await call('auth/session')).data).user)throw Error('Deleted account session remains active');
   console.log(JSON.stringify({origin,registration:'passed',login:'passed',logout:'passed',sessionPersistence:'passed',questBadge:'manual',postPrivacy:'pending-only',cleanup:'passed'}));

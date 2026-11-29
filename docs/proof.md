@@ -2094,3 +2094,9 @@ ZIP 크기13,584,275바이트, SHA-256:86a3e1dbc09c27b1102325fb37ecb7a7a0eef84cc
 - 의존성: 서버 @neondatabase/serverless1.2.2 정확 고정, 실제 PostgreSQL 의미 검사에 개발 전용 @electric-sql/pglite0.6.1/@types/emscripten1.41.6. 기존 PG 테스트 선언의 Emscripten 타입 누락은 공식 타입과 테스트 파일 참조로 해결했으며 skipLibCheck나 검사를 꺼서 숨기지 않았다. npm 감사 취약점0. 도메인/프런트에 DB 드라이버·자격증명을 넣지 않았다.
 - 검증: 새 실제 SQL 통합8개와 기존 SQLite 통합8개 통과. 회원 HTTP 비동기 흐름·임시 인스턴스 재생성 후 영구 기록·원자 복구/세션 폐기·소유권/승인 대기·요청 제한·초기화 장애/비밀 비노출을 확인했다. 전체56파일501개 통과(종료0). lint/typecheck/build 종료0, check:providers207개 통과. 이후 SQLite 중복 가입 보호 보완 후 관련16개를 다시 통과했다. 빌드의 기존 Zod/Leaflet 크기·SQLite 실험 경고는 남는다.
 - 실연동 준비: scripts/member-live-check.ts는 공식 주소 두 곳만 허용하고 임시 계정을 만들어 가입/로그인/로그아웃/다시 로그인/수동 배지/미승인 글 비공개를 검사한 뒤 그 계정과 글만 삭제한다. 토큰·비밀번호·복구 코드·다른 사용자 글은 출력하지 않는다. 운영 배포와 실제 검사 결과는 아래 후속 기록으로 구분한다.
+
+### 운영 실연동 확인 (2026-11-30)
+- 코드321d887의 Vercel 운영 배포 C31ZBcRpBuj6nTGB6e5RWfBnUJER 성공. dallabusan.com/api/community/auth/session enabled:true 확인.
+- 실제 운영 임시 계정으로 가입/잘못된 비밀번호 거부/로그아웃/로그인/세션 유지/수동 퀘스트 배지/재로그인 후 배지 유지/승인 대기 글 소유자만 열람/글 삭제/계정 삭제 전부 통과. 임시 자료 정리 완료. 실제 위치 인증을 수행했다는 의미는 아니다.
+- 첫 실검사의 빈 JSON DELETE 요청이400으로 거부되어 검사 스크립트에 빈 객체 본문을 명시했다. 첫 임시 계정은 실패 정리에서 삭제됐고 수정 후 전체 실검사가 성공했다.
+- https://dallabusan.com/ads.txt HTTP200, google.com, pub-9707649247569634, DIRECT, f08c47fec0942fa0 정확 일치. 기존 파일을 유지했으며 중복 추가하지 않았다. 광고 심사/승인을 의미하지 않는다.
