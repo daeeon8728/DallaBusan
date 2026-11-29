@@ -2,6 +2,7 @@ export interface WorkerEnv {
   ASSETS: {fetch(request:Request):Promise<Response>};
   API_ORIGIN:string;
   GOOGLE_MAPS_EMBED_API_KEY?:string;
+  COMMUNITY_PROXY_ENABLED?:string;
 }
 export function apiOrigin(env:WorkerEnv,incoming:URL){
  const target=new URL(env.API_ORIGIN);

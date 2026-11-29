@@ -1,0 +1,238 @@
+{
+  "id": "choryang",
+  "version": "2026-11-28-v1",
+  "sourceReviewedOn": "2026-11-28",
+  "fieldValidation": "not-performed",
+  "sourceUrl": "https://www.bsdonggu.go.kr/tour/index.donggu?menuCd=DOM_000000307001002001",
+  "title": {
+    "ko": "초량, 골목 끝에서 부산을 찾다",
+    "en": "Discover Choryang, one alley at a time",
+    "ja": "草梁の路地で釜山を発見",
+    "zh-CN": "走进草梁巷弄，发现釜山",
+    "zh-TW": "走進草梁巷弄，發現釜山"
+  },
+  "intro": {
+    "ko": "옛 백제병원에서 168계단과 김민부전망대까지. 관찰 미션 3개로 동네 이야기를 발견하세요.",
+    "en": "Explore the former Baekje Hospital, 168 Stairs and Kim Min-bu Observatory through three observation missions.",
+    "ja": "旧百済病院、168階段、金敏夫展望台で3つの観察ミッションに挑戦。",
+    "zh-CN": "在旧百济医院、168阶梯和金敏夫展望台完成三个观察任务。",
+    "zh-TW": "在舊百濟醫院、168階梯和金敏夫展望台完成三個觀察任務。"
+  },
+  "notice": {
+    "ko": "공개 자료 기반 시범 퀘스트이며 현장 답사는 아직입니다. 계단·경사가 있습니다. 밝은 시간에 안전한 공개 보행 공간에서 멈춰 참여하세요. 접근·승강기 운행은 방문 전 확인하세요. 구매 없이 완료할 수 있습니다.",
+    "en": "Pilot based on public sources; not field-tested. Steep stairs and slopes. Stop in safe public walking areas in daylight. Check access and lift operation before visiting. No purchase required.",
+    "ja": "公開資料に基づく試行版で、現地未確認です。急な階段・坂があります。日中、安全な公共の歩行空間で立ち止まって参加し、通行・昇降機の運行を事前に確認してください。購入は不要です。",
+    "zh-CN": "公开资料试行版，尚未实地核查。有陡坡和台阶。请白天在安全公共步行区域停下参与，出发前确认通行和电梯运行情况。无需消费。",
+    "zh-TW": "公開資料試行版，尚未實地核查。有陡坡和階梯。請白天在安全公共步行區域停下參與，出發前確認通行和電梯運行情況。無需消費。"
+  },
+  "badgeName": {
+    "ko": "초량 골목 발견자",
+    "en": "Choryang Alley Explorer",
+    "ja": "草梁路地の発見者",
+    "zh-CN": "草梁巷弄探索者",
+    "zh-TW": "草梁巷弄探索者"
+  },
+  "foodId": "1475",
+  "foodNote": {
+    "ko": "명란브랜드연구소: 코스 주변 식사·휴식 후보입니다. 공식 안내와 기존 수집본의 메뉴·영업시간이 달라 현재 제공 여부는 직접 확인하세요. 현지인 인증·제휴 혜택·영업 중 보장은 없습니다.",
+    "en": "Myeongran Brand Institute is a nearby food/rest candidate. Current menus and hours differ between sources; confirm directly. No local endorsement, discount or live availability is claimed.",
+    "ja": "明太子ブランド研究所は食事・休憩候補です。資料間でメニュー・時間が異なるため直接確認してください。地元認証や特典、営業中の保証はありません。",
+    "zh-CN": "明太鱼子品牌研究所是餐饮休息候选。资料中的菜单和时间不同，请直接确认。不代表本地人认证、优惠或实时营业。",
+    "zh-TW": "明太魚子品牌研究所是餐飲休息候選。資料中的菜單和時間不同，請直接確認。不代表在地人認證、優惠或即時營業。"
+  },
+  "steps": [
+    {
+      "id": "baekje",
+      "names": {
+        "ko": "구 백제병원",
+        "en": "Former Baekje Hospital",
+        "ja": "旧百済病院",
+        "zh-CN": "旧百济医院",
+        "zh-TW": "舊百濟醫院"
+      },
+      "address": "부산 동구 중앙대로209번길 16",
+      "coordinates": {
+        "lat": 35.116383,
+        "lng": 129.03917
+      },
+      "coordinateSourceUrl": "https://www.data.go.kr/data/15063481/openapi.do",
+      "sourceUrl": "https://www.bsdonggu.go.kr/tour/index.donggu?menuCd=DOM_000000307001002001",
+      "questions": {
+        "ko": "이 건물은 처음에 어떤 곳이었을까요?",
+        "en": "What was this building originally?",
+        "ja": "この建物は元々何でしたか？",
+        "zh-CN": "这座建筑最初是什么？",
+        "zh-TW": "這座建築最初是什麼？"
+      },
+      "choices": [
+        {
+          "id": "0",
+          "texts": {
+            "ko": "병원",
+            "en": "A hospital",
+            "ja": "病院",
+            "zh-CN": "医院",
+            "zh-TW": "醫院"
+          }
+        },
+        {
+          "id": "1",
+          "texts": {
+            "ko": "역",
+            "en": "A station",
+            "ja": "駅",
+            "zh-CN": "车站",
+            "zh-TW": "車站"
+          }
+        },
+        {
+          "id": "2",
+          "texts": {
+            "ko": "등대",
+            "en": "A lighthouse",
+            "ja": "灯台",
+            "zh-CN": "灯塔",
+            "zh-TW": "燈塔"
+          }
+        }
+      ],
+      "answer": "0",
+      "stories": {
+        "ko": "건물 바깥에서 옛 흔적을 살펴보세요. 동구청은 옛 병원의 외형을 살린 공간으로 소개합니다.",
+        "en": "Notice the old exterior. Dong-gu describes a space preserving the former hospital building.",
+        "ja": "建物の外観に昔の面影を探してみましょう。",
+        "zh-CN": "观察建筑外观保留的旧时痕迹。",
+        "zh-TW": "觀察建築外觀保留的舊時痕跡。"
+      }
+    },
+    {
+      "id": "stairs",
+      "names": {
+        "ko": "168계단",
+        "en": "168 Stairs",
+        "ja": "168階段",
+        "zh-CN": "168阶梯",
+        "zh-TW": "168階梯"
+      },
+      "address": "부산 동구 영초길191번길 9-2 인근",
+      "coordinates": {
+        "lat": 35.1170894046269,
+        "lng": 129.03533581582
+      },
+      "coordinateSourceUrl": "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=68412",
+      "sourceUrl": "https://www.bsdonggu.go.kr/tour/index.donggu?menuCd=DOM_000000307001002001",
+      "questions": {
+        "ko": "관광명소가 되기 전, 누구의 길이었을까요?",
+        "en": "Whose everyday route was this before tourism?",
+        "ja": "観光地になる前は誰の生活の道でしたか？",
+        "zh-CN": "成为景点前，这是谁的日常道路？",
+        "zh-TW": "成為景點前，這是誰的日常道路？"
+      },
+      "choices": [
+        {
+          "id": "0",
+          "texts": {
+            "ko": "마을 주민",
+            "en": "Local residents",
+            "ja": "地域の住民",
+            "zh-CN": "当地居民",
+            "zh-TW": "當地居民"
+          }
+        },
+        {
+          "id": "1",
+          "texts": {
+            "ko": "경주 선수",
+            "en": "Racing drivers",
+            "ja": "レーサー",
+            "zh-CN": "赛车手",
+            "zh-TW": "賽車手"
+          }
+        },
+        {
+          "id": "2",
+          "texts": {
+            "ko": "공항 이용객",
+            "en": "Air passengers",
+            "ja": "航空旅客",
+            "zh-CN": "航空旅客",
+            "zh-TW": "航空旅客"
+          }
+        }
+      ],
+      "answer": "0",
+      "stories": {
+        "ko": "주민들이 오르내리던 생활의 길입니다. 계단 완등은 미션 조건이 아닙니다. 주민 통행을 배려하세요.",
+        "en": "This was a daily route for residents. Climbing every stair is not required. Keep the path clear.",
+        "ja": "住民の生活の道です。全段を登る必要はありません。通行を妨げないでください。",
+        "zh-CN": "这里曾是居民的生活道路，无需爬完所有台阶，请勿阻挡通行。",
+        "zh-TW": "這裡曾是居民的生活道路，無需爬完所有階梯，請勿阻擋通行。"
+      }
+    },
+    {
+      "id": "view",
+      "names": {
+        "ko": "김민부전망대",
+        "en": "Kim Min-bu Observatory",
+        "ja": "金敏夫展望台",
+        "zh-CN": "金敏夫展望台",
+        "zh-TW": "金敏夫展望台"
+      },
+      "address": "부산 동구 영초윗길26번길 14",
+      "coordinates": {
+        "lat": 35.1176995,
+        "lng": 129.0353474
+      },
+      "coordinateSourceUrl": "https://ger.clubrichtour.co.kr/bbs/board.php?bo_table=public_trrsrt&wr_id=679",
+      "sourceUrl": "https://www.bsdonggu.go.kr/tour/index.donggu?menuCd=DOM_000000307001002001",
+      "questions": {
+        "ko": "가장 기억에 남는 풍경을 골라보세요.",
+        "en": "Which scene will you remember?",
+        "ja": "心に残った風景を選んでください。",
+        "zh-CN": "选择最难忘的风景。",
+        "zh-TW": "選擇最難忘的風景。"
+      },
+      "choices": [
+        {
+          "id": "0",
+          "texts": {
+            "ko": "항구",
+            "en": "The harbor",
+            "ja": "港",
+            "zh-CN": "港口",
+            "zh-TW": "港口"
+          }
+        },
+        {
+          "id": "1",
+          "texts": {
+            "ko": "골목",
+            "en": "The alleys",
+            "ja": "路地",
+            "zh-CN": "巷弄",
+            "zh-TW": "巷弄"
+          }
+        },
+        {
+          "id": "2",
+          "texts": {
+            "ko": "지붕",
+            "en": "The rooftops",
+            "ja": "屋根",
+            "zh-CN": "屋顶",
+            "zh-TW": "屋頂"
+          }
+        }
+      ],
+      "answer": "-1",
+      "stories": {
+        "ko": "김민부 시인을 기리는 전망대입니다. 선택한 풍경을 기억하고 잠깐 쉬어가세요.",
+        "en": "This viewpoint commemorates poet Kim Min-bu. Take a quiet break and remember your chosen scene.",
+        "ja": "詩人・金敏夫を記念する展望台です。静かに休憩しましょう。",
+        "zh-CN": "这里纪念诗人金敏夫，请安静休息并记住所选风景。",
+        "zh-TW": "這裡紀念詩人金敏夫，請安靜休息並記住所選風景。"
+      }
+    }
+  ],
+  "foodSourceHash": "04a149eb911d74ddba9b2c5304b3bcd08b8491c8cbf68f04b0b11fcff030aadf"
+}

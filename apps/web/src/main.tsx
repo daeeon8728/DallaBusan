@@ -1,3 +1,5 @@
+import {MemberProvider} from './community/MemberProvider.js';
+import './community/community.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.js';
@@ -8,6 +10,8 @@ import './offer-dialog.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Application root is missing.');
-createRoot(root).render(<StrictMode><SiteSettingsProvider><ExchangeProvider><App /></ExchangeProvider></SiteSettingsProvider></StrictMode>);
+createRoot(root).render(<StrictMode><SiteSettingsProvider><ExchangeProvider><MemberProvider><App /></MemberProvider></ExchangeProvider></SiteSettingsProvider></StrictMode>);
 
 import './travel-tools.css';
+
+import './styles/redesign.css';

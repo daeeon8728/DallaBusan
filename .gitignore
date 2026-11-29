@@ -49,3 +49,6 @@ docs/design/*/
 .dev.vars
 .dev.vars.*
 var/cloudflare-build/
+
+# Local ad exports, licensed source footage and speech model weights.
+var/media/

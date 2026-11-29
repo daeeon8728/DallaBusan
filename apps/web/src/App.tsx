@@ -1,3 +1,6 @@
+import {QuestPage} from './community/QuestPage.js';
+import {AccountPage} from './community/AccountPage.js';
+import {communityCopy} from './community/copy.js';
 import {HomeLayout} from './admin/SiteSettings.js';
 import {BuilderPage} from './builder/BuilderPage.js';
 import {BuilderLink} from './builder/BuilderLink.js';
@@ -6,7 +9,7 @@ import {HomeCourses} from './HomeCourses.js';
 import {getHomeCourseCopy} from './i18n/home-courses.js';
 import {TravelToolsPage,TravelToolsLink} from './TravelTools.js';
 import { CoursesPage } from './courses/CoursesPage.js';
-import { RecommendationDialog } from './campaigns/RecommendationDialog.js';
+
 import { getCourseCopy } from './i18n/courses.js';
 import { Promotions } from './Promotions.js';
 import { ExchangeNotice } from './currency/Price.js';
@@ -22,6 +25,7 @@ import { getPublicGuideCopy } from './i18n/public-guides.js';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { LocaleSchema, OfferQuerySchema, OffersResponseSchema, type Locale, type OfferCategory, type OffersResponse, type PublicOffer } from '@trip-fit/domain';
 import { getCopy, LANGUAGE_OPTIONS, readUiLocale } from './i18n/index.js';
+import { rememberUiLocale } from './i18n/locale.js';
 import { Icon, OfferCard, OfferDialog } from './Offer.js';
 import { DestinationPage, DestinationResults, MonthlyDestinations } from './Destinations.js';
 import { getGuideCopy } from './i18n/guide.js';
@@ -72,6 +76,7 @@ export default function App() {
   }, []);
   useEffect(() => {
     if (isCourses || route === '/food' || route.startsWith('/food/') || route === '/recommended' || route.startsWith('/recommended/')) { const url=new URL(window.location.href); if(url.searchParams.get('locale')!==locale&&(!isCourses||route.startsWith('/courses/inspiration'))) { url.searchParams.delete('district'); url.searchParams.delete('category'); url.searchParams.delete('page'); } url.searchParams.set('locale',locale); window.history.replaceState(null,'',url.pathname+url.search); return; }
+    if(route==='/account'||route==='/quests'||route==='/quests/choryang'){const target=new URL(window.location.href);target.searchParams.set('locale',locale);window.history.replaceState(null,'',target.pathname+target.search);return;}
     if(route==='/build-your-day'){const target=new URL(window.location.href);target.searchParams.set('locale',locale);window.history.replaceState(null,'',target.pathname+target.search);return;}
     if(route==='/travel-tools'){const target=new URL(window.location.href);target.searchParams.set('locale',locale);if(target.searchParams.get('section')!=='flights')target.searchParams.delete('section');window.history.replaceState(null,'',target.pathname+target.search);return;}
     if (route.startsWith('/places/') || route === '/saved' || route === '/cart' || route === '/travel-tools') { window.history.replaceState(null,'',route+'?locale='+locale); return; }
@@ -108,10 +113,10 @@ export default function App() {
   return <>
     <a className="skip-link" href="#main">{copy.skip}</a>
     <header className="site-header"><a className="brand" href={'/?locale='+locale} aria-label="dallaBusan"><img src="/brand/dallabusan-logo.png" alt="dallaBusan" width="1254" height="1254" /></a><span className="header-tagline">{copy.tagline}</span><nav className="header-nav" aria-label={guide.navigation}><a href={'/?locale='+locale} onClick={event => { if (!event.ctrlKey && !event.metaKey) { event.preventDefault(); navigate("/"); } }}>{guide.home}</a><a href={'/search?locale='+locale} aria-current={route === "/search" ? "page" : undefined} onClick={event => { if (!event.ctrlKey && !event.metaKey) { event.preventDefault(); navigate("/search"); } }}>{guide.searchTitle}</a><a href={'/courses?locale='+locale} data-testid="courses-nav" aria-current={isCourses?'page':undefined} onClick={event=>{if(!event.ctrlKey&&!event.metaKey){event.preventDefault();navigate('/courses');}}}>{courseCopy.nav}</a><a href={'/food?locale='+locale} aria-current={guideKind==='food'?'page':undefined} onClick={event=>{if(!event.ctrlKey&&!event.metaKey){event.preventDefault();navigate('/food');}}}>{publicGuide.food}</a><a href={'/recommended?locale='+locale} data-testid="recommended-nav" aria-current={guideKind==='recommended'?'page':undefined} onClick={event=>{if(!event.ctrlKey&&!event.metaKey){event.preventDefault();navigate('/recommended');}}}>{publicGuide.recommended}</a><a href={'/saved?locale='+locale} aria-current={route==='/saved'?'page':undefined} data-testid="saved-nav" onClick={event=>{if(!event.ctrlKey&&!event.metaKey){event.preventDefault();navigate('/saved');}}}>{savedCopy.nav}<span className="saved-count" aria-live="polite">{saved.entries.length}</span></a></nav>
-      <div className="header-actions"><CartNav locale={locale} onNavigate={navigate}/><label className="language-select"><span aria-hidden="true">◎</span><span className="sr-only">{copy.language}</span><select aria-label={copy.language} value={locale} onChange={event => updateFilter(() => setLocale(LocaleSchema.parse(event.target.value)))}>{LANGUAGE_OPTIONS.map(item => <option key={item.locale} value={item.locale}>{item.label}</option>)}</select></label></div>
+      <div className="header-actions"><a data-testid="quest-nav" href={'/quests/choryang?locale='+locale} onClick={event=>{if(!event.ctrlKey&&!event.metaKey){event.preventDefault();navigate('/quests/choryang');}}}>{communityCopy(locale).quests}</a><a data-testid="member-nav" href={'/account?locale='+locale} onClick={event=>{if(!event.ctrlKey&&!event.metaKey){event.preventDefault();navigate('/account');}}}>{communityCopy(locale).account}</a><CartNav locale={locale} onNavigate={navigate}/><label className="language-select"><span aria-hidden="true">◎</span><span className="sr-only">{copy.language}</span><select aria-label={copy.language} value={locale} onChange={event => { const chosen = LocaleSchema.parse(event.target.value); rememberUiLocale(chosen); updateFilter(() => setLocale(chosen)); }}>{LANGUAGE_OPTIONS.map(item => <option key={item.locale} value={item.locale}>{item.label}</option>)}</select></label></div>
     </header>
     <main id="main"><SavedNotice locale={locale}/><CartNotice locale={locale}/>
-    {route==='/build-your-day'?<BuilderPage locale={locale} onNavigate={navigate} onOpen={setSelected}/>:route==='/travel-tools'?<TravelToolsPage locale={locale} onNavigate={navigate} onOpen={setSelected}/>:isCourses ? <CoursesPage onOpen={setSelected} key={route+locale+navigationVersion+window.location.search} route={route} locale={locale} onNavigate={navigate}/> : route === "/cart" ? <CartPage locale={locale} onNavigate={navigate} onOpen={setSelected}/> : route === "/saved" ? <SavedPage locale={locale} onNavigate={navigate} onOpen={setSelected}/> : guideKind ? route.split("/")[2] ? <PublicGuideDetail key={route+locale} kind={guideKind} id={route.split("/")[2]??""} locale={locale} onNavigate={navigate}/> : <PublicGuideList key={route+locale+attempt} kind={guideKind} locale={locale} onNavigate={navigate}/> : route.startsWith("/places/") ? <DestinationPage slug={route.split("/")[2] ?? ""} locale={locale} onNavigate={navigate} onOpen={setSelected} /> : <HomeLayout active={route==='/'}>
+    {route==='/quests'||route==='/quests/choryang'?<QuestPage key={route+locale} locale={locale} onNavigate={navigate}/>:route==='/account'?<AccountPage key={locale} locale={locale} onNavigate={navigate}/>:route==='/build-your-day'?<BuilderPage locale={locale} onNavigate={navigate} onOpen={setSelected}/>:route==='/travel-tools'?<TravelToolsPage locale={locale} onNavigate={navigate} onOpen={setSelected}/>:isCourses ? <CoursesPage onOpen={setSelected} key={route+locale+navigationVersion+window.location.search} route={route} locale={locale} onNavigate={navigate}/> : route === "/cart" ? <CartPage locale={locale} onNavigate={navigate} onOpen={setSelected}/> : route === "/saved" ? <SavedPage locale={locale} onNavigate={navigate} onOpen={setSelected}/> : guideKind ? route.split("/")[2] ? <PublicGuideDetail key={route+locale} kind={guideKind} id={route.split("/")[2]??""} locale={locale} onNavigate={navigate}/> : <PublicGuideList key={route+locale+attempt} kind={guideKind} locale={locale} onNavigate={navigate}/> : route.startsWith("/places/") ? <DestinationPage slug={route.split("/")[2] ?? ""} locale={locale} onNavigate={navigate} onOpen={setSelected} /> : <HomeLayout active={route==='/'}>
       {route==='/'&&<HomeCourses key={'home-courses:'+locale} locale={locale} onNavigate={navigate}/>}
       <section data-home-section="search" className={route === "/search" ? "hero search-hero" : "hero home-secondary-search"} aria-labelledby="hero-title">
         <div className="hero-background" /><div className="hero-shade" />
@@ -147,7 +152,7 @@ export default function App() {
     </main>
     <footer className="site-footer section-wrap"><div className="footer-brand"><a className="brand" href={'/?locale='+locale} aria-label="dallaBusan"><img src="/brand/dallabusan-logo.png" alt="dallaBusan" width="1254" height="1254" loading="lazy" /></a><p>{copy.tagline}</p></div><div className="footer-information"><BuilderLink locale={locale} onNavigate={navigate}/><TravelToolsLink locale={locale} onNavigate={navigate}/><p>{copy.disclosure}</p><p>{copy.readOnly}</p><p data-testid="pricing-notice">{copy.pricingNotice}</p>{data && <a href={'mailto:'+data.contactEmail}>{copy.contact} · {data.contactEmail}</a>}<details><summary>{copy.photoCredits}</summary><p><a href="https://commons.wikimedia.org/wiki/File:Gwangalli_Beach.jpg" target="_blank" rel="noreferrer">Gwangalli Beach — Chelsea Hicks</a> · <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noreferrer">CC BY 2.0</a> · cropped for display.</p><p><a href="https://commons.wikimedia.org/wiki/File:Gamcheon_Culture_Village.jpg" target="_blank" rel="noreferrer">Gamcheon Culture Village — Bernard Gagnon</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noreferrer">CC0</a> · cropped for display.</p><p><a href="/review-assets/credits.json" target="_blank" rel="noreferrer">{copy.photoCredits} ↗</a></p></details><span>© {new Date().getFullYear()} dallaBusan</span></div></footer>
     <ExchangeNotice locale={locale}/>
-    {route==='/'&&<RecommendationDialog locale={locale} eligible={state==='ready'} onNavigate={navigate}/>}
+
     <OfferDialog offer={selected} locale={locale} onClose={() => setSelected(null)} />
   </>;
 }

@@ -1,0 +1,40 @@
+import type {Locale} from '@trip-fit/domain';
+const index:Record<Locale,number>={ko:0,en:1,ja:2,'zh-CN':3,'zh-TW':4};
+export function discoveryCopy(locale:Locale){
+ const t=(...s:[string,string,string,string,string])=>s[index[locale]]??s[1];
+ return {
+  title:t('똑같은 부산 말고, 나다운 부산.','Less checklist. More your Busan.','いつもの釜山より、自分らしい釜山。','不一样的釜山，合你心意。','不一樣的釜山，合你心意。'),
+  intro:t('코스를 고르고, 마음에 드는 장소만 남기세요. 골목의 이야기는 직접 걸으며 발견하고요.','Find a course, keep the stops you love, and discover a neighbourhood story along the way.','コースを選び、好きな場所だけ残して。街を歩きながら物語を見つけましょう。','选择路线，留下喜欢的地点，再用街区任务发现沿途故事。','選擇路線，留下喜歡的地點，再用街區任務發現沿途故事。'),
+  finder:t('내 취향 부산 찾기','Find my Busan','自分の釜山を探す','寻找我的釜山','尋找我的釜山'),
+  theme:t('누구와 떠나나요?','Your travel mood','旅のスタイル','旅行风格','旅行風格'),
+  time:t('장소에서 보낼 시간','Time at the stops','滞在時間','景点停留时间','景點停留時間'),
+  move:t('이동 방식','Getting around','移動手段','出行方式','出行方式'),
+  any:t('상관없어요','Any','指定なし','不限','不限'),
+  short:t('3시간 이하 · 가볍게','Up to 3 hours · a little escape','3時間以内・気軽に','3小时以内·轻松游','3小時以內·輕鬆遊'),
+  long:t('3시간 초과 · 여유롭게','Over 3 hours · take your time','3時間超・ゆっくり','超过3小时·慢慢游','超過3小時·慢慢遊'),
+  note:t('시간은 장소별 제안 체류시간의 합계이며 이동·대기는 별도예요.','Time adds suggested visits only; travel and queues are extra.','時間は推奨滞在時間の合計です。移動・待ち時間は別です。','仅合计建议停留时间，不含交通和排队。','僅合計建議停留時間，不含交通和排隊。'),
+  promise:t('여행 준비부터 골목 탐험까지','From a first idea to an alley adventure','旅の準備から街歩きまで','从规划到街区探索','從規劃到街區探索'),
+  remix:t('좋아하는 장소만, 내 코스로','Keep what you love. Make it yours.','好きな場所だけ、マイコースに','喜欢的地点，组成我的路线','喜歡的地點，組成我的路線'),
+  remixIntro:t('체크를 해제해 장소를 빼보세요. 원래 코스는 그대로 두고 내 여행에 선택한 장소만 추가해요.','Uncheck a stop to leave it out. Add your selection to your day while keeping this original course intact.','不要な場所のチェックを外して、自分の旅に追加。元のコースは変わりません。','取消不想去的地点，加入自己的旅行。原路线保持不变。','取消不想去的地點，加入自己的旅行。原路線保持不變。'),
+  add:t('선택한 장소를 내 여행에 추가','Add selected stops to my day','選んだ場所をマイ旅行に追加','将所选地点加入旅行','將所選地點加入旅行'),
+  open:t('내 여행 확인하기','Open my day','マイ旅行を見る','查看我的旅行','查看我的旅行'),
+  saved:t('내 여행에 추가했어요. 아래에서 이어서 순서를 바꿔보세요.','Added to your day. Continue to arrange your stops.','追加しました。マイ旅行で順番を調整できます。','已加入旅行，可继续调整顺序。','已加入旅行，可繼續調整順序。'),
+  duplicate:t('선택한 장소가 이미 내 여행에 있어요.','These stops are already in your day.','選んだ場所はすでに追加されています。','所选地点已在旅行中。','所選地點已在旅行中。'),
+  limit:t('내 여행은 최대 12곳이에요. 기존 장소를 확인한 뒤 다시 추가해 주세요.','Your day can hold 12 stops. Review existing stops before adding more.','最大12か所です。既存の場所を確認してください。','最多12处，请先检查已有地点。','最多12處，請先檢查已有地點。'),
+  storage:t('기기에 저장하지 못했어요. 내 여행에서 미저장 초안을 확인하고 다시 저장해 주세요.','Could not save on this device. Open your day to review the unsaved draft and retry.','端末に保存できません。マイ旅行で下書きを確認して再試行してください。','设备保存失败，请在我的旅行中查看草稿并重试。','裝置儲存失敗，請在我的旅行中查看草稿並重試。'),
+  routeNote:t('장소를 바꾸면 기존 도로 경로는 적용되지 않아요. 내 여행에서는 선택 순서의 참고선을 보여드려요.','Changing stops does not reuse the original road route. Your day shows a reference line in your chosen order.','変更後は元の道路経路を使わず、選択順の参考線を表示します。','修改后不沿用原道路路线，仅显示选择顺序参考线。','修改後不沿用原道路路線，僅顯示選擇順序參考線。'),
+  why:t('달라부산에서 여행이 달라지는 순간','A little different, from the first stop','釜山の旅が変わるきっかけ','让旅行不一样的理由','讓旅行不一樣的理由'),
+  one:t('취향에 맞게 바꾸는 코스','Courses you can make your own','好みに合わせるコース','随心调整路线','隨心調整路線'),
+  oneText:t('남들이 정한 코스를 그대로 따를 필요 없어요. 원하는 장소만 골라 순서를 바꿔보세요.','Keep the places that interest you and arrange them in your own order.','気になる場所だけ選んで、好きな順番に並べましょう。','只留喜欢的地点，按自己的顺序排列。','只留喜歡的地點，按自己的順序排列。'),
+  two:t('걷다 보면 쌓이는 부산 이야기','Stories you discover on the way','歩いて見つける釜山の物語','边走边发现釜山故事','邊走邊發現釜山故事'),
+  twoText:t('초량의 작은 미션을 풀고 나만의 탐방 배지를 모아보세요.','Try the Choryang missions and collect your own exploration badge.','草梁のミッションに挑戦し、探訪バッジを集めましょう。','完成草梁小任务，收集探索徽章。','完成草梁小任務，收集探索徽章。'),
+  three:t('그 코스를 다녀온 사람의 꿀팁','Tips attached to the actual course','そのコースを歩いた人のヒント','这条路线上的真实经验','這條路線上的真實經驗'),
+  threeText:t('코스마다 날짜가 있는 후기와 꿀팁을 남기고, 승인된 여행 경험을 함께 나눠요.','Share a dated note or tip on a course and browse approved traveler contributions.','コースごとに訪問日のある体験を投稿し、承認済みの情報を共有。','按路线分享带到访日期的心得，浏览审核后的经验。','按路線分享帶到訪日期的心得，瀏覽審核後的經驗。'),
+  quest:t('초량 골목 탐험','Choryang alley adventure','草梁の路地探訪','草梁街巷探索','草梁街巷探索'),
+  questText:t('옛 백제병원에서 168계단, 김민부전망대까지. 세 가지 미션으로 동네를 새롭게 만나요.','Former Baekje Hospital, 168 Stairs and Kim Min-bu Observatory. Three missions, a fresh look at the neighbourhood.','旧百済病院、168階段、金敏夫展望台へ。3つのミッションで街を再発見。','从旧百济医院到168阶梯和金敏夫展望台，用三个任务重新认识街区。','從舊百濟醫院到168階梯和金敏夫展望台，用三個任務重新認識街區。'),
+  start:t('퀘스트 살펴보기','Explore the quest','クエストを見る','查看任务','查看任務'),
+  pilot:t('시범 퀘스트 · 3개 미션 · 수동 기록 가능','Pilot quest · 3 missions · manual journal available','試験クエスト・3ミッション・手動記録も可能','试行任务·3个任务·可手动记录','試行任務·3個任務·可手動紀錄'),
+  all:t('조건에 맞는 코스','Courses matching your choices','条件に合うコース','符合条件的路线','符合條件的路線'),
+  empty:t('이 조건에 맞는 코스가 없어요. 시간이나 이동 방식을 바꿔보세요.','No course matches these choices. Try another time or travel mode.','条件に合うコースがありません。時間や移動手段を変えてください。','没有符合条件的路线，请调整时间或出行方式。','沒有符合條件的路線，請調整時間或出行方式。'),
+ };
+}

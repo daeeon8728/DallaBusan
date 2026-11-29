@@ -6,15 +6,16 @@ test.beforeEach(async ({ context,page }) => {
   await context.route('**/*', route => {
     const url = new URL(route.request().url());
     if (['127.0.0.1','localhost'].includes(url.hostname) || url.protocol === 'data:') return route.continue();
+    if (route.request().resourceType() === 'script') return route.fulfill({contentType:'application/javascript',body:'/* External script mock. */'});
     if (route.request().resourceType() === 'image') return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><rect width="600" height="400" fill="#8dc6d8"/></svg>'});
     return route.fulfill({status:200,body:'External source mock'});
   });
 });
 
-test('first English visit uses corrected collage and two working buttons; Close persists only this tab', async ({page,context},testInfo) => {
+test('course guide opens only on request and Close preserves an unobstructed visit', async ({page,context},testInfo) => {
   const errors:string[]=[]; page.on('pageerror',e=>errors.push(e.message));
   await page.goto('/?locale=en');
-  const dialog = page.getByTestId('course-popup');
+  const dialog = page.getByTestId('course-popup'); await expect(dialog).not.toBeVisible(); await page.getByTestId('course-guide-trigger').click();
   await expect(dialog).toBeVisible(); await expect(dialog.locator('footer button')).toHaveCount(2);
   await expect(dialog.locator('img')).toHaveAttribute('src','/campaigns/course-popup-v2.png');
   await expect(dialog.getByRole('button',{name:'Close',exact:true})).toBeFocused();
@@ -24,18 +25,18 @@ test('first English visit uses corrected collage and two working buttons; Close 
   await expect(dialog).not.toBeVisible(); await page.reload(); await expect(page.getByTestId('offer-card').first()).toBeVisible();
   await expect(dialog).not.toBeVisible();
   expect(await page.evaluate(()=>localStorage.getItem('dallabusan:recommendation-day:v1'))).toBeNull();
-  const fresh = await context.newPage(); await fresh.goto('/?locale=en'); await expect(fresh.getByTestId('course-popup')).toBeVisible();
+  const fresh = await context.newPage(); await fresh.goto('/?locale=en'); await expect(fresh.getByTestId('course-popup')).not.toBeVisible(); await fresh.getByTestId('course-guide-trigger').click(); await expect(fresh.getByTestId('course-popup')).toBeVisible();
   await fresh.close(); expect(errors).toEqual([]);
 });
 
-test('daily suppression survives another tab/reload and expires at the next local day', async ({page,context}) => {
+test('the guide stays closed across tabs and days until explicitly requested', async ({page,context}) => {
   const now = new Date(2026,10,24,23,58);
-  await page.clock.setFixedTime(now); await page.goto('/?locale=en');
+  await page.clock.setFixedTime(now); await page.goto('/?locale=en'); await page.getByTestId('course-guide-trigger').click();
   await page.getByTestId('course-popup').getByRole('button',{name:'Don’t show today'}).click();
   await page.reload(); await expect(page.getByTestId('offer-card').first()).toBeVisible(); await expect(page.getByTestId('course-popup')).not.toBeVisible();
   const other = await context.newPage(); await other.clock.setFixedTime(now); await other.goto('/?locale=en');
   await expect(other.getByTestId('offer-card').first()).toBeVisible(); await expect(other.getByTestId('course-popup')).not.toBeVisible(); await other.close();
-  await page.clock.setFixedTime(new Date(2026,10,25,0,1)); await page.reload(); await expect(page.getByTestId('course-popup')).toBeVisible();
+  await page.clock.setFixedTime(new Date(2026,10,25,0,1)); await page.reload(); await expect(page.getByTestId('course-popup')).not.toBeVisible(); await page.getByTestId('course-guide-trigger').click(); await expect(page.getByTestId('course-popup')).toBeVisible();
 });
 
 test('blocked daily storage reports failure and Escape/keyboard close remain usable', async ({page}) => {
@@ -46,11 +47,11 @@ test('blocked daily storage reports failure and Escape/keyboard close remain usa
       original.call(this,key,value);
     };
   });
-  await page.goto('/?locale=en'); const popup=page.getByTestId('course-popup'); await expect(popup).toBeVisible();
+  await page.goto('/?locale=en'); const popup=page.getByTestId('course-popup'); await page.getByTestId('course-guide-trigger').click(); await expect(popup).toBeVisible();
   await popup.getByRole('button',{name:'Don’t show today'}).click(); await expect(popup).not.toBeVisible();
   await expect(page.locator('.popup-storage-notice')).toContainText('Could not save');
   await page.reload(); await expect(page.getByTestId('offer-card').first()).toBeVisible(); await expect(popup).not.toBeVisible();
-  await page.evaluate(()=>sessionStorage.clear()); await page.reload(); await expect(popup).toBeVisible();
+  await page.evaluate(()=>sessionStorage.clear()); await page.reload(); await expect(popup).not.toBeVisible(); await page.getByTestId('course-guide-trigger').click(); await expect(popup).toBeVisible();
   await page.keyboard.press('Escape'); await expect(popup).not.toBeVisible(); expect(await page.evaluate(()=>document.body.style.overflow)).not.toBe('hidden');
 });
 
@@ -80,7 +81,7 @@ test('all original categories contain original and added ideas, support URL refr
 });
 
 test('popup opens courses while the original destination and inspiration pages remain independent', async ({page}) => {
-  await page.goto('/?locale=en'); await expect(page.getByTestId('course-popup')).toBeVisible();
+  await page.goto('/?locale=en'); await page.getByTestId('course-guide-trigger').click(); await expect(page.getByTestId('course-popup')).toBeVisible();
   await expect(page.getByTestId('monthly-destinations').locator('a')).toHaveCount(2);
   await page.getByTestId('course-popup').getByRole('link',{name:/Family/}).click();
   await expect(page).toHaveURL(/\/courses\?category=family/); await expect(page.getByTestId('course-card')).toHaveCount(42);

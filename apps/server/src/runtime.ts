@@ -1,3 +1,7 @@
+import {loadCommunityConfig,type CommunityConfig} from './config/community.js';
+import {loadQuest} from './config/quest.js';
+import {createCommunityStore} from './community/store.js';
+import {registerCommunityRoutes} from './community/routes.js';
 import {loadMapLinkConfig,type MapLinkConfig} from './config/map-links.js';
 import {createMapLinkService} from './services/map-links.js';
 import {registerMapLinkRoutes} from './routes/map-links.js';
@@ -49,7 +53,7 @@ import { createOfferService } from './services/offers.js';
 import { loadDestinationConfig } from './config/destinations.js';
 import { createDestinationService } from './services/destinations.js';
 
-export async function createRuntimeApp(options: { serveWeb?: boolean; readOnlySnapshot?: boolean;adminConfig?:AdminConfig;mapLinkConfig?:MapLinkConfig } = {}) {
+export async function createRuntimeApp(options: { serveWeb?: boolean; readOnlySnapshot?: boolean;adminConfig?:AdminConfig;mapLinkConfig?:MapLinkConfig;communityConfig?:CommunityConfig } = {}) {
   const config = loadServerConfig();
   const webRoot = options.serveWeb
     ? fileURLToPath(new URL('../../web/dist/', import.meta.url))
@@ -89,6 +93,9 @@ export async function createRuntimeApp(options: { serveWeb?: boolean; readOnlySn
   const promotions=createPromotionService(loadPromotionCatalog(),offerConfig,publicOffers);
   const app = buildApp(config, webRoot, createCatalogService(db, attraction.serviceKey !== null, attraction.cacheTtlMs), publicOffers, destinationService, guideService,parking,config.NODE_ENV === 'test' ? undefined : createExchangeService(),promotions);
   registerAdminRoutes(app,adminConfig,managed,adminStore);
+  const communityConfig=options.readOnlySnapshot?loadCommunityConfig(true):(options.communityConfig??loadCommunityConfig());
+  const communityStore=communityConfig.enabled?createCommunityStore(communityConfig.filename):undefined;
+  registerCommunityRoutes(app,communityConfig,loadQuest(),id=>Boolean(courses.get(id,'ko')),communityStore,adminStore?{config:adminConfig,store:adminStore}:undefined,{quest:()=>Boolean(destinationService.get('busan-266','ko')),food:()=>Boolean(guideService.get('food','1475','ko'))});
   // Regression servers must not inherit a real browser key from the operator's .env.
   const mapLinkConfig=options.mapLinkConfig??(config.NODE_ENV==='test'?{embedKey:null}:loadMapLinkConfig());
   registerMapLinkRoutes(app,createMapLinkService(mapLinkConfig,destinationService,guideService,parkingAnchors));
@@ -100,6 +107,6 @@ export async function createRuntimeApp(options: { serveWeb?: boolean; readOnlySn
   registerCourseRoutes(app,courses);
   registerCourseBuilderRoutes(app,createCourseBuilderService(courses,loadCourseModules(courseCatalog),destinationService,publicOffers,loadCourseExpansion(),guideService,parkingAnchors,()=>adminStore?.published().revision??0));
   registerFoodAssistanceRoutes(app,createFoodAssistanceService(loadFoodAssistanceConfig(),foodSnapshot,guideService,courses));
-  app.addHook('onClose', async () => { adminStore?.close();db.close(); });
+  app.addHook('onClose', async () => { communityStore?.close();adminStore?.close();db.close(); });
   return app;
 }

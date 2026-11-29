@@ -3,21 +3,33 @@ import {apiOrigin,embedKey,GOOGLE_EMBED_PLACE,type WorkerEnv} from './config.js'
 type FetchApi=(request:Request)=>Promise<Response>;
 const json=(error:string,status:number)=>Response.json({error},{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 const privatePath=(path:string)=>path.split('/').some(p=>p.startsWith('.'))||/^\/(?:config|data|docs|var|node_modules|packages|apps|scripts|tests)(?:\/|$)/.test(path);
-const publicPage=(path:string)=>path==='/'||/^\/(?:search|courses|places|food|recommended|saved|cart|travel-tools|build-your-day)(?:\/[^.]*)?$/.test(path);
+const publicPage=(path:string)=>path==='/'||/^\/(?:search|courses|places|food|recommended|saved|cart|travel-tools|build-your-day|quests|account)(?:\/[^.]*)?$/.test(path);
 
 export async function handleRequest(request:Request,env:WorkerEnv,fetchApi:FetchApi=req=>fetch(req)){
  const url=new URL(request.url);let path:string;try{path=decodeURIComponent(url.pathname);}catch{return json('invalid-path',400);}
  if(privatePath(path))return json('not-found',404);
  if(path==='/api/admin'||path.startsWith('/api/admin/'))return json('Cloudflare에서는 관리자 쓰기를 지원하지 않습니다. 영구 AWS 서버를 사용하세요.',503);
  if(path==='/api'||path.startsWith('/api/')){
-  if(!['GET','HEAD'].includes(request.method)&&!(request.method==='POST'&&path==='/api/stay-search'))return json('method-not-allowed',405);
-  if(request.method==='POST'&&request.headers.has('Origin')&&request.headers.get('Origin')!==url.origin)return json('invalid-origin',403);
+  const community=path.startsWith('/api/community/');
+  const memberProxy=community&&env.COMMUNITY_PROXY_ENABLED==='true';
+  const publicCommunity=path==='/api/community/quest'||path==='/api/community/posts';
+  if(community&&!memberProxy&&(!publicCommunity||!['GET','HEAD'].includes(request.method)))return json('community-unavailable',503);
+  if(!['GET','HEAD'].includes(request.method)&&!(request.method==='POST'&&path==='/api/stay-search')&&!(memberProxy&&['POST','PUT','DELETE'].includes(request.method)))return json('method-not-allowed',405);
+  const mutation=!['GET','HEAD'].includes(request.method);
+  if(mutation&&((memberProxy&&request.headers.get('Origin')!==url.origin)||request.headers.has('Origin')&&request.headers.get('Origin')!==url.origin))return json('invalid-origin',403);
   let body:string|undefined;
-  if(request.method==='POST'){if(Number(request.headers.get('Content-Length')??0)>2048)return json('request-too-large',413);body=await request.text();if(new TextEncoder().encode(body).byteLength>2048)return json('request-too-large',413);}
+  if(mutation){const limit=memberProxy?8192:2048;if(Number(request.headers.get('Content-Length')??0)>limit)return json('request-too-large',413);body=await request.text();if(new TextEncoder().encode(body).byteLength>limit)return json('request-too-large',413);}
   try{
    const upstream=new URL(apiOrigin(env,url));upstream.pathname=url.pathname;upstream.search=url.search;
    // Forward public data only. Owner cookies, authorization and browser-controlled forwarding headers never leave this Worker.
    const headers=new Headers({Accept:request.headers.get('Accept')??'application/json'});if(body!==undefined)headers.set('Content-Type','application/json');
+   if(memberProxy){
+    const memberCookie=(request.headers.get('Cookie')??'').split(';').map(s=>s.trim()).find(s=>/^db_member=[a-f0-9]{64}$/.test(s));
+    if(memberCookie)headers.set('Cookie',memberCookie);
+    const csrf=request.headers.get('x-csrf-token');if(csrf&&/^[a-f0-9]{64}$/.test(csrf))headers.set('x-csrf-token',csrf);
+    if(request.headers.has('Origin'))headers.set('Origin',request.headers.get('Origin')??'');
+    if(request.headers.has('Sec-Fetch-Site'))headers.set('Sec-Fetch-Site',request.headers.get('Sec-Fetch-Site')??'');
+   }
    const response=await fetchApi(new Request(upstream,{method:request.method,headers,...body!==undefined?{body}:{},redirect:'manual',signal:AbortSignal.timeout(15000)}));
    if(response.status>=300&&response.status<400)return json('upstream-redirect-blocked',502);
    const key=embedKey(env);
@@ -27,6 +39,7 @@ export async function handleRequest(request:Request,env:WorkerEnv,fetchApi:Fetch
     return Response.json({...data,embedEnabled:true,stops},{headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
    }
    const outgoing=new Headers({'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});for(const name of ['Content-Type','Content-Language','Retry-After']){const value=response.headers.get(name);if(value)outgoing.set(name,value);}
+   if(memberProxy){const value=response.headers.get('Set-Cookie');if(value&&/^db_member=(?:[a-f0-9]{64})?; Path=\/api\/community; HttpOnly; SameSite=Strict; Max-Age=(?:604800|0); Secure$/.test(value))outgoing.set('Set-Cookie',value);}
    return new Response(response.body,{status:response.status,headers:outgoing});
   }catch{return json('catalog-api-unavailable',502);}
  }

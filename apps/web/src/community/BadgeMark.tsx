@@ -1,0 +1,3 @@
+export function BadgeMark({earned}:{earned:boolean}) {
+  return <svg className={'quest-badge-mark'+(earned?' is-earned':'')} viewBox="0 0 100 112" aria-hidden="true" focusable="false"><path d="M29 68 20 108 50 93 80 108 71 68" fill="currentColor" opacity=".22"/><circle cx="50" cy="44" r="39" fill="currentColor" opacity=".12"/><circle cx="50" cy="44" r="32" fill="none" stroke="currentColor" strokeWidth="2"/><path d="m26 59 15-12 11 6 20-24M26 68h48M33 59v9m12-17v17m12-20v20m12-30v30" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>{earned&&<path d="m39 30 8 8 15-16" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>}</svg>;
+}

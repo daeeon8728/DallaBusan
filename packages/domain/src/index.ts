@@ -34,3 +34,5 @@ export * from './booking-guide.js';
 export * from './admin.js';
 
 export * from './map-links.js';
+
+export * from './community.js';

@@ -2007,3 +2007,70 @@ ZIP 크기13,584,275바이트, SHA-256:86a3e1dbc09c27b1102325fb37ecb7a7a0eef84cc
 - 브라우저의 외부 사진·분석 태그·지도·제휴 페이지는 대역이다. 프로모션은 기존 검토 시점 fixture이며 만료된 실제 행사를 갱신하거나 다시 게시하지 않았다. 실제 예약·결제·유료 API 호출은0이다.
 - 캡처는 docs/design/korean-default-2026-11-27 아래 korean-default-home.png 등이며 Git에서 제외했다. 모바일 캡처를 직접 열어 한국어 메뉴·요약·작은 코스 카드 표시를 확인했다.
 - 한국어 기본 페이지 변경은 새 배포가 반영되어야 공개 사이트에서 보인다. 로컬 검증을 Vercel 배포 완료로 간주하지 않는다. 외부 ZORA 게시 화면의 수정/제출 및 재점검은 수행하지 않았다.
+
+
+## 2026-11-27 브라우저 언어 감지·수동 선택 기억
+
+- 변경: apps/web/src/i18n/locale.ts, App.tsx. 유효 URL locale > 저장된 수동 선택 > navigator.languages/language > 영어. 중국어는 명시 script 우선(Hant/Hans), 그 다음 TW/HK/MO와 CN/SG를 구분한다. 자동 감지와 URL 진입은 수동 선택을 덮어쓰지 않는다. 전용 저장 키 dallabusan.ui-locale.v1만 사용하며 저장 예외는 화면 변경을 막지 않는다.
+- 계약 문서: AGENTS.md, docs/intent.md, docs/spec.md, docs/catalog-plan.md 최신 절에 기록. 정적 HTML과 서버 공공 API 기본 한국어는 보존하며 JS 화면에서 선택 언어와 메타를 반영한다.
+- 검증: lint 0, typecheck 0(Cloudflare 포함), check:providers 0/189 files, test -- --run 0/51 files/478 tests, build 0. 기존 Zod 주석·큰 청크·Node SQLite 경고는 비차단이다.
+- 실패와 수정: 새 E2E의 배열 튜플 추론 때문에 strict가 string|undefined를 보고해 명시적 [string,string] 배열 타입으로 수정했다. 최초 Vitest는 샌드박스의 node_modules/.vite-temp 쓰기 EPERM으로 실패했고 승인 후 재실행해 통과했다. 최초 Playwright는 샌드박스에서 로컬 서버 준비가 멈춰 종료하고 승인된 실행으로 전환했다.
+- 브라우저 검증은 language-preference.spec.ts와 promotions.spec.ts를 사용한다. 360/768/1280 화면에서 ko/TW/CN/ja/en 및 지원 외 언어, 수동 선택 후 새 탭/새 진입/새로고침, 명시 URL 우선·잘못된 URL 복귀, 저장 차단 상태 전환을 확인한다. E2E 서버는 빌드된 dist start로 실행한다. 외부 이미지·광고·프로모션 예약은 대역이며 실제 예약/결제/제휴 실적은 없다.
+- 배포/Git commit/push는 수행하지 않았다. 운영 사이트는 아직 변경되지 않았다. 상품 카탈로그/원본 자료/사진/가격/링크를 변경하지 않았다.
+
+- 최종 브라우저 결과: 33/33 통과(48.7초). 실제 dist 서버 구동 및 health 대기·세 화면 크기의 UI/API 요청을 확인했다. 전체 E2E 및 실제 공개 배포 검증은 이번 변경에서 실행하지 않았다.
+
+## 2026-11-28 외국인 대상 영어 숏폼 광고 v2
+
+- 최신 수정: 한국어 단톡방 광고를 대체할 독립적인 영어 광고를 제작했다. 실제 원본 `https://www.youtube.com/shorts/Hn59g-RhkiA`의 YouTube 설명 패널에서 Younes Zarou / Easy travel transition idea / 2024-09-27 / 조회수5,746,075를 확인하고 도입 및 약5초 단위 장면을 직접 관찰했다. 소품 고정 구도와 여행지 전환을 응용하며 원본 영상·음원·인물은 복제하지 않았다. 보편적 바이럴 성공 공식이나 성과 보장은 주장하지 않는다.
+- 파일: `var/tools/comfy-install/generate_en_airport.py`, `capture_en.mjs`, `render_en_transition.py` 및 `var/media/dallabusan-en`의 MP4·영문 자막·출처/검증 문서. 기존 웹 소스·카탈로그·다른 작업의 미커밋 변경은 수정하지 않았다.
+- 실제 자료: 로컬 Wan 2.2 5B로 캐리어49프레임 생성, 광안리(CC BY2.0)/감천(CC0) 사진의 사용권 원문 확인 및 크레디트 유지, 기존 dist의 `/build-your-day?locale=en` 실제 선택 목록 캡처. 외부 광고·제휴·지도 요청은 차단했고 영문 UI의 한국어 문자 검사도 통과했다. 새 데이터 수집·상품 발행은 없다.
+- 명령 결과: `node var/tools/comfy-install/capture_en.mjs` 종료0; GPU 생성은49프레임 성공 뒤 `/free`의 빈 성공 응답을 JSON으로 해석하던 정리 코드에서 종료1. 빈 응답 처리를 수정했으며 이미 성공한 생성을 중복 요청하지 않았다. 캐리어 생성의 실제 성공 history와 프레임 목록을 보존했다. 기존 ComfyUI가 사용하던8188에 별도 실행이 충돌해 새 프로세스는 종료됐으며 기존 서버가 생성 작업을 처리했다.
+- 최종 렌더: `C:\Users\user\AI\ComfyUI\.venv\Scripts\python.exe -u var/tools/comfy-install/render_en_transition.py` 종료0. 최초 float64 오디오 오류를 float32 명시 변환으로 수정했다. 최초 실패는 MP4를 남기지 않아 보존용 이름 변경도 대상 없음으로 끝났고, 수정 후 정상 MP4를 새로 생성했다.
+- Proof: 720×1280/24fps/H.264+AAC, 전체432프레임 디코딩, 영상18.0초/오디오18.0초 일치, 디코딩 오디오 피크0.491, 파일7,208,444바이트. 최종 MP4에서 장면별 프레임을 추출해 자막·실제 화면·전환·마감 구성을 확인했다. `proof-en.json`과 README에 출처·한계를 기록했다.
+- 미실행: 웹 코드 변경이 없는 독립 미디어 작업이므로 npm 검사/빌드와 전체 E2E는 반복하지 않았다. 오디오 청취·LUFS/true-peak·연속 정상 속도 재생 검수, 공개 업로드/배포/커밋/푸시는 수행하지 않았다. 사진 구간은 편집된 실제 정지 사진이며 실사 동영상으로 표시하지 않는다. 생성 장면은512×896 원본이며 네이티브 HD 생성으로 소개하지 않는다.
+
+## 2026-11-28 실제 움직임·영어 나레이션·비여행 밈 광고 v3
+
+- 최신 요청에 따라 사진·사진 확대이동·정적 UI를 사용하지 않는 영어 광고2개를 제작했다. 기존 캐리어 영상과 새로 생성한65프레임 고양이, 사용권을 확인한 Pexels 부산 실사 동영상3개를1배속으로 편집했다. 마지막 주소 안내에서도 영상은 계속 재생된다.
+- 비여행 참고: `https://www.youtube.com/watch?v=NUYvbT6vTPs`의 실제 설명에서 조회수92,714,486/좋아요3,327,174/게시일2020-11-01 확인 및 고양이 왼쪽 합성·반복 움직임 관찰. 원본 인물·영상·음원/멜로디는 복제하지 않고 신규 생성 고양이와 자체 음원을 사용했다. 해당 원본은 장문 밈 영상이며 Shorts 성과나 재현 성공을 보장하지 않는다.
+- 산출물: `var/media/dallabusan-motion-v3/dallabusan-travel-moving-en-v3.mp4`와 `dallabusan-meme-moving-en-v3.mp4`, 영문SRT·문장별 음성/타이밍·출처/SHA256·검증JSON·README. 재현 소스는 `var/tools/comfy-install/{download_motion_assets,prepare_motion_sources,generate_motion_cat,narrate_motion,render_motion_ads}.py`다. `.gitignore`에 로컬 대용량 `var/media/`를 추가했다. 기존 앱/카탈로그/비밀키와 타 작업의 변경은 수정하지 않았다.
+- 실행 결과: 공식 배포처 자료 수집0, 실제 동영상3개 세로 변환0, 고양이 생성0/65프레임/약200초, 별도 로컬 Kokoro 환경 설치0/영어음성2개 생성0, 최종 렌더0. `uv pip check`는 승인 후16개패키지 호환 확인/종료0. 초기 sandbox 캐시 접근거부는 차단 프로세스를 종료한 뒤 권한을 받아 검증했으며 검사를 비활성화하지 않았다.
+- 실패 수정: 최초 미리보기에서 긴 영어 자막이3줄이 되어 중단했다. 실제 글꼴 폭 측정과2줄 제한/최소 크기 가드로 수정한 뒤 미리보기와 전체 내보내기를 통과했다. 새 고양이 생성은 한 번만 수행했다.
+- 영어 음성: Kokoro82M v1.0/af_heart/en-US/speed1.0/CPU/offline. 실제 합성된 문장별 PCM 경계로 영문 자막을 맞췄으며 추측 단어 타이밍이나 음성 가속은 없다. 유료 클라우드 API·성우 음성 복제·유료 음원은 사용하지 않았다.
+- 최종 파일 검증: 두 파일720×1280/24fps/H.264+AAC. 캐리어333프레임/13.875초/9,550,246바이트, 밈359프레임/14.958333초/11,197,871바이트. 전체 영상/오디오 디코딩 성공과 길이 일치, 오디오 피크약0.719/0.714로 샘플 클리핑 없음. 최종 인코딩 파일의 대표 프레임·자막·합성·마감을 시각 확인했으며1초 간격 픽셀 변화도 기록했다.
+- 미실행: 주관적 음질/발음 청취·LUFS/true peak·연속 정상 속도 시청·실제 소셜 편집기 검수는 수행하지 않았다. 앱 소스 변경이 없으므로 npm 빌드/전체 E2E는 반복하지 않았다. 게시/배포/커밋/푸시 및 외부 예약/결제는 하지 않았다. 생성 부분은AI임을 표시하고, 유료 예약 비용은 별도 안내했다.
+
+## 2026-11-28 직접 동작 재연·무나레이션 광고 v4
+
+- 최신 요청으로 원본도 직접 선택했다. 참고는 `https://www.youtube.com/watch?v=mfhBM_Yay6w`의5초 Dramatic Look 영상이며 시작/약30%/70% 구간의 옆보기→고개 돌림→얼굴 급줌을 브라우저에서 확인했다. 가장 이른 업로드라고 주장하지 않으며 과거 바이럴 기록을 현재 성과로 해석하지 않는다.
+- 새로 생성한 여행자가 실제로 왼쪽 옆얼굴에서 카메라 방향으로 고개를 돌린다. 원본 프레임0/8과0.5초 간격 콘택트시트에서 동작을 확인한 후0.50~0.67초에 편집 급줌을 적용했다.2.5초에 움직이는 어묵 장면으로 전환한다. 원본과 구도/시간이 픽셀 단위로 동일한 것은 아니며 음식 반전은 부산 소재로 추가한 결말이다.
+- 파일: `var/tools/comfy-install/{generate_reenact_v4,inspect_reenact_v4,render_reenact_v4}.py`, `var/media/dallabusan-reenact-v4`의 workflow/history/81+49프레임·콘택트시트·영문 자막·설정·README·proof.json·최종MP4. 나레이션/TTS/원본 음원은 없으며 영어 문구·자체 합성 효과음만 사용했다. AI 재연 표시를 넣었고 특정 실제 가게의 사진/촬영물로 소개하지 않는다.
+- 실패/수정:8188서버의 최초 요청은 텍스트 인코더 `hostbuf_file_reader_read failed`로 실패해 기록을 보존했다.8191의 별도 로컬 프로세스에서 `--disable-dynamic-vram --disable-async-offload`로 재시도한 두 장면은 모두 성공했다. 기존 서버/사용자 파일은 보존했다. sandbox CIM 프로세스 조회가 거부되어 허가된 로컬 queue/history 조회로 완료를 확인했다. 중복 생성은 하지 않았다.
+- 실제 실행: 두 장면 생성 history 성공, 콘택트시트 생성 종료0, 렌더 종료0. 첫 렌더에서 급줌 초점과0.5초짜리 도입 자막의 가독성을 확인하고 초점/자막2.5초 유지로 수정했다. 첫 렌더 파일도 보존했다. 최종 `dallabusan-dramatic-busan-no-voice-v4-final.mp4`는720×1280/24fps/H.264+AAC,132프레임 전체 디코딩 성공, 영상/오디오 각5.5초,1,883,447바이트, 디코딩 오디오 피크0.699다. 최종 인코딩 프레임에서 눈·얼굴·자막·음식·URL을 확인했다.
+- 한계/미실행: 생성 원본은512×896/16fps이며1배속을24fps로 변환했다. 정지 사진·동작 정지·역재생·반복 루프는 없다. 연속 정상 속도 재생·주관적 효과음 청취·소셜 편집기 검수는 수행하지 않았다. 앱 소스 수정이 없어 npm 빌드/전체E2E는 생략했다. 게시/배포/커밋/푸시·예약/결제·유료API는 수행하지 않았다. 미디어는 기존 var/media Git 제외 정책을 유지한다.
+## 2026-11-28 초량 퀘스트·회원·코스 후기
+
+- 최종 E2E: 설치된 Chromium과 별도로 시작한 인메모리 dist 서버4335를 재사용해 `node node_modules/@playwright/test/cli.js test --config tests/playwright.community.config.ts tests/e2e/community.spec.ts tests/e2e/home-courses.spec.ts tests/e2e/course-map.spec.ts tests/e2e/course-builder.spec.ts tests/e2e/language-preference.spec.ts` 실행. 모바일/태블릿/PC93개 전부 통과(1.4분), 종료0. 초기 Windows 자동 webServer 정리 과정이 멈춰 중단한 실행과 구분한다. 기존 관리자 E2E도PC/모바일 각 사례가 통과했으나 자동 서버 정리 중 중단해 정상 종료 검사 수에는 합산하지 않는다.
+
+- 요청 범위: 기존 코스를 유지한 초량 퀘스트 하나, 미션/인근 음식 후보/배지, 코스별 후기·꿀팁과 회원 로그인. 실제 배포·커밋·푸시는 하지 않았다. 이전 언어 설정·기존 사용자 작업과 카탈로그 원본은 보존했다.
+- 파일: packages/domain/src/community.ts 및 index.ts; config/catalog/choryang-quest.json; apps/server/src/community/{store,routes}.ts, config/{community,quest}.ts와 runtime.ts; apps/web/src/community/{copy,session,MemberProvider,AccountPage,QuestPage,CourseCommunity,BadgeMark,community.css}; App.tsx/main.tsx/courses/CoursesPage.tsx; admin/CommunityModeration.tsx/AdminPage.tsx/admin.css; apps/cloudflare/src/{config,index}.ts; .env.example; tests/integration/community.test.ts, unit/community-proxy.test.ts, e2e/community.spec.ts, tests/playwright.community.config.ts; AGENTS.md와 docs/{intent,spec,plan,catalog-plan,choryang-quest-community,proof}.md. 기존 i18n/locale.ts·언어 테스트·미디어 관련 변경을 이 기능 작업으로 덮어쓰지 않았다.
+- 영구 저장 동작: 별도 SQLite, scrypt 비밀번호, 해시 세션/복구 코드, 7일 쿠키, Origin/CSRF와 소유권, 제한된 로그인/글 요청, 계정 삭제 cascade. 복구 코드 동시 재사용은 조건부 트랜잭션으로 한 요청만 성공하게 하고, 로그인 중 비밀번호가 바뀌면 오래된 검증 결과로 로그인하지 못하게 했다. 서로 다른 시간 창의 요청 제한도 유지한다. 원시 위치는 저장하지 않는다.
+- 퀘스트: 세 출처 기반 지점/질문/이야기, 순서 확인, 잘못된 답·먼/낡은/부정확한 위치 거부, 수동 대안, 버전별 진행과 방식이 구분되는 배지. 모두 위치 확인인 배지도 실제 도보·식사·위조 방지를 보장하지 않는다. 위치·접근 동선은 현장 검증하지 않았다. 기존 food1475는 원본 SHA256 일치와 공개 상태 확인 후 연결한다. 공개 안내에 자료 간 메뉴/시간 차이와 방문 전 확인을 명시했다.
+- 후기는 12개 단위 페이지와 작성자 수정/삭제, 승인 대기 비공개, 별도 운영자 승인/비공개, 공개 글 신고를 지원한다. 회원 쿠키와 기존 운영자 쿠키/CSRF를 분리했다. 글은 React 텍스트로 표시한다. 테스트 글은 인메모리/임시 DB에만 기록했다.
+- 실제 명령: lint 종료0, typecheck(서버/웹/도메인/도구/Worker) 종료0, build 종료0. check:providers는202개 소스 통과. `npm run test -- --run --maxWorkers=2`:53파일/490테스트 통과, 종료0. 출처·계정·승인·소유권·위치·복구 동시성·재시작·삭제와 Worker 쿠키 전달 제한을 포함한다. 기본 병렬 전체 검사에서는 기존 관리자 게시 테스트 하나가5초 제한을 넘었고, 작업자2개 재실행에서 전체 통과했다. 제한 시간을 늘려 숨기지 않았다.
+- 기존 데이터 검사: data:courses:check 종료0(courses50/roadRoutes50/sourceIdentities100/placeholderStops0/externalCalls0), data:builder:check 종료0(newRecipes100/short80/long20/forcedMeals0/locales5/externalCalls0). 코스150개 목록과 기존 상품 링크는 브라우저에서도 검사했다.
+- 브라우저 실행 중 해결: 처음에는 sandbox의 Chromium 검색 경로가 잘못되어 실제 설치 경로를 지정했다. 기존4317미리보기와 충돌해 별도4335 테스트 설정을 추가했다. 새 메뉴 때문에360px 가로 넘침이 발생해 header-actions의 너비 제한과 줄바꿈을 수정했다. 변경 후 한국어 모바일/PC 스크린샷을 직접 확인했고 두 화면 모두 scrollWidth<=innerWidth였다(test-results/quest-ko-{mobile,desktop}.png). 전체 가입→복구 코드→미션3개→수동 배지→새로고침→꿀팁 작성/수정→재로그인, 위치 거부 대안과5개 언어를 검사했다.
+- 빌드 경고: 기존 Zod PURE 주석 및 큰 Leaflet 번들 경고, Node SQLite 실험 경고는 남는다. 실제 GPS 현장 테스트·운영 HTTPS/영구 볼륨/Worker 환경 변수·배포 검증은 하지 않았다. 운영에 회원 저장 기능을 열려면 명세의 Node 설정이 필요하며 Worker 전달은 별도 opt-in이다.
+
+## 2026-11-30 공개 화면·내 취향 발견·코스 편집
+
+- 사용자 요청: 복잡한 화면을 여행 예약 사이트처럼 정리하고 이용 이유가 되는 실제 기능을 적용한 후 커밋·푸시. 새 홈은 광안리 사진/단일 취향 폼→가치 설명→기존 코스 카드→초량 퀘스트를 연결하며, 기존 검색/상품/프로모션/명소와 관리자 배치 기능은 보존했다. 가이드 콜라주는 수동 버튼으로만 연다.
+- 새 동작: category/mode/visit enum 조건으로 공개 코스 필터링,180분 체류 제안 합계 경계와 이동/대기 별도 표시, 언어/URL/새로고침 보존과 빈 결과 변경 폼. 상세에서 장소 체크 해제 후 현재 조합 카탈로그의 ID/fromModule을 기존 기기 내 여행에 추가한다. 최대12개·중복 방지·저장 실패/손상/충돌 정책을 재사용한다. 원본 코스/도로 경로는 변경하지 않았고 변경한 여행에는 참고선만 사용한다. 별도 AI/실시간 최저가·교통/가짜 후기·평점을 추가하지 않았다.
+- 코드: apps/web/src/discovery/{copy,fit,Discovery,CourseRemix}, styles/redesign.css, HomeCourses/App/main, courses/CoursesPage, campaigns/RecommendationDialog. tests/unit/course-fit.test.ts, e2e/discovery.spec.ts, 기존 home-courses/courses-popup/fixtures와 별도 redesign/admin-redesign 검사 설정. 문서: AGENTS.md, docs/{intent,spec,plan,catalog-plan,discovery-redesign-2026-11-30,proof}.md. 앞서 구현한 회원/퀘스트/코스 후기·언어 선택의 미커밋 변경도 이번 사용자 요청 범위로 포함한다. Git 밖의 회원 DB와 미디어 원본은 포함하지 않는다.
+- 검증: npm run lint 종료0; npm run typecheck(서버·웹·도메인·도구·Worker) 종료0; npm run test -- --run --maxWorkers=2는54파일/492개 통과, 종료0. check:providers206개 통과. npm run build 종료0. 기존 Zod 주석/큰 Leaflet 번들과 SQLite 실험 경고는 남는다.
+- 데이터 보존: data:courses:check 종료0(courses50/roadRoutes50/sourceIdentities100/placeholderStops0/externalCalls0); data:builder:check 종료0(newRecipes100/short80/long20/existing74/places200/forcedMeals0/locales5/externalCalls0). 공개 코스150개와 기존 원본 명소/제휴 카탈로그는 변경하지 않았다.
+- 최종 공개 E2E: 실제 빌드 산출물의 인메모리 Node 서버4343 재사용, 설치 Chromium 경로를 지정해 node node_modules/@playwright/test/cli.js test --config tests/playwright.redesign.config.ts와 discovery/home-courses/community/courses-popup/course-map/course-builder/language-preference/promotions/advertising.spec.ts 실행. 모바일/태블릿/PC138개 통과(2.1분), 종료0. 관리자도 독립 임시 서버4320에 tests/playwright.admin-redesign.config.ts로 PC/모바일2개 통과(21.1초), 종료0. 브라우저 검사는 외부 API/사진/광고/지도 대역이며 제휴 예약·결제를 실행하지 않았다.
+- 실패와 수정: 첫 타입 검사의 조건 객체 string 확장을 명시 union 반환형으로 고쳤다. 기존 모바일 고특이성 CSS가 새 카드와 충돌해 사진 높이/레이아웃을 수정하고, 홈의 숨겨진 기존 조합 버튼도 접근 가능하게 했다. 새 테스트는 코스 비동기 로드 후 원본 장소 수를 읽도록 고쳤다. 원격 광고 스크립트가 추가되어 외부 일반 텍스트 대역을 JS로 실행하던 기존 테스트 오류는 해당 스크립트를 안전한 JS 주석으로 대역 처리했다. 빌드 도중의 이전 해시 자산을 쓰지 않도록 빌드 완료 후 새 서버에서 전체 대상 검사를 다시 통과시켰다. 검사 비활성화/시간 제한 확대는 하지 않았다.
+- 시각 검수: 실제 공개 자료 사진을 불러온 한국어PC/모바일 홈, 모바일 사진 코스 카드, 장소 체크 해제 화면을 직접 확인했다. 전달 캡처는 채팅 작업 폴더 outputs/dallabusan-{home-desktop,home-mobile,courses-mobile,course-remix}.png이며 Git에는 넣지 않는다. 테스트 대역 사진 캡처와 구분한다.360px 모바일과1440pxPC 가로 넘침 없음도 확인했다.
+- 원격: origin은 별도 Orca 저장소라 사용하지 않는다. dallabusan/main의 선행ac8b995 광고 커밋과 로컬 세 광고 파일이 정확히 같음을 대조하고 fast-forward로 보존했다. 명시된 변경만 커밋 후 DallaBusan main으로 일반 푸시하며 강제 푸시하지 않는다. Git 반영과 클라우드 실제 배포/운영 DB 설정/실제GPS 현장 검증은 구분한다. 세 운영 항목은 이번에 수행하지 않았다.
