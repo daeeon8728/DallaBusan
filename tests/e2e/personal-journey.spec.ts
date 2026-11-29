@@ -1,0 +1,36 @@
+import {test,expect} from './fixtures.js';
+test('the traveler chooses start and first mission, and visits survive reordering',async({page,context},info)=>{
+ await context.route('https://**/*',r=>r.fulfill({status:204,body:''}));
+ const routes:string[]=[];
+ await context.route('https://routing.openstreetmap.de/**',route=>{
+   const pair=new URL(route.request().url()).pathname.split('/').at(-1)??'';routes.push(pair);
+   return route.fulfill({json:{code:'Ok',waypoints:[{distance:1},{distance:1}],routes:[{legs:[{distance:120,duration:100,steps:[{mode:'walking',name:'',distance:120,maneuver:{type:'depart'},geometry:{type:'LineString',coordinates:pair.split(';').map(p=>p.split(',').map(Number))}}]}]}]}});
+ });
+ await page.goto('/?locale=en');await page.getByTestId('home-walk').click();
+ await page.locator('[data-module-id="edit-001"]').getByTestId('preview-module').click();
+ await page.getByTestId('add-preview').click();
+ const plan=page.getByTestId('builder-plan'),journey=page.getByTestId('my-journey');
+ await expect(journey).toBeVisible();
+ const oldFirst=await plan.getByTestId('builder-stop').first().locator('.builder-stop-name').innerText();
+ await plan.getByRole('button',{name:'Move down 1',exact:true}).click();
+ const first=await plan.getByTestId('builder-stop').first().locator('.builder-stop-name span').innerText();
+ await expect(journey.getByRole('heading',{level:3}).first()).toContainText(first);expect(first).not.toBe(oldFirst);
+ await journey.locator('.journey-start .leaflet-container').click({position:{x:100,y:110}});
+ await journey.getByRole('button',{name:'Show walking route',exact:true}).click();
+ await expect(journey.locator('.walk-guide path.leaflet-interactive').first()).toBeVisible();
+ expect(routes.length).toBeGreaterThan(0);
+ await journey.getByRole('link',{name:'Sign in to save visits',exact:false}).click();
+ await page.getByRole('button',{name:'Create account',exact:true}).first().click();
+ await page.getByLabel('Username (4–24 lowercase letters, numbers, underscores)').fill('pj_'+Date.now().toString(36)+'_'+info.project.name.slice(0,1));
+ await page.getByLabel('Public nickname').fill('Personal walk');
+ await page.getByLabel('Password (12–128 characters)').fill('test-only-personal-password');
+ await page.getByRole('checkbox').check();await page.getByRole('button',{name:'Create account',exact:true}).last().click();
+ await page.getByRole('button',{name:'I saved my recovery code',exact:true}).click();
+ await expect(page).toHaveURL(/build-your-day/);
+ await journey.getByRole('button',{name:'Record a manual visit',exact:true}).click();
+ await expect(journey.getByRole('status').first()).toContainText('1 /');
+ await plan.getByRole('button',{name:'Move down 1',exact:true}).click();
+ await expect(journey.getByRole('status').first()).toContainText('1 /');
+ await page.reload();await expect(journey.getByRole('status').first()).toContainText('1 /');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});

@@ -4,6 +4,7 @@ import {getCourseCopy} from '../i18n/courses.js';
 import {getCourseMapCopy} from '../i18n/course-map.js';
 import {discoveryCopy} from './copy.js';
 import {fitChoices,fitPath,VisitBandSchema} from './fit.js';
+import {myJourneyCopy} from '../i18n/my-journey.js';
 import {BadgeMark} from '../community/BadgeMark.js';
 
 type Props={locale:Locale;onNavigate:(path:string)=>void};
@@ -18,7 +19,7 @@ export function FitFinder({locale,onNavigate,refine=false}:{refine?:boolean}&Pro
  </form>;
 }
 export function DiscoveryHero({locale,onNavigate,title}:{title?:string}&Props){
- const c=discoveryCopy(locale);
+ const c=discoveryCopy(locale),journey=myJourneyCopy(locale);
  const go=(path:string)=>(e:MouseEvent<HTMLAnchorElement>)=>{
    if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();onNavigate(path);}
  };
@@ -27,19 +28,19 @@ export function DiscoveryHero({locale,onNavigate,title}:{title?:string}&Props){
    <div className="discovery-hero-content">
      <p className="discovery-kicker">DALLABUSAN</p><h1>{title||c.title}</h1><p>{c.intro}</p>
      <div className="discovery-actions">
-       <a className="hero-walk" data-testid="home-walk" href={'/courses?mode=walking&locale='+locale} onClick={go('/courses?mode=walking')}>{c.walkAction} ↗</a>
+       <a className="hero-walk" data-testid="home-walk" href={'/build-your-day?locale='+locale} onClick={go('/build-your-day')}>{journey.build} ↗</a>
        <a data-testid="home-quest" href={'/quests/choryang?locale='+locale} onClick={go('/quests/choryang')}>{c.questAction} →</a>
      </div>
-     <p className="discovery-access">{c.access}</p>
+     <p className="discovery-access">{journey.intro}</p><small>{c.access}</small>
    </div>
    <span className="discovery-photo-caption">GWANGALLI · BUSAN</span>
  </div>;
 }
 export function DiscoveryBenefits({locale,onNavigate}:Props){
  const c=discoveryCopy(locale);
- const items=[{title:c.one,text:c.oneText,path:'/build-your-day',icon:'↗'},{title:c.two,text:c.twoText,path:'/courses?mode=walking',icon:'↝'},{title:c.three,text:c.threeText,path:'/quests/choryang',icon:'◇'}];
+ const items=[{title:c.one,text:c.oneText,path:'/build-your-day',icon:'↗'},{title:c.two,text:c.twoText,path:'/courses?mode=walking',icon:'↝'},{title:c.three,text:c.threeText,path:'/build-your-day',icon:'◇'}];
  return <section className="discovery-benefits" aria-label={c.why} data-testid="discovery-benefits">
-   {items.map(item=><a key={item.path} href={item.path+(item.path.includes('?')?'&':'?')+'locale='+locale} onClick={e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();onNavigate(item.path);}}}>
+   {items.map(item=><a key={item.title} href={item.path+(item.path.includes('?')?'&':'?')+'locale='+locale} onClick={e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();onNavigate(item.path);}}}>
      <span className="benefit-icon" aria-hidden="true">{item.icon}</span><div><strong>{item.title}</strong><p>{item.text}</p></div>
    </a>)}
  </section>;

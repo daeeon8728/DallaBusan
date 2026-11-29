@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import {isIP} from 'node:net';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
-import { CommunityPostInputSchema, CommunityTargetSchema, LocaleSchema, QuestCheckinSchema, QuestProgressSchema, ModerationQueueSchema, type Locale } from '@trip-fit/domain';
+import { BuilderRefsSchema, type BuilderRef, CommunityPostInputSchema, CommunityTargetSchema, LocaleSchema, QuestCheckinSchema, QuestProgressSchema, ModerationQueueSchema, type Locale } from '@trip-fit/domain';
 import { hashAdminPassword as hashPassword, verifyAdminPassword as verifyPassword, token, digest, equal, csrf as adminCsrf } from '../admin/security.js';
 import type { AdminStore } from '../admin/store.js';
 import type { AdminConfig } from '../config/admin.js';
@@ -35,7 +35,7 @@ export function distanceMeters(a: {
 export function registerCommunityRoutes(app: FastifyInstance, config: CommunityConfig, quest: QuestSource, courseExists: (id: string) => boolean, store?: CommunityRepository, moderator?: {
     config: AdminConfig;
     store: AdminStore;
-}, availability = { quest: () => true, food: () => true }) {
+}, availability: {quest:()=>boolean;food:()=>boolean;place?:(ref:BuilderRef)=>{lat:number;lng:number}|null} = { quest: () => true, food: () => true }) {
     const error = (reply: FastifyReply, status: number, code: string) => reply.code(status).send({ error: code });
     const enabled = (reply: FastifyReply) => config.enabled && store ? true : (error(reply, 503, 'community-unavailable'), false);
     const origin = (r: FastifyRequest) => typeof r.headers.origin === 'string' && config.origins.includes(r.headers.origin) && (!r.headers['sec-fetch-site'] || r.headers['sec-fetch-site'] === 'same-origin');
@@ -72,6 +72,44 @@ export function registerCommunityRoutes(app: FastifyInstance, config: CommunityC
     app.get('/api/community/quest', async (r, reply) => { if (!availability.quest())
         return error(reply, 404, 'quest-unavailable'); const query = LocaleQuery.safeParse(r.query); if (!query.success)
         return error(reply, 400, 'invalid-query'); return { quest: publicQuest(quest, query.data.locale, availability.food()) }; });
+    const journeyQuery=z.strictObject({places:z.string().max(2000)});
+    function journeyPlaces(input:unknown){
+        const query=journeyQuery.safeParse(input);
+        if(!query.success)return null;
+        const refs=BuilderRefsSchema.safeParse(query.data.places.split(',').map(value=>{
+            const [kind,id]=value.split(':');return {kind,id};
+        }));
+        if(!refs.success||!refs.data.length)return null;
+        const places=refs.data.map(ref=>{
+            const point=availability.place?.(ref);
+            return point?{id:ref.kind+':'+ref.id,point,key:digest(ref.kind+':'+ref.id+':'+point.lat+','+point.lng)}:null;
+        });
+        return places.every(p=>p!==null)?places:null;
+    }
+    const visitVersion='my-places-v1';
+    app.get('/api/community/journey',async(r,reply)=>{
+        const user=await authenticate(r,reply);if(!user||!store)return;
+        const places=journeyPlaces(r.query);if(!places)return error(reply,400,'invalid-journey');
+        const records=await store.progress(user.id,visitVersion);
+        return {steps:places.flatMap(p=>{
+            const done=records.find(row=>row.stepId===p.key);
+            return done?[{id:p.id,method:done.method,completedAt:done.completedAt}]:[];
+        })};
+    });
+    app.post('/api/community/journey', {bodyLimit:2048},async(r,reply)=>{
+        const user=await authenticate(r,reply,true);if(!user||!store)return;
+        const places=journeyPlaces(r.query);
+        const body=z.strictObject({id:z.string().max(100),method:z.enum(['location','manual']),position:QuestCheckinSchema.shape.position}).safeParse(r.body);
+        if(!places||!body.success)return error(reply,400,'invalid-journey');
+        const place=places.find(p=>p.id===body.data.id);if(!place)return error(reply,404,'missing-step');
+        if(!await store.takeLimit('journey:'+user.id,30,60000,Date.now()))return error(reply,429,'try-later');
+        if(body.data.method==='location'){
+            const p=body.data.position,now=Date.now();
+            if(!p||p.accuracy>40||now-p.capturedAt>60000||p.capturedAt-now>10000||distanceMeters(p,place.point)>40)return error(reply,422,'location-not-confirmed');
+        }
+        await store.complete(user.id,visitVersion,place.key,body.data.method,new Date().toISOString());
+        return {ok:true};
+    });
     app.get('/api/community/auth/session', async (r) => { const raw = sessionToken(r), user = config.enabled && raw ? await store?.session(digest(raw), Date.now()) : null; return { enabled: config.enabled && Boolean(store), user: user ? publicUser(user) : null, csrf: user ? memberCsrf(raw) : null }; });
     let authInFlight = 0;
     for (const action of ['register', 'login', 'recover'] as const) {

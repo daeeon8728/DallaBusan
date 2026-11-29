@@ -22,14 +22,14 @@ test('home explains browser walking and the quest with direct links in five lang
  for(const locale of ['en','ko','ja','zh-CN','zh-TW']){
    await page.goto('/?locale='+locale);
    const hero=page.getByTestId('discovery-hero');
-   await expect(hero.getByTestId('home-walk')).toHaveAttribute('href','/courses?mode=walking&locale='+locale);
+   await expect(hero.getByTestId('home-walk')).toHaveAttribute('href','/build-your-day?locale='+locale);
    await expect(hero.getByTestId('home-quest')).toHaveAttribute('href','/quests/choryang?locale='+locale);
    const walkBox=await hero.getByTestId('home-walk').boundingBox(),questBox=await hero.getByTestId('home-quest').boundingBox();
    expect(walkBox?.height).toBeGreaterThanOrEqual(44);expect(questBox?.height).toBeGreaterThanOrEqual(44);
    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  }
  await page.goto('/?locale=en');await page.getByTestId('home-walk').click();
- await expect(page).toHaveURL(/mode=walking/);await expect(page.getByTestId('course-card').first()).toBeVisible();
+ await expect(page).toHaveURL(/build-your-day/);await expect(page.getByTestId('builder-plan')).toBeVisible();
  await page.goto('/?locale=en');await page.getByTestId('home-quest').click();
  await expect(page.getByTestId('quest-walk')).toBeVisible();
 });

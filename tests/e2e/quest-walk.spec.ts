@@ -11,9 +11,7 @@ test('nearby arrival connects walking, check-in, food reveal and a location badg
  await context.grantPermissions(['geolocation']);
  await context.setGeolocation({latitude:quest.steps[0]!.coordinates.lat,longitude:quest.steps[0]!.coordinates.lng,accuracy:5});
  await page.goto('/?locale=en');
- await page.getByTestId('home-walk').click();
- await expect(page.getByTestId('course-card').first()).toBeVisible();
- await page.locator('.quest-entry').click();
+ await page.getByTestId('home-quest').click();
  await page.locator('.quest-signin a').click();
  await expect(page).toHaveURL(/returnTo=choryang/);
  await page.getByRole('button',{name:'Create account',exact:true}).first().click();

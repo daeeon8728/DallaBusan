@@ -97,7 +97,10 @@ export async function createRuntimeApp(options: { serveWeb?: boolean; readOnlySn
   const baseCommunityConfig=options.communityConfig??loadCommunityConfig(Boolean(options.readOnlySnapshot));
   const communityConfig=options.readOnlySnapshot&&!baseCommunityConfig.connectionString?{...baseCommunityConfig,enabled:false}:baseCommunityConfig;
   const communityStore=communityConfig.enabled?(communityConfig.connectionString?createPostgresCommunityStore(communityConfig.connectionString):createCommunityStore(communityConfig.filename)):undefined;
-  registerCommunityRoutes(app,communityConfig,loadQuest(),id=>Boolean(courses.get(id,'ko')),communityStore,adminStore?{config:adminConfig,store:adminStore}:undefined,{quest:()=>Boolean(destinationService.get('busan-266','ko')),food:()=>Boolean(guideService.get('food','1475','ko'))});
+  registerCommunityRoutes(app,communityConfig,loadQuest(),id=>Boolean(courses.get(id,'ko')),communityStore,adminStore?{config:adminConfig,store:adminStore}:undefined,{quest:()=>Boolean(destinationService.get('busan-266','ko')),food:()=>Boolean(guideService.get('food','1475','ko')),place:ref=>{
+    const visible=ref.kind==='destination'?destinationService.get(ref.id,'ko'):guideService.get('food',ref.id,'ko');
+    return visible?parkingAnchors.get(ref.kind+':'+ref.id)?.coordinates??null:null;
+  }});
   // Regression servers must not inherit a real browser key from the operator's .env.
   const mapLinkConfig=options.mapLinkConfig??(config.NODE_ENV==='test'?{embedKey:null}:loadMapLinkConfig());
   registerMapLinkRoutes(app,createMapLinkService(mapLinkConfig,destinationService,guideService,parkingAnchors));
