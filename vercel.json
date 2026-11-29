@@ -20,6 +20,18 @@
           "destination": "/index.html"
         },
         {
+          "source": "/build-your-day",
+          "destination": "/index.html"
+        },
+        {
+          "source": "/account",
+          "destination": "/index.html"
+        },
+        {
+          "source": "/quests/:path*",
+          "destination": "/index.html"
+        },
+        {
           "source": "/search",
           "destination": "/index.html"
         },

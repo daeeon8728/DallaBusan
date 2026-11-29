@@ -2074,3 +2074,10 @@ ZIP 크기13,584,275바이트, SHA-256:86a3e1dbc09c27b1102325fb37ecb7a7a0eef84cc
 - 실패와 수정: 첫 타입 검사의 조건 객체 string 확장을 명시 union 반환형으로 고쳤다. 기존 모바일 고특이성 CSS가 새 카드와 충돌해 사진 높이/레이아웃을 수정하고, 홈의 숨겨진 기존 조합 버튼도 접근 가능하게 했다. 새 테스트는 코스 비동기 로드 후 원본 장소 수를 읽도록 고쳤다. 원격 광고 스크립트가 추가되어 외부 일반 텍스트 대역을 JS로 실행하던 기존 테스트 오류는 해당 스크립트를 안전한 JS 주석으로 대역 처리했다. 빌드 도중의 이전 해시 자산을 쓰지 않도록 빌드 완료 후 새 서버에서 전체 대상 검사를 다시 통과시켰다. 검사 비활성화/시간 제한 확대는 하지 않았다.
 - 시각 검수: 실제 공개 자료 사진을 불러온 한국어PC/모바일 홈, 모바일 사진 코스 카드, 장소 체크 해제 화면을 직접 확인했다. 전달 캡처는 채팅 작업 폴더 outputs/dallabusan-{home-desktop,home-mobile,courses-mobile,course-remix}.png이며 Git에는 넣지 않는다. 테스트 대역 사진 캡처와 구분한다.360px 모바일과1440pxPC 가로 넘침 없음도 확인했다.
 - 원격: origin은 별도 Orca 저장소라 사용하지 않는다. dallabusan/main의 선행ac8b995 광고 커밋과 로컬 세 광고 파일이 정확히 같음을 대조하고 fast-forward로 보존했다. 명시된 변경만 커밋 후 DallaBusan main으로 일반 푸시하며 강제 푸시하지 않는다. Git 반영과 클라우드 실제 배포/운영 DB 설정/실제GPS 현장 검증은 구분한다. 세 운영 항목은 이번에 수행하지 않았다.
+## 2026-11-30 실제 운영 점검·직접 경로 수정
+
+- 사용자가 실제 사이트를 https://dallabusan.com으로 확인했다. 공개 홈에서 새 discovery hero, 취향 조건 폼과 장소 체크 편집 UI를 직접 확인했다. date/walking/visit=short 조건에 실제37개 코스가 표시됐다. fa01의3장소 중 식당을 제외하고2곳을 내 여행에 추가해 이 기기 저장 표시를 확인했다. 원본 코스는3곳 그대로다.
+- 새로고침 검증에서 /build-your-day가404 NOT_FOUND였고 /account와 /quests/choryang의 직접 GET도404였다. 원인은 vercel.json web 서비스의 신규 SPA 경로 누락이다. 세 경로를 명시 rewrite에 추가하고 API 서비스 우선 라우팅/비공개 경로 정책을 보존했다. 새 deployment-routes 단위 검사1개 종료0. 이 수정의 운영 반영은 푸시 후 실제 HTTP와 UI를 다시 확인해야 한다.
+- https://dallabusan.com/api/community/auth/session은200이지만 enabled:false,user:null,csrf:null이다. Vercel은 읽기 전용 스냅샷 API이므로 실제 가입/로그인/후기 저장이 정상이라고 보고하지 않는다. 사용자에게 기존 AWS 영구 서버 사용 여부를 확인 중이며 운영 DB/서버 권한 없이 임시 로컬 저장소나 외부 터널을 운영 회원 서버로 연결하지 않았다.
+- GitHub에 등록된 dallabusan-green.vercel.app은404였으며 실제 사용자 도메인과 구분했다. dallabusan.vercel.app의 새 정적 자산과150코스/초량3미션 API도200으로 확인했다. Cloudflare CLI는 미인증이지만 공식 도메인은 Vercel 라우팅을 사용하고 있으므로 불필요한 Cloudflare 재배포/계정 생성은 하지 않는다.
+- 기존 Chrome 개인 시험 대비 페이지를 읽으려던 동작은 자동 승인 검토에서 사적 콘텐츠 노출 위험으로 거부됐다. 거부를 우회하지 않고 별도 in-app browser로 공개 사이트만 확인했다. 기존 Chrome 사용자 탭이나 자격증명을 읽지 않았다.

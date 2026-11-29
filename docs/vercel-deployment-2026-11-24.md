@@ -150,3 +150,8 @@ vercel dev --local은 이 저장소에서 config/catalog·data/snapshots·docs�
 ## 후속 API 의존성 분리
 
 모듈 경로 수정 후 클라우드 로그에서 @fastify/static→content-disposition의 ERR_REQUIRE_ESM을 추가 확인했다. 정적 플러그인을 API 진입점의 최상위 로딩에서 제외하고 webRoot가 있는 독립 화면 서버에서만 동적으로 불러온다. 로컬과 API의 기존 경로는 유지한다. 공식 함수 패키지를 --no-experimental-require-module/NODE_ENV=production으로 검사했으며 상세 결과와 실제 사이트 복구 여부는 proof.md를 따른다.
+## 2026-11-30 운영 도메인 직접 진입 수정
+
+사용자가 실제 주소를 dallabusan.com으로 확인했다. 새 홈과 코스 상세는 운영에 반영됐지만 /build-your-day, /account, /quests/choryang 직접 진입/새로고침이 Vercel NOT_FOUND였다. web 서비스의 명시 SPA rewrite에 /build-your-day, /account, /quests/:path*를 추가했다. /api 서비스 라우팅과 정적 파일·비공개 경로의 기존 경계는 유지한다. tests/unit/deployment-routes.test.ts로 이 신규 경로와 API 분리를 검사한다.
+
+운영 /api/community/auth/session은 enabled:false다. 공개 함수는 readOnlySnapshot:true이므로 단순 환경 변수로 로컬 SQLite 쓰기를 켜지 않는다. 회원 로그인을 운영하려면 영구 저장 가능한 별도 회원 API 또는 배포 환경에 맞는 저장소가 필요하다. 운영 DB 없이 로그인 성공/저장 성공으로 표시하거나 /tmp에 회원 DB를 만들지 않는다.
