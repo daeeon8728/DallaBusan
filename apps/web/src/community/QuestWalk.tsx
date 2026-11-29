@@ -4,6 +4,7 @@ import {MapContainer} from 'react-leaflet/MapContainer';
 import {CircleMarker} from 'react-leaflet/CircleMarker';
 import {Tooltip} from 'react-leaflet/Tooltip';
 import {EnglishBasemap} from '../courses/EnglishBasemap.js';
+import {journeyCopy} from './journey-copy.js';
 import {questWalkCopy} from './quest-walk-copy.js';
 import 'leaflet/dist/leaflet.css';
 const WalkGuide=lazy(()=>import('../courses/WalkGuide.js'));
@@ -36,7 +37,7 @@ export function QuestWalk({quest,locale,active,onPosition}:{quest:Quest;locale:L
    {active===0?<><p>{c.first} · {step.name}</p>
      <MapContainer center={[step.coordinates.lat,step.coordinates.lng]} zoom={16} className="course-map-canvas" scrollWheelZoom={false}>
        <EnglishBasemap onFailure={mapFailure}/><CircleMarker center={[step.coordinates.lat,step.coordinates.lng]} radius={9}><Tooltip permanent>{step.name}</Tooltip></CircleMarker>
-     </MapContainer>{tileFailed&&<p role="status">{c.denied}</p>}</>:<Suspense fallback={<p role="status">…</p>}><WalkGuide key={quest.version+locale} course={{steps}} locale={locale} activeSegment={active-1}/></Suspense>}
+     </MapContainer>{tileFailed&&<p role="status">{journeyCopy(locale).mapError}</p>}</>:<Suspense fallback={<p role="status">…</p>}><WalkGuide key={quest.version+locale} course={{steps}} locale={locale} activeSegment={active-1}/></Suspense>}
    <button onClick={()=>{setPosition(null);onPosition(null);setFailed(!navigator.geolocation);setEnabled(!enabled&&Boolean(navigator.geolocation));}} aria-pressed={enabled}>{enabled?c.stop:c.start}</button>
    <div role="status" aria-live="polite">
      {failed?c.denied:near?<strong>{c.near}</strong>:enabled&&fresh&&position&&meters!==null?<p>{c.distance} · {new Intl.NumberFormat(locale,{style:'unit',unit:'meter',maximumFractionDigits:0}).format(meters)} {position.coords.accuracy>40&&c.accuracy}</p>:null}

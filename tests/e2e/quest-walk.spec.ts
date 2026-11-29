@@ -8,11 +8,22 @@ test('nearby arrival connects walking, check-in, food reveal and a location badg
    return route.fulfill({json:{code:'Ok',waypoints:[{distance:1},{distance:1}],routes:[{legs:[{distance:100,duration:80,steps:[{name:'',mode:'walking',distance:100,maneuver:{type:'depart'},geometry:{type:'LineString',coordinates:pair.split(';').map(p=>p.split(',').map(Number))}}]}]}]}});
  });
  const quest=QuestResponseSchema.parse(await (await request.get('/api/community/quest?locale=en')).json()).quest;
- const registered=await context.request.post('/api/community/auth/register',{headers:{Origin:'http://127.0.0.1:4343'},data:{username:'qw_'+Date.now().toString(36)+'_'+info.project.name.slice(0,1),nickname:'Walk check',password:'test-only-quest-walk-password'}});
- expect(registered.ok()).toBe(true);
  await context.grantPermissions(['geolocation']);
  await context.setGeolocation({latitude:quest.steps[0]!.coordinates.lat,longitude:quest.steps[0]!.coordinates.lng,accuracy:5});
- await page.goto('/quests/choryang?locale=en');
+ await page.goto('/?locale=en');
+ await page.getByTestId('home-walk').click();
+ await expect(page.getByTestId('course-card').first()).toBeVisible();
+ await page.locator('.quest-entry').click();
+ await page.locator('.quest-signin a').click();
+ await expect(page).toHaveURL(/returnTo=choryang/);
+ await page.getByRole('button',{name:'Create account',exact:true}).first().click();
+ await page.getByLabel('Username (4–24 lowercase letters, numbers, underscores)').fill('qw_'+Date.now().toString(36)+'_'+info.project.name.slice(0,1));
+ await page.getByLabel('Public nickname').fill('Walk check');
+ await page.getByLabel('Password (12–128 characters)').fill('test-only-quest-walk-password');
+ await page.getByRole('checkbox').check();
+ await page.getByRole('button',{name:'Create account',exact:true}).last().click();
+ await page.getByRole('button',{name:'I saved my recovery code',exact:true}).click();
+ await expect(page).toHaveURL(/quests\/choryang/);
  await expect(page.getByTestId('quest-food').locator('a')).toHaveCount(0);
  await page.getByRole('button',{name:'Enable arrival alerts',exact:true}).click();
  for(const [i,step] of quest.steps.entries()){
@@ -22,6 +33,7 @@ test('nearby arrival connects walking, check-in, food reveal and a location badg
    await mission.locator('input[type=radio]').first().check();
    await mission.getByRole('button',{name:'Check arrival using my location',exact:true}).click();
    await expect(mission.locator('.quest-story')).toBeVisible();
+   await expect(page.getByTestId('quest-food').getByRole('heading',{level:3})).toBeVisible();
    await expect(page.getByTestId('quest-food').locator('a')).toHaveAttribute('href','/food/1475?locale=en');
    if(i<2)await expect(page.getByTestId('quest-walk').getByRole('heading',{level:3})).toContainText(quest.steps[i+1]!.name);
  }
