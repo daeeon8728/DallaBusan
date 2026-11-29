@@ -26,3 +26,11 @@ it('uses transit legs by default and isolates regression servers from a real env
  let isolated:FastifyInstance|undefined,injected:FastifyInstance|undefined;
  try{isolated=await createRuntimeApp({readOnlySnapshot:true});expect(MapLinksSchema.parse((await isolated.inject(path)).json()).embedEnabled).toBe(false);injected=await createRuntimeApp({readOnlySnapshot:true,mapLinkConfig:{embedKey:'test-only-explicit-key'}});expect(MapLinksSchema.parse((await injected.inject(path)).json()).embedEnabled).toBe(true);}finally{await isolated?.close();await injected?.close();vi.unstubAllEnvs();}
 });
+
+it('keeps walking segment endpoints aligned with reordered places',async()=>{
+ const source=CourseDetailSchema.parse((await app.inject('/api/courses/fa01?locale=en')).json()).course;
+ const steps=[...source.steps].reverse(),places=steps.map(s=>s.kind+':'+s.id).join(',');
+ const data=MapLinksSchema.parse((await app.inject('/api/map-links?'+new URLSearchParams({places,mode:'walking'}))).json());
+ expect(data.stops.map(s=>s.name)).toEqual(steps.map(s=>s.name));expect(data.legs).toHaveLength(steps.length-1);
+ for(const [i,leg] of data.legs.entries()){const walk=new URL(leg.walkingUrl??'');expect(walk.hostname).toBe('m.map.kakao.com');expect(walk.searchParams.get('by')).toBe('foot');expect(walk.searchParams.get('sp')).toBe(steps[i]?.coordinates?.lat+','+steps[i]?.coordinates?.lng);expect(walk.searchParams.get('ep')).toBe(steps[i+1]?.coordinates?.lat+','+steps[i+1]?.coordinates?.lng);expect(new URL(leg.url).searchParams.get('travelmode')).toBe('walking');}
+});

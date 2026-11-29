@@ -252,3 +252,8 @@ Google Maps 경로 내보내기와 선택적 Embed API를 허용한다. docs/goo
 ## 2026-11-30 Vercel 회원 영구 저장
 
 사용자가 Vercel Storage 연결과 Neon 약관/정보 제공에 명시 동의했다. 달라부산 전용 Neon Free DB를 Production에만 연결하고 PostgreSQL로 회원·세션·미션·후기를 저장한다. 서버 config만 COMMUNITY_DATABASE_URL 또는 통합 발급 COMMUNITY_DATABASE_DATABASE_URL을 읽는다. 기존 공공 SQLite는 Vercel에서 계속 읽기 전용이며 임시 파일에 회원 정보를 저장하지 않는다. 무료 플랜·기존 해시/CSRF·후기 승인 정책을 유지하고 자격증명은 Vercel의 민감 환경 변수 밖으로 복사하지 않는다. 기존 프로젝트 DB는 재사용하지 않는다. ads.txt는 기존 항목을 중복 추가하지 않고 실제 루트 응답을 검증한다.
+
+
+## 2026-11-30 지도 내보내기 수정
+
+최신 사용자 요청으로 대중교통 고정을 해제하고 이동수단 선택과 장소 이름·순서를 표시한다. 한국 Google 도보 제공 범위는 보장하지 않으며 도보 선택 시 공식 카카오맵 모바일 웹 스킴의 sp/ep/by=foot 구간별 링크를 추가한다. 외부 지도에서 실제 경로를 확인하며 기존 코스 편집·Google 장소 지도·좌표 미확인 차단을 유지한다. 회귀 검사 후 dallabusan main 푸시와 운영 API를 검증한다.
