@@ -12,7 +12,7 @@ import {walkCopy} from '../i18n/walk.js';
 import 'leaflet/dist/leaflet.css';
 
 type Point=[number,number];
-type Stop=Course['steps'][number];
+type Stop=Pick<Course['steps'][number],'name'|'originalName'|'address'|'coordinates'|'kind'|'id'>;
 
 function Camera({path,focus}:{path:Point[];focus:Point|null}){
  const map=useMap();
@@ -99,10 +99,10 @@ function Segment({from,to,locale,index}:{from:Stop;to:Stop;locale:Locale;index:n
    <details className="walk-local"><summary>{c.show}</summary><p lang="ko">여기로 걸어가고 싶은데, 어느 쪽으로 가면 될까요?</p><strong>{to.originalName||to.name}</strong>{to.address&&<p>{to.address}</p>}</details>
  </>;
 }
-export default function WalkGuide({course,locale}:{course:Course;locale:Locale}){
+export default function WalkGuide({course,locale,activeSegment}:{course:{steps:Stop[]};locale:Locale;activeSegment?:number}){
  const itinerary=JSON.stringify(course.steps.map(s=>[s.kind,s.id,s.coordinates?.lat,s.coordinates?.lng]));
  const storageKey='dallabusan.walk.current.v1';
- const [index,setIndex]=useState(()=>{
+ const [storedIndex,setIndex]=useState(()=>{
    try{
      const saved=JSON.parse(localStorage.getItem(storageKey)??'null');
      if(saved?.itinerary===itinerary&&Number.isInteger(saved.index)&&saved.index>=0&&saved.index<course.steps.length-1)return Number(saved.index);
@@ -113,10 +113,11 @@ export default function WalkGuide({course,locale}:{course:Course;locale:Locale})
    setIndex(next);
    try{localStorage.setItem(storageKey,JSON.stringify({itinerary,index:next}));}catch{/* Storage is optional. */}
  }
+ const index=activeSegment??storedIndex;
  const c=walkCopy(locale),from=course.steps[index],to=course.steps[index+1];
  if(!from||!to)return null;
  return <section className="walk-guide" data-testid="walk-guide">
-   <nav className="walk-actions" aria-label={c.title}><button disabled={!index} onClick={()=>move(index-1)}>← {c.prev}</button><strong>{index+1} / {course.steps.length-1}</strong><button disabled={index+2>=course.steps.length} onClick={()=>move(index+1)}>{c.next} →</button></nav>
+   {activeSegment===undefined&&<nav className="walk-actions" aria-label={c.title}><button disabled={!index} onClick={()=>move(index-1)}>← {c.prev}</button><strong>{index+1} / {course.steps.length-1}</strong><button disabled={index+2>=course.steps.length} onClick={()=>move(index+1)}>{c.next} →</button></nav>}
    <Segment key={index} from={from} to={to} locale={locale} index={index}/>
    <small><a href="https://routing.openstreetmap.de/about.html">OSRM / FOSSGIS</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="https://www.openstreetmap.org/fixthemap">Fix the map</a></small>
  </section>;

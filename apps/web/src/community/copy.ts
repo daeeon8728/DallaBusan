@@ -26,7 +26,7 @@ const rows = {
   loginHint: ['로그인하면 진행 상황과 배지를 계정에 보관할 수 있습니다.','Sign in to save progress and badges to your account.','ログインすると進行とバッジを保存できます。','登录后可保存进度和徽章。','登入後可儲存進度和徽章。'],
   location: ['현재 위치로 도착 확인','Check arrival using my location','現在地で到着確認','使用当前位置确认到达','使用目前位置確認抵達'],
   manual: ['위치 없이 수동 완료 기록','Record manually without location','位置情報なしで手動記録','不使用定位，手动记录','不使用定位，手動紀錄'],
-  locationNote: ['버튼을 누를 때만 위치를 확인합니다. 원본 좌표는 저장하지 않습니다. GPS는 조작될 수 있어 실제 보행·식사 인증은 아닙니다.','Location is checked only on request. Raw coordinates are not stored. GPS can be spoofed; this does not prove walking or dining.','操作時のみ位置確認します。座標は保存しません。GPSは偽装可能で、歩行・食事の証明ではありません。','仅点击时定位，不保存原始坐标。GPS可能伪造，不能证明步行或用餐。','僅點擊時定位，不儲存原始座標。GPS可能偽造，不能證明步行或用餐。'],
+  locationNote: ['도착 알림을 켜면 화면을 연 동안 위치를 확인하며, 인증 버튼을 누르면 서버에서 도착 조건을 확인합니다. 원본 좌표는 저장하지 않습니다. GPS는 조작될 수 있어 실제 보행·식사 인증은 아닙니다.','Arrival alerts check location while this page is open. Check-in sends a recent position for server verification. Raw coordinates are not stored. GPS can be spoofed; this does not prove walking or dining.','到着通知が有効な間は画面上で位置確認し、記録時にサーバーで確認します。座標は保存しません。GPSは偽装可能で、歩行・食事の証明ではありません。','开启到达提醒时定位，点击认证后由服务器核查，不保存原始坐标。GPS可能伪造，不能证明步行或用餐。','開啟抵達提醒時定位，點擊認證後由伺服器核查，不儲存原始座標。GPS可能偽造，不能證明步行或用餐。'],
   locationFailure: ['위치를 확인하지 못했습니다. 안전한 곳에서 다시 시도하거나 수동 기록을 선택하세요.','Could not confirm location. Retry from a safe place or record manually.','位置を確認できません。安全な場所で再試行するか手動記録してください。','无法确认位置，请在安全地点重试或手动记录。','無法確認位置，請在安全地點重試或手動紀錄。'],
   previous: ['앞선 미션을 먼저 완료하세요.','Complete the previous mission first.','前のミッションを先に完了してください。','请先完成前面的任务。','請先完成前面的任務。'],
   wrong: ['주변 이야기에서 힌트를 찾아 다시 골라보세요.','Look for a clue in the local story and try again.','周囲の物語をヒントに選び直してください。','从当地故事中找线索再选一次。','從在地故事中找線索再選一次。'],

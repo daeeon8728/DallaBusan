@@ -8,7 +8,7 @@ test('a guest can inspect the three missions, meal candidate and existing course
   for(const locale of ['ko','en','ja','zh-CN','zh-TW']){
     await page.goto('/quests/choryang?locale='+locale);
     await expect(page.locator('.quest-mission')).toHaveCount(3);
-    await expect(page.locator('.quest-food a')).toHaveAttribute('href','/food/1475?locale='+locale);
+    await expect(page.locator('.quest-food')).toBeVisible();await expect(page.locator('.quest-food a')).toHaveCount(0);
     await expect(page.locator('html')).toHaveAttribute('lang',locale);
     await expect(page.locator('h1')).not.toBeEmpty();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
