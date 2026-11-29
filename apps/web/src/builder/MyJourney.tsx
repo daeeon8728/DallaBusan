@@ -1,6 +1,6 @@
 import {lazy,Suspense,useState} from 'react';
 import {z} from 'zod';
-import {mapPlaceQuery,type Course,type Locale} from '@trip-fit/domain';
+import {mapPlaceQuery,type Course,type Locale,type BuilderPlace} from '@trip-fit/domain';
 import {getMapLinkCopy} from '../i18n/map-links.js';
 import {useGuideRequest} from '../hooks/useGuideRequest.js';
 import {useMember,memberApi} from '../community/session.js';
@@ -9,13 +9,15 @@ import {myJourneyCopy} from '../i18n/my-journey.js';
 import {BadgeMark} from '../community/BadgeMark.js';
 import {DEPARTURE_KEY,restoreDeparture,type Departure} from './departure.js';
 import {StartPicker} from './StartPicker.js';
+import {TripKit} from './TripKit.js';
 const WalkGuide=lazy(()=>import('../courses/WalkGuide.js'));
 const Visits=z.object({steps:z.array(z.object({id:z.string(),method:z.enum(['location','manual']),completedAt:z.string()}))});
-export function MyJourney({course,locale,onNavigate}:{course:Course;locale:Locale;onNavigate:(s:string)=>void}){
+type JourneyProps={course:Course;locale:Locale;onNavigate:(s:string)=>void;places:BuilderPlace[];onInsert:(after:string,place:BuilderPlace)=>boolean};
+export function MyJourney(props:JourneyProps){
  const member=useMember();
- return <Journey key={member.session?.user?.id??'guest'} course={course} locale={locale} onNavigate={onNavigate}/>;
+ return <Journey key={member.session?.user?.id??'guest'} {...props}/>;
 }
-function Journey({course,locale,onNavigate}:{course:Course;locale:Locale;onNavigate:(s:string)=>void}){
+function Journey({course,locale,onNavigate,places:catalogPlaces,onInsert}:JourneyProps){
  const c=myJourneyCopy(locale),common=communityCopy(locale),member=useMember();
  const places=course.steps.map(s=>s.kind+':'+s.id).join(',');
  const request=useGuideRequest('/api/community/journey?'+new URLSearchParams({places}),Visits);
@@ -73,5 +75,6 @@ function Journey({course,locale,onNavigate}:{course:Course;locale:Locale;onNavig
    {savedVisit&&!request.pending&&<aside className="visit-saved" role="status"><strong>{c.saved} · {savedVisit}</strong>{active>=0&&<p><a href="#my-journey">{c.continueWalk} → {target.name}</a></p>}</aside>}
    <ol>{course.steps.map(s=>{const done=visits.find(v=>v.id===s.kind+':'+s.id);return <li key={s.kind+':'+s.id}>{s.name}{done&&<strong> · {done.method==='location'?common.locationRecord:common.manualRecord}</strong>}</li>;})}</ol>
    {active<0&&<div className="quest-earned" data-testid="my-route-badge"><BadgeMark earned/><h3>{c.complete}</h3><p>{visits.every(v=>v.method==='location')?common.locationRecord:common.manualRecord}</p></div>}
+   <TripKit course={course} locale={locale} target={active<0?null:target} visits={visits} places={catalogPlaces} onInsert={onInsert} recordsNotice={!member.session?common.loading:member.session.user?(request.pending?common.loading:request.error?common.failed:''):''}/>
  </section>;
 }

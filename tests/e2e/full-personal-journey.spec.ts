@@ -30,9 +30,10 @@ test('hotel, reorder, sign-in return, location check-ins and badge form one jour
  await expect(j.locator('.selected-start')).toHaveCount(0);
  await j.locator('.journey-start summary').click();
  await search.getByRole('searchbox').fill('Chosen Hotel');await search.getByRole('button',{name:'Search',exact:true}).click();await search.getByRole('button',{name:'Start here · Chosen Hotel'}).click();
- const keys=await plan.getByTestId('builder-stop').evaluateAll(elements=>elements.map(e=>e.getAttribute('data-place-key')));
+ let keys=await plan.getByTestId('builder-stop').evaluateAll(elements=>elements.map(e=>e.getAttribute('data-place-key')));
  await context.grantPermissions(['geolocation']);
- for(const [i,key] of keys.entries()){
+ for(let i=0;i<keys.length;i++){
+   const key=keys[i];
    const place=catalog.places.find(p=>builderPlaceKey(p)===key);
    if(!place?.coordinates)throw Error('Missing test place coordinates');
    await context.setGeolocation({latitude:place.coordinates.lat,longitude:place.coordinates.lng,accuracy:5});
@@ -40,8 +41,16 @@ test('hotel, reorder, sign-in return, location check-ins and badge form one jour
    await context.setGeolocation({latitude:place.coordinates.lat,longitude:place.coordinates.lng,accuracy:5});
    await expect(j.getByRole('status').first()).toContainText((i+1)+' /');
    await expect(j.locator('.visit-saved')).toContainText(place.name);
+   if(i===0){
+    const kit=j.getByTestId('trip-kit');await kit.locator('.trip-kit-tabs').getByRole('button',{name:'Add a food or café break',exact:true}).click();
+    await kit.locator('.break-choice').first().getByRole('button',{name:'Insert after this mission'}).click();
+    await expect(j.getByRole('status').first()).toContainText('1 /');
+    keys=await plan.getByTestId('builder-stop').evaluateAll(elements=>elements.map(e=>e.getAttribute('data-place-key')));
+   }
  }
  await expect(j.getByTestId('my-route-badge')).toContainText('Checkpoint location record');
  await page.reload();await expect(j.getByTestId('my-route-badge')).toContainText('Checkpoint location record');
+ const completedKit=j.getByTestId('trip-kit');await completedKit.locator('.trip-kit-tabs').getByRole('button',{name:'My Busan postcard',exact:true}).click();
+ await completedKit.getByRole('button',{name:'Create postcard',exact:true}).click();await expect(completedKit.getByRole('img')).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
