@@ -17,3 +17,19 @@ test('a traveler leaves out a stop, keeps the original course, and carries only 
 test('remix never claims saving succeeded when device storage fails',async({page})=>{
  await page.addInitScript(()=>{const original=Storage.prototype.setItem;Storage.prototype.setItem=function(k:string,v:string){if(k==='dallabusan.course-builder.v1')throw new DOMException('Blocked','SecurityError');return original.call(this,k,v);};});await page.goto('/courses/fa01?locale=en');const remix=page.getByTestId('course-remix');await remix.locator('summary').click();await expect(remix.getByRole('checkbox').first()).toBeVisible();await remix.getByRole('button',{name:/Add selected stops/}).click();await expect(remix.getByRole('status')).toContainText('Could not save');
 });
+
+test('home explains browser walking and the quest with direct links in five languages',async({page})=>{
+ for(const locale of ['en','ko','ja','zh-CN','zh-TW']){
+   await page.goto('/?locale='+locale);
+   const hero=page.getByTestId('discovery-hero');
+   await expect(hero.getByTestId('home-walk')).toHaveAttribute('href','/courses?mode=walking&locale='+locale);
+   await expect(hero.getByTestId('home-quest')).toHaveAttribute('href','/quests/choryang?locale='+locale);
+   const walkBox=await hero.getByTestId('home-walk').boundingBox(),questBox=await hero.getByTestId('home-quest').boundingBox();
+   expect(walkBox?.height).toBeGreaterThanOrEqual(44);expect(questBox?.height).toBeGreaterThanOrEqual(44);
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ }
+ await page.goto('/?locale=en');await page.getByTestId('home-walk').click();
+ await expect(page).toHaveURL(/mode=walking/);await expect(page.getByTestId('course-card').first()).toBeVisible();
+ await page.goto('/?locale=en');await page.getByTestId('home-quest').click();
+ await expect(page.getByTestId('quest-walk')).toBeVisible();
+});

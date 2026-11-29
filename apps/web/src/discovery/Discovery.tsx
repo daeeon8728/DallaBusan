@@ -17,6 +17,31 @@ export function FitFinder({locale,onNavigate,refine=false}:{refine?:boolean}&Pro
   <button type="submit">{c.finder} <span aria-hidden="true">→</span></button><small>{c.note}</small>
  </form>;
 }
-export function DiscoveryHero({locale,onNavigate,title}:{title?:string}&Props){const c=discoveryCopy(locale);return <div className="discovery-hero" data-testid="discovery-hero"><div className="discovery-hero-photo"/><div className="discovery-hero-content"><p className="discovery-kicker">BUSAN, YOUR WAY</p><h1>{title||c.title}</h1><p>{c.intro}</p></div><FitFinder locale={locale} onNavigate={onNavigate}/><span className="discovery-photo-caption">GWANGALLI · BUSAN</span></div>;}
-export function DiscoveryBenefits({locale,onNavigate}:Props){const c=discoveryCopy(locale);const go=(path:string)=>(e:MouseEvent<HTMLAnchorElement>)=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();onNavigate(path);}};return <section className="discovery-benefits" aria-label={c.why} data-testid="discovery-benefits"><a href={'/build-your-day?locale='+locale} onClick={go('/build-your-day')}><span className="benefit-icon" aria-hidden="true">↗</span><div><strong>{c.one}</strong><p>{c.oneText}</p></div></a><a href={'/quests/choryang?locale='+locale} onClick={go('/quests/choryang')}><span className="benefit-icon" aria-hidden="true">◇</span><div><strong>{c.two}</strong><p>{c.twoText}</p></div></a><a href={'/courses?locale='+locale} onClick={go('/courses')}><span className="benefit-icon" aria-hidden="true">✎</span><div><strong>{c.three}</strong><p>{c.threeText}</p></div></a></section>;}
-export function QuestSpotlight({locale,onNavigate}:Props){const c=discoveryCopy(locale);return <section className="quest-spotlight" data-testid="quest-spotlight"><div className="quest-spotlight-mark"><BadgeMark earned={false}/><span>CHORYANG<br/>EXPLORER</span></div><div><p className="discovery-kicker">DALLABUSAN QUEST / 01</p><h2>{c.quest}</h2><p>{c.questText}</p><small>{c.pilot}</small></div><a href={'/quests/choryang?locale='+locale} onClick={e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();onNavigate('/quests/choryang');}}}>{c.start} →</a></section>;}
+export function DiscoveryHero({locale,onNavigate,title}:{title?:string}&Props){
+ const c=discoveryCopy(locale);
+ const go=(path:string)=>(e:MouseEvent<HTMLAnchorElement>)=>{
+   if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();onNavigate(path);}
+ };
+ return <div className="discovery-hero" data-testid="discovery-hero">
+   <div className="discovery-hero-photo"/>
+   <div className="discovery-hero-content">
+     <p className="discovery-kicker">DALLABUSAN</p><h1>{title||c.title}</h1><p>{c.intro}</p>
+     <div className="discovery-actions">
+       <a className="hero-walk" data-testid="home-walk" href={'/courses?mode=walking&locale='+locale} onClick={go('/courses?mode=walking')}>{c.walkAction} ↗</a>
+       <a data-testid="home-quest" href={'/quests/choryang?locale='+locale} onClick={go('/quests/choryang')}>{c.questAction} →</a>
+     </div>
+     <p className="discovery-access">{c.access}</p>
+   </div>
+   <span className="discovery-photo-caption">GWANGALLI · BUSAN</span>
+ </div>;
+}
+export function DiscoveryBenefits({locale,onNavigate}:Props){
+ const c=discoveryCopy(locale);
+ const items=[{title:c.one,text:c.oneText,path:'/build-your-day',icon:'↗'},{title:c.two,text:c.twoText,path:'/courses?mode=walking',icon:'↝'},{title:c.three,text:c.threeText,path:'/quests/choryang',icon:'◇'}];
+ return <section className="discovery-benefits" aria-label={c.why} data-testid="discovery-benefits">
+   {items.map(item=><a key={item.path} href={item.path+(item.path.includes('?')?'&':'?')+'locale='+locale} onClick={e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();onNavigate(item.path);}}}>
+     <span className="benefit-icon" aria-hidden="true">{item.icon}</span><div><strong>{item.title}</strong><p>{item.text}</p></div>
+   </a>)}
+ </section>;
+}
+export function QuestSpotlight({locale,onNavigate}:Props){const c=discoveryCopy(locale);return <section className="quest-spotlight" data-testid="quest-spotlight"><div className="quest-spotlight-mark"><BadgeMark earned={false}/><span>CHORYANG<br/>EXPLORER</span></div><div><p className="discovery-kicker">CHORYANG</p><h2>{c.quest}</h2><p>{c.questText}</p><small>{c.pilot}</small></div><a href={'/quests/choryang?locale='+locale} onClick={e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();onNavigate('/quests/choryang');}}}>{c.questAction} →</a></section>;}
