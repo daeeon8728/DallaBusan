@@ -19,6 +19,7 @@ function Journey({course,locale,onNavigate}:{course:Course;locale:Locale;onNavig
  const places=course.steps.map(s=>s.kind+':'+s.id).join(',');
  const request=useGuideRequest('/api/community/journey?'+new URLSearchParams({places}),Visits);
  const [attempt,setAttempt]=useState(0),[start,setStart]=useState<Course['steps'][number]['coordinates']>(null);
+ const [startName,setStartName]=useState(''),[startAddress,setStartAddress]=useState('');
  const [routing,setRouting]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const visits=member.session?.user?request.value?.steps??[]:[];
  const active=course.steps.findIndex(step=>!visits.some(v=>v.id===step.kind+':'+step.id));
@@ -39,7 +40,7 @@ function Journey({course,locale,onNavigate}:{course:Course;locale:Locale;onNavig
    }catch(e){setError(communityError(e instanceof Error?e.message:'',locale));}
    finally{setBusy(false);}
  }
- const startStop={...first,id:'custom-start',name:c.selected,originalName:null,address:null,coordinates:start};
+ const startStop={...first,id:'custom-start',name:startName||c.selected,originalName:null,address:startAddress||null,coordinates:start};
  return <section className="my-journey" data-testid="my-journey">
    <h2>{c.title}</h2><p>{c.order}</p><p>{c.first} · {first.name}</p>
    <p role="status">{c.records} · {visits.length} / {course.steps.length}</p>
@@ -47,7 +48,7 @@ function Journey({course,locale,onNavigate}:{course:Course;locale:Locale;onNavig
    {member.session?.user&&request.error&&<p role="alert">{common.failed}<button onClick={request.retry}>{common.retry}</button></p>}
    {active>=0&&<>
      <h3>{active+1}. {target.name}</h3>
-     {active===0&&first.coordinates&&<><StartPicker locale={locale} first={first.coordinates} point={start} onPick={p=>{setStart(p);setRouting(false);}}/>
+     {active===0&&first.coordinates&&<><StartPicker locale={locale} first={first.coordinates} point={start} pointName={startName} pointAddress={startAddress} onPick={(p,name='',address='')=>{setStart(p);setStartName(name);setStartAddress(address);setRouting(Boolean(name));}}/>
        <p>{c.privacy}</p><button disabled={!start} onClick={()=>setRouting(true)}>{c.show}</button>{start&&<a target="_blank" rel="noopener noreferrer" href={'https://www.google.com/maps/dir/?'+new URLSearchParams({api:'1',origin:start.lat+','+start.lng,destination:mapPlaceQuery(first.originalName??first.name,first.address),travelmode:'transit'})}>Google Maps · {getMapLinkCopy(locale).transit} ↗</a>}
        {routing&&start&&<Suspense fallback={<p role="status">{common.loading}</p>}><WalkGuide key={JSON.stringify([start,first.coordinates])} course={{steps:[startStop,first]}} locale={locale} activeSegment={0}/></Suspense>}
      </>}

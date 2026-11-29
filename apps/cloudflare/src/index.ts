@@ -14,7 +14,7 @@ export async function handleRequest(request:Request,env:WorkerEnv,fetchApi:Fetch
   const memberProxy=community&&env.COMMUNITY_PROXY_ENABLED==='true';
   const publicCommunity=path==='/api/community/quest'||path==='/api/community/posts';
   if(community&&!memberProxy&&(!publicCommunity||!['GET','HEAD'].includes(request.method)))return json('community-unavailable',503);
-  if(!['GET','HEAD'].includes(request.method)&&!(request.method==='POST'&&path==='/api/stay-search')&&!(memberProxy&&['POST','PUT','DELETE'].includes(request.method)))return json('method-not-allowed',405);
+  if(!['GET','HEAD'].includes(request.method)&&!(request.method==='POST'&&(path==='/api/stay-search'||path==='/api/start-search'))&&!(memberProxy&&['POST','PUT','DELETE'].includes(request.method)))return json('method-not-allowed',405);
   const mutation=!['GET','HEAD'].includes(request.method);
   if(mutation&&((memberProxy&&request.headers.get('Origin')!==url.origin)||request.headers.has('Origin')&&request.headers.get('Origin')!==url.origin))return json('invalid-origin',403);
   let body:string|undefined;

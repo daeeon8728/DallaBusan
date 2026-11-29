@@ -1,3 +1,6 @@
+import {registerStartSearchRoutes} from './routes/start-search.js';
+import {createStartSearchService} from './services/start-search.js';
+import {loadStartSearchConfig} from './config/start-search.js';
 import {loadCommunityConfig,type CommunityConfig} from './config/community.js';
 import {loadQuest} from './config/quest.js';
 import {createCommunityStore} from './community/store.js';
@@ -103,6 +106,7 @@ export async function createRuntimeApp(options: { serveWeb?: boolean; readOnlySn
   }});
   // Regression servers must not inherit a real browser key from the operator's .env.
   const mapLinkConfig=options.mapLinkConfig??(config.NODE_ENV==='test'?{embedKey:null}:loadMapLinkConfig());
+  registerStartSearchRoutes(app,createStartSearchService(loadStartSearchConfig()));
   registerMapLinkRoutes(app,createMapLinkService(mapLinkConfig,destinationService,guideService,parkingAnchors));
   registerBookingGuideRoutes(app,createBookingGuideService(loadBookingGuideConfig(),offerConfig,publicOffers));
   registerStaySearchRoutes(app,createStaySearchConfig(loadStaySearchConfig(),offerConfig));
