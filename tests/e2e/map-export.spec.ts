@@ -13,10 +13,11 @@ test('retries failures, ignores old links on changes, and switches to an enabled
  await page.reload();const embedded=page.getByTestId('google-course-map');await expect(embedded).toBeVisible();await expect(embedded.locator('iframe')).toHaveAttribute('src',/q=1$/);await embedded.locator('.google-stop-picker button').nth(1).click();await expect(embedded.locator('iframe')).toHaveAttribute('src',/q=2$/);await embedded.getByRole('button',{name:'Show reference route map',exact:true}).click();await expect(page.getByTestId('course-map')).toBeVisible();
 });
 
-test('switches modes and offers correctly ordered walking segments',async({page})=>{
+test('uses Google only, resolves named stops and explains unavailable walking directions',async({page})=>{
  await page.goto('/courses/fa01?locale=en');const section=page.getByTestId('map-export');await expect(section.getByTestId('map-export-route')).toHaveCount(2);
- await section.getByRole('combobox').selectOption('walking');await expect(section.getByTestId('map-export-walking')).toHaveCount(2);
- for(const link of await section.getByTestId('map-export-route').all())expect(new URL(await link.getAttribute('href')??'').searchParams.get('travelmode')).toBe('walking');
- for(const link of await section.getByTestId('map-export-walking').all()){const url=new URL(await link.getAttribute('href')??'');expect(url.hostname).toBe('m.map.kakao.com');expect(url.searchParams.get('by')).toBe('foot');expect(url.searchParams.get('sp')).toMatch(/^35/);expect(url.searchParams.get('ep')).toMatch(/^35/);}
- await section.getByRole('combobox').selectOption('transit');await expect(section.getByTestId('map-export-route')).toHaveCount(2);await expect(section.getByTestId('map-export-walking')).toHaveCount(0);
+ const first=new URL(await section.getByTestId('map-export-route').first().getAttribute('href')??'');expect(first.searchParams.get('origin')).toContain('롯데월드');expect(first.searchParams.get('destination')).toContain('고향연화');
+ await section.getByRole('combobox').selectOption('walking');await expect(section.getByRole('status')).toContainText('Google currently does not return walking');await expect(section.getByTestId('map-export-route')).toHaveCount(1);
+ for(const link of await section.getByRole('link').all()){expect(new URL(await link.getAttribute('href')??'').hostname).toBe('www.google.com');}
+ expect(new URL(await section.getByTestId('map-export-route').getAttribute('href')??'').searchParams.get('travelmode')).toBe('walking');
+ await section.getByRole('combobox').selectOption('transit');await expect(section.getByTestId('map-export-route')).toHaveCount(2);await expect(section.getByText('Google currently does not return walking',{exact:false})).toHaveCount(0);
 });

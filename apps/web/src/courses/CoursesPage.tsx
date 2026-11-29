@@ -10,7 +10,7 @@ import {CourseBookings} from './CourseBookings.js';
 import {getFoodAssistanceCopy} from '../i18n/food-assistance.js';
 import {DetailAdvertisement} from '../advertising/DetailAdvertisement.js';
 import { Component,lazy,Suspense,useState,type ReactNode } from 'react';
-import { CourseDetailSchema, CoursesResponseSchema, CourseCategorySchema, CourseModeSchema, type Course, type Locale, type PublicOffer } from '@trip-fit/domain';
+import { mapPlaceQuery, CourseDetailSchema, CoursesResponseSchema, CourseCategorySchema, CourseModeSchema, type Course, type Locale, type PublicOffer } from '@trip-fit/domain';
 import { useGuideRequest } from '../hooks/useGuideRequest.js';
 import { getCourseCopy } from '../i18n/courses.js';
 import { getLocalizationCopy } from '../i18n/localization.js';
@@ -27,7 +27,7 @@ class MapBoundary extends Component<{children:ReactNode;message:string},{failed:
 function directions(from:Course['steps'][number],to:Course['steps'][number]){
  if(!from.coordinates||!to.coordinates)return null;
  const url=new URL('https://www.google.com/maps/dir/');
- url.search=new URLSearchParams({api:'1',origin:from.coordinates.lat+','+from.coordinates.lng,destination:to.coordinates.lat+','+to.coordinates.lng,travelmode:'transit'}).toString();return url.href;
+ url.search=new URLSearchParams({api:'1',origin:mapPlaceQuery(from.originalName??from.name),destination:mapPlaceQuery(to.originalName??to.name),travelmode:'transit'}).toString();return url.href;
 }
 function StopPhoto({image,name,missing}:{image:Course['image'];name:string;missing:string}){const[failed,setFailed]=useState(false);return image&&!failed?<figure className="course-stop-photo"><img src={image.url} alt={name} loading="lazy" onError={()=>setFailed(true)}/><figcaption>{image.credit}</figcaption></figure>:<p className="guide-note">{missing}</p>;}
 
