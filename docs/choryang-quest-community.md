@@ -32,3 +32,12 @@
 `npm run lint`, `npm run typecheck`, `npm run test -- --run`, `npm run check:providers`, `npm run build`, `npm run data:courses:check`, `npm run data:builder:check`.
 
 브라우저 검사는 기존 미리보기와 충돌하지 않는 4335 포트의 `tests/playwright.community.config.ts`를 사용한다. 예: `npm run test:e2e -- --config tests/playwright.community.config.ts tests/e2e/community.spec.ts tests/e2e/home-courses.spec.ts tests/e2e/course-map.spec.ts tests/e2e/course-builder.spec.ts tests/e2e/language-preference.spec.ts`. 설치된 Chromium 경로가 필요하면 실행 셸에서 `PLAYWRIGHT_BROWSERS_PATH`를 지정한다. 테스트 계정/글은 인메모리 테스트 저장소만 사용한다.
+## 2026-11-30 Vercel 영구 DB 연결
+
+사용자의 Storage 연결 지시와 Neon 약관·정보 제공 동의에 따라 전용 dallabusan-members DB(Free, Washington DC/IAD)를 생성하고 dallabusan 프로젝트의 Production에만 연결했다. Preview/Development에는 운영 DB 접근을 부여하지 않았다. Vercel 통합의 Custom Prefix는 COMMUNITY_DATABASE이며 자동 변수명은 COMMUNITY_DATABASE_DATABASE_URL이다. 서버는 명시 COMMUNITY_DATABASE_URL, 통합 변수, 기존 POSTGRES_URL 순으로 선택한다. 실제 연결 값은 Vercel 민감 환경 변수에만 보관하며 코드·로그·프런트에 복사하지 않는다.
+
+이 절은 위의 'Vercel에서 모든 회원 쓰기 비활성'이라는 과거 상태를 전용 원격 DB가 올바르게 설정된 경우에 한해 대체한다. 공공 카탈로그 SQLite는 그대로 readOnlySnapshot이다. 원격 DB가 없거나 비활성/잘못된 TLS·호스트·허용 Origin이면 회원 기능은 닫힌다. COMMUNITY_ENABLED=true 및 COMMUNITY_ALLOWED_ORIGINS=https://dallabusan.com,https://dallabusan.vercel.app를 Production에 설정했다. Neon Auth/Realtime는 앱 로그인에 사용하지 않으며 자체 scrypt/세션 계약을 유지한다.
+
+PostgreSQL 테이블은 db_ 접두사로 분리하고 준비 시 트랜잭션 자문 잠금으로 동시 초기화를 보호한다. 비밀번호 복구는 조건부 갱신과 기존 세션 폐기를 하나의 SQL 원자 연산으로 처리한다. 로그인 시 비밀번호가 바뀌면 오래된 검증 결과로 새 세션을 만들지 않는다. 요청 제한도 DB의 원자 upsert로 적용한다. IP 요청 제한은 Vercel 런타임에서만 플랫폼의 x-vercel-forwarded-for를 사용하며 원시 IP는 저장하지 않는다.
+
+로컬/AWS용 SQLite는 계속 지원한다. 실제 PostgreSQL 의미 검증은 PGlite 기반 tests/integration/community-postgres.test.ts에서 수행하며 SQL 어댑터와 회원 HTTP 흐름을 함께 검사한다. scripts/member-live-check.ts는 공식 운영 주소에서 임시 계정으로 가입·로그인·로그아웃·재로그인·수동 배지·후기 비공개를 검증하고 해당 테스트 계정/글만 정리한다. 자격증명은 출력하지 않는다. 운영자 콘텐츠 관리자 DB는 이번 범위에 포함하지 않으며 기존 별도 운영자 배포 정책을 유지한다.

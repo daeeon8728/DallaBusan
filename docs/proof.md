@@ -2076,8 +2076,21 @@ ZIP 크기13,584,275바이트, SHA-256:86a3e1dbc09c27b1102325fb37ecb7a7a0eef84cc
 - 원격: origin은 별도 Orca 저장소라 사용하지 않는다. dallabusan/main의 선행ac8b995 광고 커밋과 로컬 세 광고 파일이 정확히 같음을 대조하고 fast-forward로 보존했다. 명시된 변경만 커밋 후 DallaBusan main으로 일반 푸시하며 강제 푸시하지 않는다. Git 반영과 클라우드 실제 배포/운영 DB 설정/실제GPS 현장 검증은 구분한다. 세 운영 항목은 이번에 수행하지 않았다.
 ## 2026-11-30 실제 운영 점검·직접 경로 수정
 
+- 배포 후 확인: 394fd271dc26be8a9395958a085a9254d03a2b90의 Vercel Production 배포가 GitHub 상태 success로 전환됐다(배포 ID Fpq3zKoQdgc7DEJRmbnCmgS6VceH). 공식 도메인의 /build-your-day, /account, /quests/choryang 직접 GET이 모두200이며 React root HTML이다. 별도 브라우저에서 코스2장소의 저장과 순서 변경이 실제 새로고침 뒤에도 유지됨을 확인했다(롯데월드 어드벤처 부산/오시리아 해안 산책로, 식당 제외). 운영 원본 코스는 변경하지 않았다.
+- 남은 로그인: 공식 /account에서 회원 저장소 사용 불가 안내, 세션 API enabled:false를 확인했다. Vercel 프로젝트 Storage 화면에 달라부산용 연결 DB가 없으며 다른 프로젝트의 기존 DB는 재사용하지 않았다. Neon 선택/계속 단계는 공급자·예산·외부 연동 승인 부재를 이유로 자동 승인 검토가 거부했다. Neon Free 월$0, 달라부산 전용 DB, 아이디·닉네임·해시·탐방/후기 저장, 유료 전환·카드 등록 없음으로 정확한 승인을 요청해 대기 중이다. DB 생성/비용 발생/자격증명 변경은 하지 않았다. 공식 요금 근거: https://neon.com/pricing (2026-11-30 확인).
+
 - 사용자가 실제 사이트를 https://dallabusan.com으로 확인했다. 공개 홈에서 새 discovery hero, 취향 조건 폼과 장소 체크 편집 UI를 직접 확인했다. date/walking/visit=short 조건에 실제37개 코스가 표시됐다. fa01의3장소 중 식당을 제외하고2곳을 내 여행에 추가해 이 기기 저장 표시를 확인했다. 원본 코스는3곳 그대로다.
 - 새로고침 검증에서 /build-your-day가404 NOT_FOUND였고 /account와 /quests/choryang의 직접 GET도404였다. 원인은 vercel.json web 서비스의 신규 SPA 경로 누락이다. 세 경로를 명시 rewrite에 추가하고 API 서비스 우선 라우팅/비공개 경로 정책을 보존했다. 새 deployment-routes 단위 검사1개 종료0. 이 수정의 운영 반영은 푸시 후 실제 HTTP와 UI를 다시 확인해야 한다.
 - https://dallabusan.com/api/community/auth/session은200이지만 enabled:false,user:null,csrf:null이다. Vercel은 읽기 전용 스냅샷 API이므로 실제 가입/로그인/후기 저장이 정상이라고 보고하지 않는다. 사용자에게 기존 AWS 영구 서버 사용 여부를 확인 중이며 운영 DB/서버 권한 없이 임시 로컬 저장소나 외부 터널을 운영 회원 서버로 연결하지 않았다.
 - GitHub에 등록된 dallabusan-green.vercel.app은404였으며 실제 사용자 도메인과 구분했다. dallabusan.vercel.app의 새 정적 자산과150코스/초량3미션 API도200으로 확인했다. Cloudflare CLI는 미인증이지만 공식 도메인은 Vercel 라우팅을 사용하고 있으므로 불필요한 Cloudflare 재배포/계정 생성은 하지 않는다.
 - 기존 Chrome 개인 시험 대비 페이지를 읽으려던 동작은 자동 승인 검토에서 사적 콘텐츠 노출 위험으로 거부됐다. 거부를 우회하지 않고 별도 in-app browser로 공개 사이트만 확인했다. 기존 Chrome 사용자 탭이나 자격증명을 읽지 않았다.
+## 2026-11-30 Vercel 회원 영구 DB·ads.txt
+
+- 배포 전 브라우저: 인메모리 dist 서버4343와 설치 Chromium, tests/playwright.redesign.config.ts로 community/discovery.spec.ts18개(모바일/태블릿/PC) 전부 통과(21.6초), 종료0. 기존 코스 장소 제외/원본 유지/저장 실패·회원 가입/배지/후기/로그아웃/재로그인을 검사했다. 라이브 Neon DB 실연동과는 구분한다.
+
+- 사용자 지시: Vercel Storage 연결을 직접 진행하고 회원 기능을 운영한다. 이어 Neon/Vercel Marketplace 약관·계정 ID/이메일/이용 정보 제공에 명시 동의했다. 별도 요청의 ads.txt 항목은 로컬 apps/web/public/ads.txt와 https://dallabusan.com/ads.txt에서 정확히 일치했고200 text/plain; charset=utf-8을 확인했다. 기존 한 줄을 중복 추가하지 않았다.
+- 운영 구성: dallabusan-members 전용 Neon DB를 Free/IAD로 생성하고 기존 dallabusan 프로젝트 Production에만 연결했다. Preview는 해제했고 다른 프로젝트 DB는 건드리지 않았다. Neon 초기 연동 설치 후 화면 캐시 때문에 Integration already installed가 나왔으나 새로고침 후 기존 설치로 생성 완료했다. 연결 성공·Free·Available·Connected Projects의 dallabusan을 확인했다. Custom Prefix COMMUNITY_DATABASE로 민감 환경 변수가 자동 생성됐다. 실제 변수명 COMMUNITY_DATABASE_DATABASE_URL과 COMMUNITY_ENABLED/COMMUNITY_ALLOWED_ORIGINS가 Production에 존재함을 확인했으며 연결 문자열을 표시·복사·로그/저장소에 기록하지 않았다. 유료 전환·카드 등록은 하지 않았다.
+- 코드: apps/server/src/community/postgres.ts의 Neon HTTP/원자 SQL 저장소, store.ts의 공통 동기/비동기 계약과 원자 세션/중복 가입 보호, routes.ts의 모든 회원 저장소 await·준비 실패503·오래된 비밀번호 세션 차단, config/community.ts의 명시 TLS/Neon 호스트/원격 사용 정책, runtime.ts의 원격 회원 저장/공공 SQLite 읽기 전용 분리. .env.example의 빈 서버 변수만 추가했다. 비밀 값은 Vercel에서만 관리한다.
+- 의존성: 서버 @neondatabase/serverless1.2.2 정확 고정, 실제 PostgreSQL 의미 검사에 개발 전용 @electric-sql/pglite0.6.1/@types/emscripten1.41.6. 기존 PG 테스트 선언의 Emscripten 타입 누락은 공식 타입과 테스트 파일 참조로 해결했으며 skipLibCheck나 검사를 꺼서 숨기지 않았다. npm 감사 취약점0. 도메인/프런트에 DB 드라이버·자격증명을 넣지 않았다.
+- 검증: 새 실제 SQL 통합8개와 기존 SQLite 통합8개 통과. 회원 HTTP 비동기 흐름·임시 인스턴스 재생성 후 영구 기록·원자 복구/세션 폐기·소유권/승인 대기·요청 제한·초기화 장애/비밀 비노출을 확인했다. 전체56파일501개 통과(종료0). lint/typecheck/build 종료0, check:providers207개 통과. 이후 SQLite 중복 가입 보호 보완 후 관련16개를 다시 통과했다. 빌드의 기존 Zod/Leaflet 크기·SQLite 실험 경고는 남는다.
+- 실연동 준비: scripts/member-live-check.ts는 공식 주소 두 곳만 허용하고 임시 계정을 만들어 가입/로그인/로그아웃/다시 로그인/수동 배지/미승인 글 비공개를 검사한 뒤 그 계정과 글만 삭제한다. 토큰·비밀번호·복구 코드·다른 사용자 글은 출력하지 않는다. 운영 배포와 실제 검사 결과는 아래 후속 기록으로 구분한다.

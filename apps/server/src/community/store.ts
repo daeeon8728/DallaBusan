@@ -23,11 +23,12 @@ export function createCommunityStore(filename: string) {
   const publicPostSelect = `SELECT p.id,p.author_id AS authorId,p.target,p.kind,p.locale,p.visited_on AS visitedOn,p.text,p.status,p.created_at AS createdAt,p.updated_at AS updatedAt,m.nickname FROM community_posts p JOIN members m ON m.id=p.author_id`;
   function transaction<T>(work: () => T): T { db.exec('BEGIN IMMEDIATE'); try { const value = work(); db.exec('COMMIT'); return value; } catch (e) { db.exec('ROLLBACK'); throw e; } }
   return {
+    ready: ():void => {},
     close: () => db.close(),
     user(username: string) { const row = db.prepare('SELECT * FROM members WHERE username=?').get(username); return row ? User.parse(row) : null; },
     userById(id: string) { const row = db.prepare('SELECT * FROM members WHERE id=?').get(id); return row ? User.parse(row) : null; },
-    register(username: string, nickname: string, password: string, recovery: string) { const id = randomUUID(); db.prepare('INSERT INTO members VALUES(?,?,?,?,?)').run(id, username, nickname, password, recovery); return User.parse({ id, username, nickname, password, recovery }); },
-    newSession(hash: string, userId: string, now: number) { transaction(() => { db.prepare('DELETE FROM member_sessions WHERE expires<=?').run(now); db.prepare('DELETE FROM member_sessions WHERE user_id=? AND hash NOT IN (SELECT hash FROM member_sessions WHERE user_id=? ORDER BY expires DESC LIMIT 4)').run(userId,userId); db.prepare('INSERT INTO member_sessions VALUES(?,?,?)').run(hash, userId, now + 7 * 86400000); }); },
+    register(username: string, nickname: string, password: string, recovery: string) { const id = randomUUID();const result=db.prepare('INSERT INTO members VALUES(?,?,?,?,?) ON CONFLICT(username) DO NOTHING').run(id, username, nickname, password, recovery);if(result.changes!==1)throw Error('username-unavailable'); return User.parse({ id, username, nickname, password, recovery }); },
+    newSession(hash: string, userId: string, now: number, expectedPassword?:string) { return transaction(() => {if(expectedPassword&&db.prepare('SELECT password FROM members WHERE id=?').get(userId)?.password!==expectedPassword)return false; db.prepare('DELETE FROM member_sessions WHERE expires<=?').run(now); db.prepare('DELETE FROM member_sessions WHERE user_id=? AND hash NOT IN (SELECT hash FROM member_sessions WHERE user_id=? ORDER BY expires DESC LIMIT 4)').run(userId,userId); db.prepare('INSERT INTO member_sessions VALUES(?,?,?)').run(hash, userId, now + 7 * 86400000); return true; }); },
     session(hash: string, now: number) { const row = db.prepare('SELECT * FROM member_sessions WHERE hash=?').get(hash); if (!row) return null; const session = Session.parse(row); if (session.expires <= now) { db.prepare('DELETE FROM member_sessions WHERE hash=?').run(hash); return null; } return this.userById(session.user_id); },
     logout(hash: string) { db.prepare('DELETE FROM member_sessions WHERE hash=?').run(hash); },
     changePassword(id: string, password: string, recovery: string, expectedRecovery: string) { return transaction(() => { const result=db.prepare('UPDATE members SET password=?,recovery=? WHERE id=? AND recovery=?').run(password, recovery, id, expectedRecovery); if(result.changes!==1)return false; db.prepare('DELETE FROM member_sessions WHERE user_id=?').run(id); return true; }); },
@@ -45,3 +46,4 @@ export function createCommunityStore(filename: string) {
   };
 }
 export type CommunityStore = ReturnType<typeof createCommunityStore>;
+export type CommunityRepository = { [K in keyof CommunityStore]: (...args: Parameters<CommunityStore[K]>) => ReturnType<CommunityStore[K]> | Promise<ReturnType<CommunityStore[K]>> };

@@ -249,3 +249,6 @@ Google Maps 경로 내보내기와 선택적 Embed API를 허용한다. docs/goo
 ## 2026-11-30 운영 점검·배포 승인
 
 사용자가 실제 주소 dallabusan.com의 반영·로그인/코스 편집을 검사하고 미반영이면 배포까지 요청했다. Vercel web 서비스의 신규 SPA 경로 누락을 수정한다. 실제 도메인과 HTTP/브라우저 상태로 검증하며 Git 성공만으로 배포 성공이라 쓰지 않는다. 읽기 전용 Vercel에 임시 회원 SQLite를 켜지 않고 영구 저장소/서버 권한을 확보한 뒤 회원 쓰기를 운영한다. 테스트 기록과 미해결 운영 전제는 proof에 구분한다.
+## 2026-11-30 Vercel 회원 영구 저장
+
+사용자가 Vercel Storage 연결과 Neon 약관/정보 제공에 명시 동의했다. 달라부산 전용 Neon Free DB를 Production에만 연결하고 PostgreSQL로 회원·세션·미션·후기를 저장한다. 서버 config만 COMMUNITY_DATABASE_URL 또는 통합 발급 COMMUNITY_DATABASE_DATABASE_URL을 읽는다. 기존 공공 SQLite는 Vercel에서 계속 읽기 전용이며 임시 파일에 회원 정보를 저장하지 않는다. 무료 플랜·기존 해시/CSRF·후기 승인 정책을 유지하고 자격증명은 Vercel의 민감 환경 변수 밖으로 복사하지 않는다. 기존 프로젝트 DB는 재사용하지 않는다. ads.txt는 기존 항목을 중복 추가하지 않고 실제 루트 응답을 검증한다.

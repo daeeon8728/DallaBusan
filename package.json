@@ -51,8 +51,10 @@
     "dev:cloudflare": "wrangler dev --config wrangler.jsonc --ip 127.0.0.1 --port 4319"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.1",
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.65.0",
+    "@types/emscripten": "1.41.6",
     "@types/node": "24.19.2",
     "concurrently": "10.0.7",
     "eslint": "10.14.0",

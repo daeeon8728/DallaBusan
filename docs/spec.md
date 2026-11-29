@@ -217,3 +217,6 @@
 ## 2026-11-30 발견·편집 UI
 
 홈 취향 폼은 유효한 category/mode/visit를 /courses URL에 전달하고 체류 제안180분 이하/초과와 기존 이동 아이디어로 공개 코스를 필터링한다. 상세의 접이식 장소 체크는 현재 조합 카탈로그를 재조회하여 기존 기기 저장소에 선택 ID/fromModule만 추가한다. 원본 코스와 경로는 보존한다. 공개 반응형 디자인·5개 언어·수동 가이드 열기 및 검증은 [설계](discovery-redesign-2026-11-30.md)를 따른다.
+## 2026-11-30 Vercel 회원 저장 명세
+
+Vercel의 읽기 전용 공공 스냅샷과 별도로 사용자 승인 전용 Neon Free PostgreSQL을 사용한다. 기존 회원 API를 비동기 저장소 계약으로 통일하되 로컬 SQLite 계약을 보존한다. 해시/세션/CSRF/승인 대기 정책과 원자 복구·요청 제한을 유지한다. [회원 명세](choryang-quest-community.md)의 최신 Vercel 절을 따른다. 운영 연결 값은 서버 config와 Vercel 민감 환경 변수에서만 사용한다.

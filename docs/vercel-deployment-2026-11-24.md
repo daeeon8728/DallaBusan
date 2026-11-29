@@ -155,3 +155,6 @@ vercel dev --local은 이 저장소에서 config/catalog·data/snapshots·docs�
 사용자가 실제 주소를 dallabusan.com으로 확인했다. 새 홈과 코스 상세는 운영에 반영됐지만 /build-your-day, /account, /quests/choryang 직접 진입/새로고침이 Vercel NOT_FOUND였다. web 서비스의 명시 SPA rewrite에 /build-your-day, /account, /quests/:path*를 추가했다. /api 서비스 라우팅과 정적 파일·비공개 경로의 기존 경계는 유지한다. tests/unit/deployment-routes.test.ts로 이 신규 경로와 API 분리를 검사한다.
 
 운영 /api/community/auth/session은 enabled:false다. 공개 함수는 readOnlySnapshot:true이므로 단순 환경 변수로 로컬 SQLite 쓰기를 켜지 않는다. 회원 로그인을 운영하려면 영구 저장 가능한 별도 회원 API 또는 배포 환경에 맞는 저장소가 필요하다. 운영 DB 없이 로그인 성공/저장 성공으로 표시하거나 /tmp에 회원 DB를 만들지 않는다.
+## 2026-11-30 회원 전용 PostgreSQL
+
+사용자 승인으로 Vercel Storage의 전용 Neon Free DB를 Production에 연결한다. 공공 카탈로그는 기존 readOnlySnapshot을 유지하고 회원 쓰기만 서버 config의 검증된 Neon URL을 사용한다. COMMUNITY_DATABASE_DATABASE_URL은 Vercel 통합이 민감 환경 변수로 자동 발급하며 내용을 표시·복사하지 않는다. Production 전용 COMMUNITY_ENABLED=true와 정확한 COMMUNITY_ALLOWED_ORIGINS를 설정했다. 코드 배포 후 /api/community/auth/session의 enabled와 실제 임시 계정 흐름을 검사해야 하며 DB 연결 화면의 성공만으로 로그인 완료를 주장하지 않는다.
