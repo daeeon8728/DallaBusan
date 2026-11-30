@@ -3,7 +3,7 @@ import {apiOrigin,embedKey,GOOGLE_EMBED_PLACE,type WorkerEnv} from './config.js'
 type FetchApi=(request:Request)=>Promise<Response>;
 const json=(error:string,status:number)=>Response.json({error},{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 const privatePath=(path:string)=>path.split('/').some(p=>p.startsWith('.'))||/^\/(?:config|data|docs|var|node_modules|packages|apps|scripts|tests)(?:\/|$)/.test(path);
-const publicPage=(path:string)=>path==='/'||/^\/(?:search|courses|places|food|recommended|saved|cart|travel-tools|build-your-day|quests|account)(?:\/[^.]*)?$/.test(path);
+const publicPage=(path:string)=>path==='/'||/^\/(?:search|courses|places|food|recommended|saved|cart|travel-tools|build-your-day|travel-diary|quests|account)(?:\/[^.]*)?$/.test(path);
 
 export async function handleRequest(request:Request,env:WorkerEnv,fetchApi:FetchApi=req=>fetch(req)){
  const url=new URL(request.url);let path:string;try{path=decodeURIComponent(url.pathname);}catch{return json('invalid-path',400);}

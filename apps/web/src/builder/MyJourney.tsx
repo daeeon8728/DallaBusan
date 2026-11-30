@@ -10,6 +10,7 @@ import {BadgeMark} from '../community/BadgeMark.js';
 import {DEPARTURE_KEY,restoreDeparture,type Departure} from './departure.js';
 import {StartPicker} from './StartPicker.js';
 import {TripKit} from './TripKit.js';
+import {DiaryCapture} from '../diary/DiaryCapture.js';
 const WalkGuide=lazy(()=>import('../courses/WalkGuide.js'));
 const Visits=z.object({steps:z.array(z.object({id:z.string(),method:z.enum(['location','manual']),completedAt:z.string()}))});
 type JourneyProps={course:Course;locale:Locale;onNavigate:(s:string)=>void;places:BuilderPlace[];onInsert:(after:string,place:BuilderPlace)=>boolean};
@@ -75,6 +76,7 @@ function Journey({course,locale,onNavigate,places:catalogPlaces,onInsert}:Journe
    {savedVisit&&!request.pending&&<aside className="visit-saved" role="status"><strong>{c.saved} · {savedVisit}</strong>{active>=0&&<p><a href="#my-journey">{c.continueWalk} → {target.name}</a></p>}</aside>}
    <ol>{course.steps.map(s=>{const done=visits.find(v=>v.id===s.kind+':'+s.id);return <li key={s.kind+':'+s.id}>{s.name}{done&&<strong> · {done.method==='location'?common.locationRecord:common.manualRecord}</strong>}</li>;})}</ol>
    {active<0&&<div className="quest-earned" data-testid="my-route-badge"><BadgeMark earned/><h3>{c.complete}</h3><p>{visits.every(v=>v.method==='location')?common.locationRecord:common.manualRecord}</p></div>}
+   <DiaryCapture course={course} locale={locale} visits={visits} onNavigate={onNavigate} pending={request.pending||Boolean(request.error)}/>
    <TripKit course={course} locale={locale} target={active<0?null:target} visits={visits} places={catalogPlaces} onInsert={onInsert} recordsNotice={!member.session?common.loading:member.session.user?(request.pending?common.loading:request.error?common.failed:''):''}/>
  </section>;
 }

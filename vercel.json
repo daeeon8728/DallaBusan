@@ -24,6 +24,10 @@
           "destination": "/index.html"
         },
         {
+          "source": "/travel-diary",
+          "destination": "/index.html"
+        },
+        {
           "source": "/account",
           "destination": "/index.html"
         },

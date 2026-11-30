@@ -13,7 +13,7 @@ function MemberBadges({locale}:{locale:Locale}) {
 export function AccountPage({locale,onNavigate}:{locale:Locale;onNavigate:(path:string)=>void}) {
   const c=communityCopy(locale),member=useMember();
   const returnId=new URLSearchParams(window.location.search).get('returnTo');
-  const returnPath=returnId==='day'?'/build-your-day':returnId==='choryang'?'/quests/choryang':null;
+  const returnPath=returnId==='day'?'/build-your-day':returnId==='choryang'?'/quests/choryang':returnId==='diary'?'/travel-diary':null;
   const [mode,setMode]=useState<'login'|'register'|'recover'>('login'),[username,setUsername]=useState(''),[nickname,setNickname]=useState(''),[password,setPassword]=useState(''),[code,setCode]=useState(''),[consent,setConsent]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
   async function action(work:()=>Promise<void>) {setBusy(true);setError('');try{await work();}catch(e){setError(communityError(e instanceof Error?e.message:'',locale));}finally{setBusy(false);}}
   return <section className="community-page section-wrap"><h1>{c.account}</h1>{error&&<p role="alert">{error}</p>}{member.session===null?<p role="status">{c.loading}</p>:!member.session.enabled?<div role="alert"><p>{c.unavailable}</p><button onClick={()=>void action(member.reload)}>{c.retry}</button></div>:member.session.user?<>

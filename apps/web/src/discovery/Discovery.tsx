@@ -8,6 +8,7 @@ import {myJourneyCopy} from '../i18n/my-journey.js';
 import {BadgeMark} from '../community/BadgeMark.js';
 import {tripKitCopy} from '../i18n/trip-kit.js';
 import '../builder/trip-kit.css';
+import {diaryCopy} from '../i18n/diary.js';
 
 type Props={locale:Locale;onNavigate:(path:string)=>void};
 export function FitFinder({locale,onNavigate,refine=false}:{refine?:boolean}&Props){
@@ -39,12 +40,12 @@ export function DiscoveryHero({locale,onNavigate,title}:{title?:string}&Props){
  </div>;
 }
 export function DiscoveryBenefits({locale,onNavigate}:Props){
- const c=discoveryCopy(locale),kit=tripKitCopy(locale);
+ const c=discoveryCopy(locale),kit=tripKitCopy(locale),diary=diaryCopy(locale);
  const items=[{title:c.one,text:c.oneText,path:'/build-your-day',icon:'↗'},{title:c.two,text:c.twoText,path:'/courses?mode=walking',icon:'↝'},{title:c.three,text:c.threeText,path:'/build-your-day',icon:'◇'}];
  return <><section className="discovery-benefits" aria-label={c.why} data-testid="discovery-benefits">
    {items.map(item=><a key={item.title} href={item.path+(item.path.includes('?')?'&':'?')+'locale='+locale} onClick={e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();onNavigate(item.path);}}}>
      <span className="benefit-icon" aria-hidden="true">{item.icon}</span><div><strong>{item.title}</strong><p>{item.text}</p></div>
    </a>)}
- </section><section className="travel-kit-home" data-testid="home-trip-kit"><div><strong>{kit.title}</strong><p>{kit.share} · {kit.offline} · {kit.help} · {kit.break} · {kit.postcard}</p></div><a href={'/build-your-day?locale='+locale} onClick={e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();onNavigate('/build-your-day');}}}>{myJourneyCopy(locale).build} ↗</a></section></>;
+ </section><section className="travel-kit-home" data-testid="home-trip-kit"><div><strong>{kit.title}</strong><p>{kit.share} · {kit.offline} · {kit.help} · {kit.break} · {kit.postcard}</p></div><a href={'/build-your-day?locale='+locale} onClick={e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();onNavigate('/build-your-day');}}}>{myJourneyCopy(locale).build} ↗</a></section><section className="travel-kit-home" data-testid="home-diary"><div><strong>{diary.title}</strong><p>{diary.intro}</p></div><a href={'/travel-diary?locale='+locale} onClick={e=>{if(!e.ctrlKey&&!e.metaKey){e.preventDefault();onNavigate('/travel-diary');}}}>{diary.title} →</a></section></>;
 }
 export function QuestSpotlight({locale,onNavigate}:Props){const c=discoveryCopy(locale);return <section className="quest-spotlight" data-testid="quest-spotlight"><div className="quest-spotlight-mark"><BadgeMark earned={false}/><span>CHORYANG<br/>EXPLORER</span></div><div><p className="discovery-kicker">CHORYANG</p><h2>{c.quest}</h2><p>{c.questText}</p><small>{c.pilot}</small></div><a href={'/quests/choryang?locale='+locale} onClick={e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();onNavigate('/quests/choryang');}}}>{c.questAction} →</a></section>;}

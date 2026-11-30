@@ -1,0 +1,41 @@
+import type {Locale} from '@trip-fit/domain';
+export function diaryCopy(locale:Locale){
+ const i={ko:0,en:1,ja:2,'zh-CN':3,'zh-TW':4}[locale],t=(...s:[string,string,string,string,string])=>s[i]??s[1];
+ return{
+ title:t('나의 부산 여행 일지·영상','My Busan diary & film','釜山の旅日記・動画','我的釜山日记与影片','我的釜山日記與影片'),
+ intro:t('실제 GPS 경로와 방문 사진으로 나만의 여행 영상을 만들어요.','Turn your GPS trail and visit photos into your own travel film.','GPSの軌跡と訪問写真を旅の動画に。','用GPS轨迹和到访照片制作旅行影片。','用GPS軌跡與到訪照片製作旅行影片。'),
+ local:t('이 계정의 일지·사진·GPS는 이 브라우저에만 보관해요. 서버에 업로드하지 않으며 다른 기기에선 백업 파일로 옮겨주세요. 브라우저 데이터를 지우기 전에 백업하세요.','This account’s diary, photos and GPS stay in this browser. They are not uploaded. Use a backup file to move them to another device, and back up before clearing browser data.','日記・写真・GPSはこのブラウザにのみ保存。サーバー送信なし。別の端末への移行やブラウザデータ削除前にバックアップしてください。','此账号的日记、照片和GPS仅保存在本浏览器，不上传服务器。更换设备或清除浏览器数据前请备份。','此帳號的日記、照片與GPS僅保存在本瀏覽器，不上傳伺服器。更換裝置或清除瀏覽器資料前請備份。'),
+ gpsNote:t('기록 시작을 누르면 위치 권한을 요청해요. 화면을 켜고 사이트를 열어두세요. 다른 앱·화면 잠금 중에는 중단될 수 있고, 끊긴 구간은 연결하지 않아요. GPS 기록만으로 미션이 인증되지는 않아요.','Start requests location permission. Keep this site visible and your screen on. Switching apps or locking the screen can interrupt recording; gaps stay disconnected. GPS recording does not check in at missions.','開始時に位置権限を要求します。画面をオンにし、このサイトを表示してください。他アプリやロックで中断する場合があり、欠測区間は接続しません。ミッション認証は別操作です。','开始时会请求定位权限。请保持屏幕亮起并显示本站。切换应用或锁屏可能中断，缺失路段不会连接。GPS记录不会自动认证任务。','開始時會請求定位權限。請保持螢幕亮起並顯示本站。切換應用或鎖定可能中斷，缺失路段不會連接。GPS紀錄不會自動認證任務。'),
+ start:t('GPS 기록 시작','Start GPS recording','GPS記録を開始','开始GPS记录','開始GPS紀錄'),stop:t('GPS 기록 종료','Stop GPS recording','GPS記録を終了','结束GPS记录','結束GPS紀錄'),
+ recording:t('GPS 기록 중','Recording GPS','GPS記録中','GPS记录中','GPS紀錄中'),paused:t('화면이 돌아오면 새 구간부터 기록해요.','Recording resumes as a new segment when this page is visible.','画面に戻ると新しい区間から再開。','页面可见时从新路段继续记录。','頁面可見時從新路段繼續紀錄。'),
+ noGps:t('위치를 확인하지 못했어요. 위치 권한을 확인하고 다시 시작해 주세요.','Could not get a location. Check location permission and start again.','位置を取得できません。権限を確認して再開してください。','无法获取位置，请检查定位权限后重试。','無法取得位置，請檢查定位權限後重試。'),
+ quality:t('정확도50m 이내의 위치를 기다리고 있어요.','Waiting for a location with accuracy within 50 m.','精度50m以内の位置を待っています。','正在等待精度50米以内的定位。','正在等待精度50公尺以內的定位。'),
+ points:t('GPS 지점','GPS points','GPS地点','GPS点','GPS點'),distance:t('GPS 기록 거리 · 추정','Recorded GPS distance · estimate','GPS記録距離・推定','GPS记录距离・估算','GPS紀錄距離・估算'),
+ gaps:t('기록된 구간만 합산해요. 누락·GPS 오차로 실제 총 이동 거리와 다를 수 있어요.','Only recorded segments are counted. Gaps and GPS error mean this may differ from your total travel distance.','記録区間のみ合計。欠測やGPS誤差により実際の総移動距離と異なります。','仅计算已记录路段，缺失及GPS误差可能导致与实际总里程不同。','僅計算已紀錄路段，缺失與GPS誤差可能導致與實際總里程不同。'),
+ collect:t('방문 기록을 여행 일지에 추가','Add visits to my diary','訪問を日記に追加','将到访加入日记','將到訪加入日記'),
+ collected:t('방문 기록을 일지에 저장했어요. 사진은 일지에서 추가할 수 있어요.','Visits saved to your diary. Add photos in the diary.','訪問を保存しました。日記で写真を追加できます。','到访已保存，可在日记中添加照片。','到訪已儲存，可在日記中加入照片。'),
+ login:t('로그인 후 GPS와 방문 사진 일지를 시작할 수 있어요.','Sign in to start your GPS and photo diary.','ログインしてGPS・写真日記を開始。','登录后开始GPS与照片日记。','登入後開始GPS與照片日記。'),
+ empty:t('GPS 기록을 시작하거나 내 코스에서 방문 기록을 추가해 주세요.','Start GPS recording or add recorded visits from your route.','GPS記録を開始するか、コースの訪問記録を追加してください。','请开始GPS记录，或从个人路线加入到访记录。','請開始GPS紀錄，或從個人路線加入到訪紀錄。'),
+ route:t('내 코스로 가기','Open my route','マイコースを開く','打开我的路线','開啟我的路線'),all:t('전체 여행','Whole trip','旅全体','整个旅程','整個旅程'),
+ day:t('날짜','Date','日付','日期','日期'),name:t('여행 제목','Trip title','旅のタイトル','旅程标题','旅程標題'),
+ photo:t('사진 추가·교체','Add or replace photo','写真を追加・変更','添加或替换照片','加入或更換照片'),removePhoto:t('사진 지우기','Remove photo','写真を削除','删除照片','刪除照片'),
+ photoError:t('JPG·PNG·WebP 사진(20MB 이하)을 선택해 주세요. 이 기기에서 열 수 없는 사진은 JPG로 바꿔주세요.','Choose a JPG, PNG or WebP photo up to 20 MB. Convert unsupported photos to JPG.','20MB以下のJPG・PNG・WebPを選択。未対応の写真はJPGに変換してください。','请选择20MB以内的JPG、PNG或WebP，不支持的照片请转为JPG。','請選擇20MB以內的JPG、PNG或WebP，不支援的照片請轉為JPG。'),
+ note:t('짧은 메모','Short memory','短い思い出','简短回忆','簡短回憶'),include:t('영상에 포함','Include in film','動画に含める','加入影片','加入影片'),up:t('위로 이동','Move up','上へ','上移','上移'),down:t('아래로 이동','Move down','下へ','下移','下移'),
+ places:t('관광지','Places','観光地','景点','景點'),food:t('식당·카페','Food & cafés','食事・カフェ','餐厅与咖啡厅','餐廳與咖啡廳'),badges:t('저장한 코스 배지','Saved route badges','保存したコースバッジ','已保存路线徽章','已儲存路線徽章'),
+ manual:t('수동 방문 · 위치 미확인','Manual visit · location unverified','手動訪問・位置未確認','手动到访・位置未确认','手動到訪・位置未確認'),location:t('장소 위치 확인 기록','Checkpoint location record','場所の位置確認記録','地点定位记录','地點定位紀錄'),
+ backup:t('사진·GPS 백업 저장','Save photos & GPS backup','写真・GPSをバックアップ','保存照片与GPS备份','儲存照片與GPS備份'),restore:t('백업 불러오기','Restore backup','バックアップを復元','恢复备份','還原備份'),
+ backupNote:t('백업에는 실제 이동 경로와 사진이 들어 있어요. 현재 일지를 교체하기 전에 확인해 주세요.','Backups contain your location trail and photos. Confirm before replacing this diary.','バックアップには移動経路と写真が含まれます。現在の日記を置換する前に確認してください。','备份包含移动轨迹和照片，替换当前日记前请确认。','備份包含移動軌跡與照片，取代目前日記前請確認。'),
+ reset:t('새 여행 시작','Start a new trip','新しい旅を開始','开始新旅程','開始新旅程'),confirm:t('현재 일지 교체','Replace this diary','現在の日記を置換','替换当前日记','取代目前日記'),cancel:t('취소','Cancel','キャンセル','取消','取消'),
+ confirmNote:t('현재 기기의 일지·사진·GPS를 교체해요. 필요한 기록은 먼저 백업해 주세요. 계정의 방문 인증은 지워지지 않아요.','This replaces the diary, photos and GPS in this browser. Back up what you need first. Account check-ins are kept.','このブラウザの日記・写真・GPSを置換します。必要な記録は先にバックアップ。アカウントの認証は保持されます。','将替换本浏览器的日记、照片和GPS，请先备份。账号到访认证会保留。','將取代本瀏覽器的日記、照片與GPS，請先備份。帳號到訪認證會保留。'),
+ storage:t('기기에 저장하지 못했어요. 기록을 멈추고 백업한 뒤 다시 시도해 주세요.','Could not save on this device. Stop recording, back up and try again.','端末に保存できません。記録を止め、バックアップして再試行してください。','无法保存在设备上，请停止记录、备份后重试。','無法儲存在裝置上，請停止紀錄、備份後重試。'),
+ conflict:t('다른 탭에서 일지가 바뀌었어요. 기록을 멈추고 페이지를 새로고침해 주세요.','Another tab changed this diary. Stop recording and reload this page.','別タブで日記が変更されました。記録を止めて再読み込みしてください。','其他标签页修改了日记，请停止记录并刷新。','其他分頁修改了日記，請停止紀錄並重新整理。'),
+ limit:t('일지는 최대40곳·GPS6000지점까지 저장해요. 백업 후 새 여행을 시작해 주세요.','A diary holds up to 40 visits and 6,000 GPS points. Back up and start a new trip when full.','最大40訪問・GPS6000地点。満杯時はバックアップして新しい旅を開始してください。','最多40次到访与6000个GPS点，满后请备份并开始新旅程。','最多40次到訪與6000個GPS點，滿後請備份並開始新旅程。'),
+ make:t('여행 영상 만들기','Create travel film','旅の動画を作る','制作旅行影片','製作旅行影片'),
+ filmNote:t('내 사진이 장소 장면에 나오고, GPS는 기록된 선을 따라 재생돼요. 사진이 없으면 장소 카드가 나와요. 720×1280 세로 영상이며 음성·음악은 없어요. 제작 중 화면을 켜두세요.','Your photo appears at each place; GPS scenes follow your recorded trail. Places without photos use a title card. Portrait 720×1280, without audio. Keep this page visible while creating.','訪問写真とGPS軌跡を再生。写真なしは場所カード。720×1280縦動画・音声なし。作成中は画面を表示してください。','展示地点照片与GPS轨迹，无照片时使用地点卡。720×1280竖屏、无音频，制作时请保持页面可见。','展示地點照片與GPS軌跡，無照片時使用地點卡。720×1280直式、無音訊，製作時請保持頁面可見。'),
+ saveFilm:t('영상 저장','Save film','動画を保存','保存影片','儲存影片'),unsupported:t('이 브라우저는 영상 저장을 지원하지 않아요. 최신 Chrome 또는 Safari에서 시도해 주세요.','Video export is unavailable in this browser. Try a current Chrome or Safari.','このブラウザは動画保存に未対応。最新ChromeかSafariでお試しください。','此浏览器不支持视频导出，请尝试新版Chrome或Safari。','此瀏覽器不支援影片匯出，請嘗試新版Chrome或Safari。'),
+ filmError:t('영상을 완성하지 못했어요. 화면을 켜둔 상태에서 다시 시도해 주세요.','Could not finish the film. Keep the page visible and try again.','動画を完成できません。画面を表示して再試行してください。','未能完成影片，请保持页面可见后重试。','未能完成影片，請保持頁面可見後重試。'),
+ preview:t('영상 미리보기','Film preview','動画プレビュー','影片预览','影片預覽'),trail:t('기록된 GPS 경로','Recorded GPS trail','記録されたGPS軌跡','已记录GPS轨迹','已紀錄GPS軌跡'),
+ loading:t('불러오는 중','Loading','読み込み中','加载中','載入中'),saved:t('이 기기에 저장됨','Saved on this device','この端末に保存済み','已保存在此设备','已儲存在此裝置'),
+ invalid:t('올바른 달라부산 백업 파일(20MB 이하)을 선택해 주세요.','Choose a valid DallaBusan backup up to 20 MB.','20MB以下の正しいDallaBusanバックアップを選択。','请选择20MB以内的有效DallaBusan备份。','請選擇20MB以內的有效DallaBusan備份。')
+ };
+}
