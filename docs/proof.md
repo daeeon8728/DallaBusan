@@ -2203,3 +2203,6 @@ lint/typecheck/build 종료0, providers212개, 전체56파일503개 통과. 관�
 - 전체64파일/521개 단위·통합 검사에서519개 통과/2개 DTO 실패가 발생했다. 내부 저장 버전 필드가 strict 공개 미션 DTO에 섞이는 문제를 명시적 필드 선택으로 수정했다. 관련 course-quests/member-demo/community-postgres3파일14개 재검증 모두 통과했다. PostgreSQL의 여러 버전 일괄 조회·수동 배치·비밀번호/기존 위치 기록 보존도 검사했다. 검사를 끄거나 스키마를 느슨하게 하지 않았다.
 - 최종 lint/typecheck(Cloudflare 포함)/check:providers249개/build(domain→server→web) 종료0. 브라우저는 PC/태블릿/휴대폰24개 모두 통과(1.8분): 코스별 미션 순서, 가입 후 원래 코스 복귀, 배지 획득/새로고침 유지, 다른 코스 미완료, 계정 보관함, 기존 회원/초량/개인여행을 확인했다. 외부 지도·이미지·광고는 대역이다.
 - 캡처: test-results의 course-quests…/course-quest-earned.png·course-badge-collection.png 및 community-manual-demo…/manual-demo-account.png. 로컬 dist 서버를 재시작하고 요청 계정의 기존 데이터에 현재150개 코스 퀘스트 수동 완료를 추가했다. 운영 반영/실계정 검증은 후속 기록으로 구분한다.
+- 후속 전체 재검증은64파일/521개 모두 통과(101.36초)했다. 새 배포를 기다리는 동안 단독 전체 검사로 확인했으며 실패한 항목이나 비활성화한 검사는 없다.
+- 운영 후속 확인:19276ed를 dallabusan main에 푸시했고 GitHub의 Vercel 상태가 success/Deployment has completed로 바뀐 것을 확인했다. www의 코스별 퀘스트 API가200/courseId=fa01/미션3개/비로그인 badge=null을 반환했다. 운영 시연 갱신 첫 연결은시간초과로 중단됐고, 동일 계정에 대한 중복 없는 재시도1회에서 로그인·세션 유지·초량3개·완료 코스150개를 확인했다. 기존 계정/완료 시각/위치 기록은 덮어쓰지 않았다.
+- 실제 운영 브라우저를 새로고침해 로그인 유지, 시연 고지, 완료 코스150개, 코스별 서로 다른 배지6개 미리보기와 전체 목록을 확인했다. 해당 회원 화면을 열어두었다. 운영 회원 데이터 외의 API 비밀을 다운로드하지 않았고, 실제 현장 GPS·보행·결제·후기 작성·다른 회원 기록 변경은 하지 않았다.
