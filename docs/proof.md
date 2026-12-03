@@ -2219,3 +2219,5 @@ lint/typecheck/build 종료0, providers212개, 전체56파일503개 통과. 관�
 - dist start smoke: 임시4347 포트에서 계정200·Google enabled=true·start302·고정 Google origin·로컬 callback·S256을 확인한 뒤 해당 임시 서버만 종료했다. 최초 별도 격리 호출은 EACCES/시간초과여서 동일 프로세스 환경에서 실행했다. Google 토큰 교환/유료 호출/예약/실제 GPS는 하지 않았다.
 - 비밀 검사: Git 대상 파일0곳, web dist0곳. npm audit --omit=dev에서는 기존 glob/minimatch 계열2건(glob moderate/minimatch high)이 보고됐으며 jose의 취약점은 없었다. 인증 변경과 무관한 기존 의존성을 일괄 갱신하지 않았다.
 - 배포·실제 Google 콘솔 승인/계정 로그인 결과는 후속 운영 확인으로 구분한다.
+- 운영 후속 확인: e16647b를 지정 dallabusan main에 푸시했고 Vercel의 커밋 상태 success/Deployment has completed를 확인했다. www의 /api/community/auth/google은200/enabled=true, /start는302/고정 Google host/정확한 www callback/S256, 쿠키는 __Host-/Secure/HttpOnly/Lax를 반환했다. 쿠키 없는 위조 callback은 계정으로302/oauth=state이며 계정 생성/로그인되지 않았다.
+- 운영 /account는200이고 실제 배포 JS 번들에 ‘Google로 계속하기’와 ‘Google 계정 연결’이 모두 포함됐다. 브라우저 연결이 이후 이용 불가가 되어 운영 Google 계정 선택·본인확인/동의·실제 연결 완료까지는 수행하지 않았다. 계정 소유자가 Google 화면을 완료한 결과와 현재 운영 시작 API 검증을 구분한다. Google 사용자/기존 회원 연결·기록을 실제로 변경한 것으로 보고하지 않는다.
