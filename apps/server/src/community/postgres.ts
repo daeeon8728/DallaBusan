@@ -3,6 +3,7 @@ import {randomUUID} from 'node:crypto';
 import {z} from 'zod';
 import {CommunityPostSchema,type CommunityPost} from '@trip-fit/domain';
 import type {CommunityRepository} from './store.js';
+import {GoogleFlowSchema} from './google-data.js';
 
 type SqlValue=string|number|null;
 export type SqlCommand={text:string;params?:SqlValue[]};
@@ -21,6 +22,8 @@ const schema=[
  `CREATE INDEX IF NOT EXISTS db_community_target ON db_community_posts(target,status,created_at)`,
  `CREATE TABLE IF NOT EXISTS db_community_reports(id TEXT PRIMARY KEY,post_id TEXT NOT NULL REFERENCES db_community_posts(id) ON DELETE CASCADE,user_id TEXT NOT NULL REFERENCES db_members(id) ON DELETE CASCADE,reason TEXT NOT NULL,created_at TEXT NOT NULL,UNIQUE(post_id,user_id))`,
  `CREATE TABLE IF NOT EXISTS db_community_limits(key TEXT PRIMARY KEY,count INTEGER NOT NULL,started BIGINT NOT NULL)`,
+ `CREATE TABLE IF NOT EXISTS db_google_identities(subject TEXT PRIMARY KEY,user_id TEXT UNIQUE NOT NULL REFERENCES db_members(id) ON DELETE CASCADE)`,
+ `CREATE TABLE IF NOT EXISTS db_google_flows(state_hash TEXT PRIMARY KEY,browser_hash TEXT NOT NULL,data TEXT NOT NULL,expires BIGINT NOT NULL)`,
 ];
 const posts=`SELECT p.id,p.author_id AS "authorId",p.target,p.kind,p.locale,p.visited_on AS "visitedOn",p.text,p.status,p.created_at AS "createdAt",p.updated_at AS "updatedAt",m.nickname FROM db_community_posts p JOIN db_members m ON m.id=p.author_id`;
 function neonSql(connectionString:string):MemberSql {
@@ -40,6 +43,17 @@ export function createPostgresCommunityStore(connectionString:string,db:MemberSq
  async function transaction(commands:SqlCommand[]){await ready();try{return z.array(Rows).parse(await db.transaction(commands));}catch{throw Error('Member storage unavailable');}}
  async function userById(id:string){const row=(await query('SELECT * FROM db_members WHERE id=$1',[id]))[0];return row?User.parse(row):null;}
  const store:CommunityRepository={
+  async saveGoogleFlow(stateHash,browserHash,flow,expires){await transaction([{text:'DELETE FROM db_google_flows WHERE expires<=$1',params:[Date.now()]},{text:'INSERT INTO db_google_flows VALUES($1,$2,$3,$4)',params:[stateHash,browserHash,JSON.stringify(GoogleFlowSchema.parse(flow)),expires]}]);},
+  async consumeGoogleFlow(stateHash,browserHash,now){const row=(await query('DELETE FROM db_google_flows WHERE state_hash=$1 AND browser_hash=$2 AND expires>$3 RETURNING data',[stateHash,browserHash,now]))[0];return row&&typeof row.data==='string'?GoogleFlowSchema.parse(JSON.parse(row.data)):null;},
+  async googleSubject(userId){const row=(await query('SELECT subject FROM db_google_identities WHERE user_id=$1',[userId]))[0];return row?z.object({subject:z.string()}).parse(row).subject:null;},
+  async googleUser(subject){const row=(await query('SELECT m.* FROM db_members m JOIN db_google_identities g ON g.user_id=m.id WHERE g.subject=$1',[subject]))[0];return row?User.parse(row):null;},
+  async linkGoogle(userId,subject){await query('INSERT INTO db_google_identities VALUES($1,$2) ON CONFLICT DO NOTHING',[subject,userId]);return await store.googleSubject(userId)===subject;},
+  async registerGoogle(subject,username,nickname){const id=randomUUID();const result=await transaction([
+   {text:'SELECT pg_advisory_xact_lock(hashtextextended($1,0))',params:['google:'+subject]},
+   {text:'INSERT INTO db_members SELECT $1,$2,$3,$4,$5 WHERE NOT EXISTS(SELECT 1 FROM db_google_identities WHERE subject=$6)',params:[id,username,nickname,'oauth-only:'+randomUUID(),'oauth-only:'+randomUUID(),subject]},
+   {text:'INSERT INTO db_google_identities SELECT $1,id FROM db_members WHERE id=$2 ON CONFLICT DO NOTHING',params:[subject,id]},
+   {text:'SELECT m.* FROM db_members m JOIN db_google_identities g ON g.user_id=m.id WHERE g.subject=$1',params:[subject]},
+  ]);return User.parse(result.at(-1)?.[0]);},
   async progressFor(userId,versions){
    if(!versions.length)return [];
    return (await query('SELECT version,step_id AS "stepId",method,completed_at AS "completedAt" FROM db_quest_progress WHERE user_id=$1 AND version IN (SELECT jsonb_array_elements_text($2::jsonb))',[userId,JSON.stringify(versions)])).map(row=>Progress.extend({version:z.string()}).parse(row));

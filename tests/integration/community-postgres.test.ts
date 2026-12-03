@@ -47,6 +47,18 @@ describe('permanent PostgreSQL member storage',()=>{
   const attempts=await Promise.allSettled([1,2].map(()=>store.register('race_owner','Race','hash','recovery')));expect(attempts.filter(r=>r.status==='fulfilled')).toHaveLength(1);
   expect(await store.takeLimit('long',1,900000,1000)).toBe(true);expect(await store.takeLimit('short',1,60000,70000)).toBe(true);expect(await store.takeLimit('long',1,900000,70000)).toBe(false);expect(await store.takeLimit('long',1,900000,901001)).toBe(true);
  });
+ it('persists Google identities and consumes browser-bound transactions once across store instances',async()=>{
+  const fresh=createPostgresCommunityStore('unused',sql),flow={verifier:'c'.repeat(64),nonce:'d'.repeat(64),locale:'en' as const,returnTo:'day',mode:'login' as const,memberId:null,sessionHash:null};
+  await store.saveGoogleFlow('state','browser',flow,Date.now()+60000);
+  expect(await fresh.consumeGoogleFlow('state','wrong',Date.now())).toBeNull();
+  const consumed=await Promise.all([store.consumeGoogleFlow('state','browser',Date.now()),fresh.consumeGoogleFlow('state','browser',Date.now())]);expect(consumed.filter(Boolean)).toHaveLength(1);
+  const [first,second]=await Promise.all([store.registerGoogle('pg-subject','pg_google_one','One'),fresh.registerGoogle('pg-subject','pg_google_two','Two')]);
+  expect(first.id).toBe(second.id);expect((await fresh.googleUser('pg-subject'))?.id).toBe(first.id);
+  const other=await store.register('pg_other_google','Other','hash','recovery');expect(await store.linkGoogle(other.id,'pg-subject')).toBe(false);expect(await store.googleSubject(other.id)).toBeNull();
+  await store.complete(first.id,'google-record','one','manual','2026-12-03T00:00:00Z');
+  expect(await fresh.linkGoogle(first.id,'another-subject')).toBe(false);expect((await store.progress(first.id,'google-record'))).toHaveLength(1);
+  await fresh.deleteAccount(first.id);expect(await store.googleUser('pg-subject')).toBeNull();expect((await store.progress(first.id,'google-record'))).toHaveLength(0);
+ });
  it('keeps posts private until approval, isolates owners and returns edits to pending',async()=>{
   const r=await write('posts',{target:'course:fa01',kind:'tip',locale:'en',visitedOn:'2026-11-20',text:'Test-only pending note for PostgreSQL storage.'});expect(r.statusCode,r.body).toBe(200);const post=CommunityPostSchema.parse(r.json().post);postId=post.id;
   expect(CommunityPostsSchema.parse((await app.inject('/api/community/posts?target=course:fa01')).json()).items).toEqual([]);expect((await store.posts('course:fa01',userId,1)).items).toHaveLength(1);

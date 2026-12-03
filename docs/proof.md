@@ -2206,3 +2206,16 @@ lint/typecheck/build 종료0, providers212개, 전체56파일503개 통과. 관�
 - 후속 전체 재검증은64파일/521개 모두 통과(101.36초)했다. 새 배포를 기다리는 동안 단독 전체 검사로 확인했으며 실패한 항목이나 비활성화한 검사는 없다.
 - 운영 후속 확인:19276ed를 dallabusan main에 푸시했고 GitHub의 Vercel 상태가 success/Deployment has completed로 바뀐 것을 확인했다. www의 코스별 퀘스트 API가200/courseId=fa01/미션3개/비로그인 badge=null을 반환했다. 운영 시연 갱신 첫 연결은시간초과로 중단됐고, 동일 계정에 대한 중복 없는 재시도1회에서 로그인·세션 유지·초량3개·완료 코스150개를 확인했다. 기존 계정/완료 시각/위치 기록은 덮어쓰지 않았다.
 - 실제 운영 브라우저를 새로고침해 로그인 유지, 시연 고지, 완료 코스150개, 코스별 서로 다른 배지6개 미리보기와 전체 목록을 확인했다. 해당 회원 화면을 열어두었다. 운영 회원 데이터 외의 API 비밀을 다운로드하지 않았고, 실제 현장 GPS·보행·결제·후기 작성·다른 회원 기록 변경은 하지 않았다.
+
+## 2026-12-03 Google 웹 로그인
+
+- 사용자 발급 OAuth 자격증명으로 Google 서버 인증 흐름을 구현했다. Apple은 최신 사용자 지시로 중단했다. 기존 아이디/비밀번호·150코스·174조합·회원/방문/퀘스트/배지와 제휴 원본을 보존했다.
+- 변경: server config/google-auth, community/google-auth·google-data·store·postgres·routes·runtime, domain 회원/Google 상태 계약, web GoogleSignIn·5개 언어 문구/CSS·AccountPage, 서버 jose6.2.19와 lockfile, 통합/브라우저 검사, Google 로그인 명세 및 AGENTS/intent/spec/plan/catalog-plan.
+- Google 계정 식별자(sub)로만 연결하며 이메일/이름으로 자동 병합하지 않는다. 기존 회원이 로그인 후 Origin/CSRF로 직접 연결해야 기록이 유지된다. state+브라우저 HttpOnly 쿠키·nonce·S256 PKCE·10분 일회용 트랜잭션·RS256/JWKS/issuer/aud/iat/exp/azp 검증을 구현했다. 토큰·비밀을 공개 응답에 넣지 않는다. Google 전용 계정의 명시적 재인증 탈퇴도 제공한다.
+- 루트 .env의 Google 항목만 갱신했고 다른 값은 보존했다. .env Git 제외를 확인했다. Production의 GOOGLE_CLIENT_ID/GOOGLE_CLIENT_SECRET/GOOGLE_OAUTH_ORIGIN 3개를 Vercel Secret으로 저장하고 성공 알림과 Production 범위를 확인했다. Preview/다른 환경·회원 DB 비밀을 다운로드하거나 변경하지 않았다.
+- lint/typecheck(Cloudflare 포함)/check:providers254개/build(domain→server→web) 종료0. 빌드의 기존 Zod 주석/큰 지도 청크 경고는 유지됐으며 검사 비활성화는 없다.
+- 초기 전체527개 중1개가 passwordAvailable 필드명에 들어간 password 문자열을 비밀 유출로 오인했다. 검사를 사용자 DTO에 password 속성이 없고 scrypt 해시가 없으며 boolean만 존재하는지 확인하도록 바꿨다. 새 E2E의 선택적 배열 인덱스 타입도 명시적 fallback으로 수정했다. 최종 전체65파일/527개 모두 통과(55.59초). Google 실제 RSA 서명·잘못된 키/nonce/발급자/대상/만료·연결/원자 소모/중복 회원 생성은 로컬 대역/JWK와 PGlite PostgreSQL로 확인했다.
+- 브라우저: 회원/코스 퀘스트/Google 총21사례의 휴대폰360/태블릿768/PC1280. 초기18개 통과 후 실행 환경 중단 구간의 태블릿3개가 탐색 시간초과로 실패했다. 태블릿7개를 단독 재실행해 전부 통과(20.3초). Google6개는 최초 실행에서도 전부 통과했으며 5개 언어/44px/코스 복귀 인자/실제 CSRF 연결 POST를 검사했다. test-results의 google-signin…/google-signin-entry.png를 시각 확인했다. 실제 Google 사용자 동의는 대역으로 대신하지 않았으며 아직 별도 운영 검증 전이다.
+- dist start smoke: 임시4347 포트에서 계정200·Google enabled=true·start302·고정 Google origin·로컬 callback·S256을 확인한 뒤 해당 임시 서버만 종료했다. 최초 별도 격리 호출은 EACCES/시간초과여서 동일 프로세스 환경에서 실행했다. Google 토큰 교환/유료 호출/예약/실제 GPS는 하지 않았다.
+- 비밀 검사: Git 대상 파일0곳, web dist0곳. npm audit --omit=dev에서는 기존 glob/minimatch 계열2건(glob moderate/minimatch high)이 보고됐으며 jose의 취약점은 없었다. 인증 변경과 무관한 기존 의존성을 일괄 갱신하지 않았다.
+- 배포·실제 Google 콘솔 승인/계정 로그인 결과는 후속 운영 확인으로 구분한다.

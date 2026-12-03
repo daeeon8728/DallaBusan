@@ -2,6 +2,7 @@ import {registerStartSearchRoutes} from './routes/start-search.js';
 import {createStartSearchService} from './services/start-search.js';
 import {loadStartSearchConfig} from './config/start-search.js';
 import {loadCommunityConfig,type CommunityConfig} from './config/community.js';
+import {loadGoogleAuthConfig} from './config/google-auth.js';
 import {loadQuest} from './config/quest.js';
 import {createCommunityStore} from './community/store.js';
 import {createPostgresCommunityStore} from './community/postgres.js';
@@ -103,7 +104,7 @@ export async function createRuntimeApp(options: { serveWeb?: boolean; readOnlySn
   registerCommunityRoutes(app,communityConfig,loadQuest(),id=>Boolean(courses.get(id,'ko')),communityStore,adminStore?{config:adminConfig,store:adminStore}:undefined,{quest:()=>Boolean(destinationService.get('busan-266','ko')),food:()=>Boolean(guideService.get('food','1475','ko')),place:ref=>{
     const visible=ref.kind==='destination'?destinationService.get(ref.id,'ko'):guideService.get('food',ref.id,'ko');
     return visible?parkingAnchors.get(ref.kind+':'+ref.id)?.coordinates??null:null;
-  },courses:locale=>courses.list(locale).items});
+  },courses:locale=>courses.list(locale).items},{config:loadGoogleAuthConfig(communityConfig)});
   // Regression servers must not inherit a real browser key from the operator's .env.
   const mapLinkConfig=options.mapLinkConfig??(config.NODE_ENV==='test'?{embedKey:null}:loadMapLinkConfig());
   registerStartSearchRoutes(app,createStartSearchService(loadStartSearchConfig()));

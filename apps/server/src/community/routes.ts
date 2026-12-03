@@ -10,6 +10,8 @@ import type { AdminConfig } from '../config/admin.js';
 import type { CommunityConfig } from '../config/community.js';
 import { publicQuest, type QuestSource } from '../config/quest.js';
 import type { CommunityRepository } from './store.js';
+import {registerGoogleAuth,type GoogleClient} from './google-auth.js';
+import type {GoogleAuthConfig} from '../config/google-auth.js';
 const Username = z.string().trim().toLowerCase().regex(/^[a-z0-9_]{4,24}$/);
 const Password = z.string().min(8).max(128);
 const Nickname = z.string().trim().min(2).max(30).refine(s => !/[<>\r\n]/.test(s));
@@ -36,8 +38,8 @@ export function distanceMeters(a: {
 export function registerCommunityRoutes(app: FastifyInstance, config: CommunityConfig, quest: QuestSource, courseExists: (id: string) => boolean, store?: CommunityRepository, moderator?: {
     config: AdminConfig;
     store: AdminStore;
-}, availability: {quest:()=>boolean;food:()=>boolean;place?:(ref:BuilderRef)=>{lat:number;lng:number}|null;courses?:(locale:Locale)=>QuestCourse[]} = { quest: () => true, food: () => true }) {
-    const userPublic=async(user:{id:string;username:string;nickname:string})=>publicUser(user,Boolean((await store?.progress(user.id,'journal-demo-v1'))?.length));
+}, availability: {quest:()=>boolean;food:()=>boolean;place?:(ref:BuilderRef)=>{lat:number;lng:number}|null;courses?:(locale:Locale)=>QuestCourse[]} = { quest: () => true, food: () => true },google?:{config:GoogleAuthConfig;client?:GoogleClient}) {
+    const userPublic=async(user:{id:string;username:string;nickname:string;password:string})=>({...publicUser(user,Boolean((await store?.progress(user.id,'journal-demo-v1'))?.length)),passwordAvailable:user.password.startsWith('scrypt:')});
     const visitKey=(ref:BuilderRef,point:{lat:number;lng:number})=>digest(ref.kind+':'+ref.id+':'+point.lat+','+point.lng);
     const courseQuests=(locale:Locale,id?:string)=>(availability.courses?.(locale)??[]).filter(course=>!id||course.id===id).flatMap(course=>{const defined=defineCourseQuest(course,ref=>availability.place?.(ref)??null);return defined?[defined]:[];});
     const error = (reply: FastifyReply, status: number, code: string) => reply.code(status).send({ error: code });
@@ -73,6 +75,7 @@ export function registerCommunityRoutes(app: FastifyInstance, config: CommunityC
     });
     app.addHook('onSend', async (r, reply) => { if (r.url.startsWith('/api/community') || r.url.startsWith('/api/admin/community'))
         reply.header('Cache-Control', 'no-store').header('Referrer-Policy', 'no-referrer'); });
+    if(google)registerGoogleAuth(app,google.config,store,{authenticate,sessionToken,clientIp},google.client);
     app.get('/api/community/quest', async (r, reply) => { if (!availability.quest())
         return error(reply, 404, 'quest-unavailable'); const query = LocaleQuery.safeParse(r.query); if (!query.success)
         return error(reply, 400, 'invalid-query'); return { quest: publicQuest(quest, query.data.locale, availability.food()) }; });

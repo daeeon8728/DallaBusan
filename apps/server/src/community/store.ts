@@ -4,6 +4,7 @@ import { dirname } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { CommunityPostSchema, type CommunityPost } from '@trip-fit/domain';
+import {GoogleFlowSchema,type GoogleFlow} from './google-data.js';
 
 const User = z.object({ id: z.string(), username: z.string(), nickname: z.string(), password: z.string(), recovery: z.string() });
 const Session = z.object({ user_id: z.string(), expires: z.number() });
@@ -19,10 +20,18 @@ export function createCommunityStore(filename: string) {
     CREATE TABLE IF NOT EXISTS community_posts(id TEXT PRIMARY KEY,author_id TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,target TEXT NOT NULL,kind TEXT NOT NULL,locale TEXT NOT NULL,visited_on TEXT NOT NULL,text TEXT NOT NULL,status TEXT NOT NULL,created_at TEXT NOT NULL,updated_at TEXT NOT NULL);
     CREATE INDEX IF NOT EXISTS community_target ON community_posts(target,status,created_at);
     CREATE TABLE IF NOT EXISTS community_reports(id TEXT PRIMARY KEY,post_id TEXT NOT NULL REFERENCES community_posts(id) ON DELETE CASCADE,user_id TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,reason TEXT NOT NULL,created_at TEXT NOT NULL,UNIQUE(post_id,user_id));
-    CREATE TABLE IF NOT EXISTS community_limits(key TEXT PRIMARY KEY,count INTEGER NOT NULL,started INTEGER NOT NULL);`);
+    CREATE TABLE IF NOT EXISTS community_limits(key TEXT PRIMARY KEY,count INTEGER NOT NULL,started INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS google_identities(subject TEXT PRIMARY KEY,user_id TEXT UNIQUE NOT NULL REFERENCES members(id) ON DELETE CASCADE);
+    CREATE TABLE IF NOT EXISTS google_flows(state_hash TEXT PRIMARY KEY,browser_hash TEXT NOT NULL,data TEXT NOT NULL,expires INTEGER NOT NULL);`);
   const publicPostSelect = `SELECT p.id,p.author_id AS authorId,p.target,p.kind,p.locale,p.visited_on AS visitedOn,p.text,p.status,p.created_at AS createdAt,p.updated_at AS updatedAt,m.nickname FROM community_posts p JOIN members m ON m.id=p.author_id`;
   function transaction<T>(work: () => T): T { db.exec('BEGIN IMMEDIATE'); try { const value = work(); db.exec('COMMIT'); return value; } catch (e) { db.exec('ROLLBACK'); throw e; } }
   return {
+    saveGoogleFlow(stateHash:string,browserHash:string,flow:GoogleFlow,expires:number){transaction(()=>{db.prepare('DELETE FROM google_flows WHERE expires<=?').run(Date.now());db.prepare('INSERT INTO google_flows VALUES(?,?,?,?)').run(stateHash,browserHash,JSON.stringify(GoogleFlowSchema.parse(flow)),expires);});},
+    consumeGoogleFlow(stateHash:string,browserHash:string,now:number){const row=db.prepare('DELETE FROM google_flows WHERE state_hash=? AND browser_hash=? AND expires>? RETURNING data').get(stateHash,browserHash,now);return row&&typeof row.data==='string'?GoogleFlowSchema.parse(JSON.parse(row.data)):null;},
+    googleSubject(userId:string){const row=db.prepare('SELECT subject FROM google_identities WHERE user_id=?').get(userId);return row?z.object({subject:z.string()}).parse(row).subject:null;},
+    googleUser(subject:string){const row=db.prepare('SELECT m.* FROM members m JOIN google_identities g ON g.user_id=m.id WHERE g.subject=?').get(subject);return row?User.parse(row):null;},
+    linkGoogle(userId:string,subject:string){return transaction(()=>{db.prepare('INSERT INTO google_identities VALUES(?,?) ON CONFLICT DO NOTHING').run(subject,userId);return this.googleSubject(userId)===subject;});},
+    registerGoogle(subject:string,username:string,nickname:string){return transaction(()=>{const existing=this.googleUser(subject);if(existing)return existing;const user=this.register(username,nickname,'oauth-only:'+randomUUID(),'oauth-only:'+randomUUID());db.prepare('INSERT INTO google_identities VALUES(?,?)').run(subject,user.id);return user;});},
     progressFor(userId:string,versions:string[]){
       if(!versions.length)return [];
       return db.prepare('SELECT version,step_id AS stepId,method,completed_at AS completedAt FROM quest_progress WHERE user_id=? AND version IN ('+versions.map(()=>'?').join(',')+')').all(userId,...versions).map(row=>Progress.extend({version:z.string()}).parse(row));

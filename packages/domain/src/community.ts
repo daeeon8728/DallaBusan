@@ -1,9 +1,10 @@
 import { z } from 'zod';
 import { LocaleSchema } from './schemas.js';
 
-export const MemberSchema = z.strictObject({ id: z.string().uuid(), username: z.string(), nickname: z.string(), demo: z.literal(true).optional() });
+export const MemberSchema = z.strictObject({ id: z.string().uuid(), username: z.string(), nickname: z.string(), demo: z.literal(true).optional(),passwordAvailable:z.boolean().optional() });
 export const MemberSessionSchema = z.strictObject({ enabled: z.boolean(), user: MemberSchema.nullable(), csrf: z.string().nullable() });
 export const MemberAuthSchema = MemberSessionSchema.extend({ recoveryCode: z.string().optional() });
+export const GoogleAuthStatusSchema=z.strictObject({enabled:z.boolean(),loginUrl:z.string().url().nullable(),linked:z.boolean(),passwordAvailable:z.boolean()});
 export const CompletedCoursesSchema=z.strictObject({items:z.array(z.strictObject({id:z.string(),title:z.string(),completedAt:z.string(),method:z.enum(['manual','location'])})),total:z.number().int().nonnegative()});
 export const CourseQuestResponseSchema=z.strictObject({
  courseId:z.string(),title:z.string(),version:z.string().regex(/^[a-f0-9]{64}$/),

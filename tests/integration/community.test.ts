@@ -34,7 +34,7 @@ describe('member accounts, quest records and moderated course notes',()=>{
     expect((await request('auth/register',{username:'short',nickname:'short',password:'weak'})).statusCode).toBe(400);
     owner=await signup('owner_test');other=await signup('other_test');
     expect(store.user('owner_test')?.password).not.toBe(password);expect(store.user('owner_test')?.recovery).not.toBe(owner.recovery);
-    const r=await app.inject({url:'/api/community/auth/session',headers:{cookie:owner.cookie}});expect(MemberSessionSchema.parse(r.json()).user?.id).toBe(owner.id);expect(r.headers['cache-control']).toBe('no-store');expect(r.body).not.toContain('password');
+    const r=await app.inject({url:'/api/community/auth/session',headers:{cookie:owner.cookie}});expect(MemberSessionSchema.parse(r.json()).user?.id).toBe(owner.id);expect(r.headers['cache-control']).toBe('no-store');expect(r.json().user).not.toHaveProperty('password');expect(r.body).not.toContain('scrypt:');expect(MemberSessionSchema.parse(r.json()).user?.passwordAvailable).toBe(true);
     expect((await request('auth/login',{username:'owner_test',password:'incorrect'})).statusCode).toBe(401);
     expect((await request('auth/register',{username:'owner_test',nickname:'duplicate',password})).statusCode).toBe(409);
   });
