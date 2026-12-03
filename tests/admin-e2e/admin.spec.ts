@@ -8,7 +8,7 @@ test.beforeEach(async({context})=>{
 test('separate admin login, live content publishing, home layout and draft recovery',async({page,context},info)=>{
  const errors:string[]=[],scripts:string[]=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(r.resourceType()==='script')scripts.push(r.url());});page.on('dialog',d=>d.accept());
  await page.goto('/admin');await expect(page.getByRole('heading',{name:'콘텐츠 관리',exact:true})).toBeVisible();
- await page.getByLabel('관리자 비밀번호').fill('browser-test-only-password');await page.getByRole('button',{name:'로그인',exact:true}).click();await expect(page.getByRole('heading',{name:'대시보드',exact:true})).toBeVisible({timeout:15000});
+ await page.getByLabel('관리자 아이디').fill('browser-test-owner');await page.getByLabel('관리자 비밀번호').fill('browser-test-only-password');await page.getByRole('button',{name:'로그인',exact:true}).click();await expect(page.getByRole('heading',{name:'대시보드',exact:true})).toBeVisible({timeout:15000});
  const initialHistory=AdminStateSchema.parse(await (await context.request.get('/api/admin/state')).json()).history.length;
  expect(scripts.some(s=>s.includes('googletagmanager')||s.includes('adsbygoogle'))).toBe(false);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await page.screenshot({path:info.outputPath('admin-dashboard.png'),fullPage:true});

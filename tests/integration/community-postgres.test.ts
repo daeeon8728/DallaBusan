@@ -32,6 +32,16 @@ describe('permanent PostgreSQL member storage',()=>{
   await fresh.complete(userId,'test-version','one','manual','2026-11-30T00:00:00Z');await store.complete(userId,'test-version','one','location','2026-11-30T00:01:00Z');await store.complete(userId,'test-version','one','manual','2026-11-30T00:02:00Z');expect((await fresh.progress(userId,'test-version'))[0]?.method).toBe('location');expect(await store.progress(userId,'another-version')).toEqual([]);
   expect(await store.newSession('stale-token',userId,Date.now(),'outdated-password')).toBe(false);expect(await store.session('stale-token',Date.now())).toBeNull();
  });
+ it('seeds a manual demo transaction without changing an existing password or upgrading location evidence',async()=>{
+  const records=[{version:'demo-test',stepId:'one',completedAt:'2026-12-03T00:00:00Z'}];
+  const user=await store.provisionDemo('pg_demo','Demo','demo-hash','demo-recovery',records);
+  expect((await store.progress(user.id,'demo-test'))[0]?.method).toBe('manual');
+  await store.complete(user.id,'demo-test','one','location','2026-12-03T00:01:00Z');
+  await store.provisionDemo('pg_demo','Demo','demo-hash','demo-recovery',records);
+  expect((await store.progress(user.id,'demo-test'))[0]?.method).toBe('location');
+  await expect(store.provisionDemo('pg_demo','Demo','other-hash','other',records)).rejects.toThrow('owner-account-conflict');
+  expect((await store.user('pg_demo'))?.password).toBe('demo-hash');
+ });
  it('serializes username uniqueness and rate windows in SQL',async()=>{
   const attempts=await Promise.allSettled([1,2].map(()=>store.register('race_owner','Race','hash','recovery')));expect(attempts.filter(r=>r.status==='fulfilled')).toHaveLength(1);
   expect(await store.takeLimit('long',1,900000,1000)).toBe(true);expect(await store.takeLimit('short',1,60000,70000)).toBe(true);expect(await store.takeLimit('long',1,900000,70000)).toBe(false);expect(await store.takeLimit('long',1,900000,901001)).toBe(true);

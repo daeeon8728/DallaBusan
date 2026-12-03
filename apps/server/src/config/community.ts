@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 
 export function loadCommunityConfig(readOnly = false, source: Readonly<Record<string, string | undefined>> = process.env) {
   const local = source.NODE_ENV !== 'production';
-  const origins = (source.COMMUNITY_ALLOWED_ORIGINS ?? (local ? 'http://localhost:5173,http://127.0.0.1:5173,http://localhost:3001,http://127.0.0.1:3001,http://127.0.0.1:4317' : '')).split(',').map(s => s.trim()).filter(Boolean);
+  const origins = (source.COMMUNITY_ALLOWED_ORIGINS?.trim() || (local ? 'http://localhost:5173,http://127.0.0.1:5173,http://localhost:3001,http://127.0.0.1:3001,http://127.0.0.1:4317' : '')).split(',').map(s => s.trim()).filter(Boolean);
   const valid = origins.length > 0 && origins.every(s => {
     try { const u = new URL(s); return u.origin === s && (u.protocol === 'https:' || u.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(u.hostname)); } catch { return false; }
   });

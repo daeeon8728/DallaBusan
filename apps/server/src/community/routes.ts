@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import {isIP} from 'node:net';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
-import { BuilderRefsSchema, type BuilderRef, CommunityPostInputSchema, CommunityTargetSchema, LocaleSchema, QuestCheckinSchema, QuestProgressSchema, ModerationQueueSchema, type Locale } from '@trip-fit/domain';
+import { BuilderRefsSchema, type BuilderRef, type Course, CompletedCoursesSchema, CommunityPostInputSchema, CommunityTargetSchema, LocaleSchema, QuestCheckinSchema, QuestProgressSchema, ModerationQueueSchema, type Locale } from '@trip-fit/domain';
 import { hashAdminPassword as hashPassword, verifyAdminPassword as verifyPassword, token, digest, equal, csrf as adminCsrf } from '../admin/security.js';
 import type { AdminStore } from '../admin/store.js';
 import type { AdminConfig } from '../config/admin.js';
@@ -10,7 +10,7 @@ import type { CommunityConfig } from '../config/community.js';
 import { publicQuest, type QuestSource } from '../config/quest.js';
 import type { CommunityRepository } from './store.js';
 const Username = z.string().trim().toLowerCase().regex(/^[a-z0-9_]{4,24}$/);
-const Password = z.string().min(12).max(128);
+const Password = z.string().min(8).max(128);
 const Nickname = z.string().trim().min(2).max(30).refine(s => !/[<>\r\n]/.test(s));
 const LocaleQuery = z.strictObject({ locale: LocaleSchema.default('en') });
 const Id = z.strictObject({ id: z.string().uuid() });
@@ -20,7 +20,7 @@ const publicUser = (u: {
     id: string;
     username: string;
     nickname: string;
-}) => ({ id: u.id, username: u.username, nickname: u.nickname });
+},demo=false) => ({ id: u.id, username: u.username, nickname: u.nickname,...demo?{demo:true as const}:{} });
 export function distanceMeters(a: {
     lat: number;
     lng: number;
@@ -35,7 +35,9 @@ export function distanceMeters(a: {
 export function registerCommunityRoutes(app: FastifyInstance, config: CommunityConfig, quest: QuestSource, courseExists: (id: string) => boolean, store?: CommunityRepository, moderator?: {
     config: AdminConfig;
     store: AdminStore;
-}, availability: {quest:()=>boolean;food:()=>boolean;place?:(ref:BuilderRef)=>{lat:number;lng:number}|null} = { quest: () => true, food: () => true }) {
+}, availability: {quest:()=>boolean;food:()=>boolean;place?:(ref:BuilderRef)=>{lat:number;lng:number}|null;courses?:(locale:Locale)=>Array<{id:string;title:string;steps:Array<Pick<Course['steps'][number],'kind'|'id'>>}>} = { quest: () => true, food: () => true }) {
+    const userPublic=async(user:{id:string;username:string;nickname:string})=>publicUser(user,Boolean((await store?.progress(user.id,'journal-demo-v1'))?.length));
+    const visitKey=(ref:BuilderRef,point:{lat:number;lng:number})=>digest(ref.kind+':'+ref.id+':'+point.lat+','+point.lng);
     const error = (reply: FastifyReply, status: number, code: string) => reply.code(status).send({ error: code });
     const enabled = (reply: FastifyReply) => config.enabled && store ? true : (error(reply, 503, 'community-unavailable'), false);
     const origin = (r: FastifyRequest) => typeof r.headers.origin === 'string' && config.origins.includes(r.headers.origin) && (!r.headers['sec-fetch-site'] || r.headers['sec-fetch-site'] === 'same-origin');
@@ -82,11 +84,40 @@ export function registerCommunityRoutes(app: FastifyInstance, config: CommunityC
         if(!refs.success||!refs.data.length)return null;
         const places=refs.data.map(ref=>{
             const point=availability.place?.(ref);
-            return point?{id:ref.kind+':'+ref.id,point,key:digest(ref.kind+':'+ref.id+':'+point.lat+','+point.lng)}:null;
+            return point?{id:ref.kind+':'+ref.id,point,key:visitKey(ref,point)}:null;
         });
         return places.every(p=>p!==null)?places:null;
     }
     const visitVersion='my-places-v1';
+    // Explicit opt-in manual demonstration journal, scoped to the signed-in member.
+    // This grants no administrator role and never writes location-verified records.
+    app.post('/api/community/journal/demo',{bodyLimit:256},async(r,reply)=>{
+        const user=await authenticate(r,reply,true);if(!user||!store)return;
+        if(!z.strictObject({confirmation:z.literal('manual-demo-records')}).safeParse(r.body).success)return error(reply,400,'invalid-demo-confirmation');
+        if(!await store.takeLimit('demo:'+user.id,2,60000,Date.now()))return error(reply,429,'try-later');
+        const now=new Date().toISOString(),records=new Map<string,{version:string;stepId:string;completedAt:string}>();
+        for(const course of availability.courses?.('en')??[])for(const step of course.steps){
+            if(step.kind==='note'||!step.id)continue;
+            const ref={kind:step.kind,id:step.id},point=availability.place?.(ref);if(!point)continue;
+            const key=visitKey(ref,point);records.set(key,{version:visitVersion,stepId:key,completedAt:now});
+        }
+        await store.provisionDemo(user.username,user.nickname,user.password,user.recovery,[...records.values(),
+            ...quest.steps.map(s=>({version:quest.version,stepId:s.id,completedAt:now})),
+            {version:'journal-demo-v1',stepId:'manual-demo-records',completedAt:now},
+        ]);
+        return {ok:true,demo:true,questSteps:quest.steps.length,places:records.size};
+    });
+    app.get('/api/community/courses',async(r,reply)=>{
+        const user=await authenticate(r,reply);if(!user||!store)return;
+        const query=LocaleQuery.safeParse(r.query);if(!query.success)return error(reply,400,'invalid-query');
+        const records=await store.progress(user.id,visitVersion);
+        const items=(availability.courses?.(query.data.locale)??[]).flatMap(course=>{
+            const done=course.steps.map(step=>{if(step.kind==='note'||!step.id)return undefined;const ref={kind:step.kind,id:step.id};const point=availability.place?.(ref);return point?records.find(p=>p.stepId===visitKey(ref,point)):undefined;});
+            if(!done.length||done.some(p=>!p))return [];
+            return [{id:course.id,title:course.title,completedAt:done.flatMap(p=>p?[p.completedAt]:[]).sort().at(-1)??'',method:done.every(p=>p?.method==='location')?'location' as const:'manual' as const}];
+        });
+        return CompletedCoursesSchema.parse({items,total:items.length});
+    });
     app.get('/api/community/journey',async(r,reply)=>{
         const user=await authenticate(r,reply);if(!user||!store)return;
         const places=journeyPlaces(r.query);if(!places)return error(reply,400,'invalid-journey');
@@ -110,7 +141,7 @@ export function registerCommunityRoutes(app: FastifyInstance, config: CommunityC
         await store.complete(user.id,visitVersion,place.key,body.data.method,new Date().toISOString());
         return {ok:true};
     });
-    app.get('/api/community/auth/session', async (r) => { const raw = sessionToken(r), user = config.enabled && raw ? await store?.session(digest(raw), Date.now()) : null; return { enabled: config.enabled && Boolean(store), user: user ? publicUser(user) : null, csrf: user ? memberCsrf(raw) : null }; });
+    app.get('/api/community/auth/session', async (r) => { const raw = sessionToken(r), user = config.enabled && raw ? await store?.session(digest(raw), Date.now()) : null; return { enabled: config.enabled && Boolean(store), user: user ? await userPublic(user) : null, csrf: user ? memberCsrf(raw) : null }; });
     let authInFlight = 0;
     for (const action of ['register', 'login', 'recover'] as const) {
         app.post('/api/community/auth/' + action, { bodyLimit: 2048 }, async (r, reply) => {
@@ -118,11 +149,12 @@ export function registerCommunityRoutes(app: FastifyInstance, config: CommunityC
                 return;
             if (!origin(r))
                 return error(reply, 403, 'invalid-origin-or-csrf');
-            if (authInFlight >= 4 || !await store.takeLimit('auth:' + digest(clientIp(r)), 12, 900000, Date.now()))
+            if (authInFlight >= 4 || !await store.takeLimit('auth-ip:' + digest(clientIp(r)), 60, 900000, Date.now()))
                 return error(reply, 429, 'try-later');
             const body = (action === 'register' ? z.strictObject({ username: Username, nickname: Nickname, password: Password }) : action === 'recover' ? z.strictObject({ username: Username, recoveryCode: z.string().regex(/^[a-f0-9]{64}$/), password: Password }) : z.strictObject({ username: Username, password: z.string().min(1).max(128) })).safeParse(r.body);
             if (!body.success)
                 return error(reply, 400, 'invalid-account-input');
+            if(!await store.takeLimit('auth-account:'+digest(clientIp(r)+':'+body.data.username),8,900000,Date.now()))return error(reply,429,'try-later');
             if(authInFlight>=4)return error(reply,429,'try-later');
             authInFlight++;
             try {
@@ -161,7 +193,7 @@ export function registerCommunityRoutes(app: FastifyInstance, config: CommunityC
                 const raw = token();
                 if(!await store.newSession(digest(raw), user.id, Date.now(),user.password))return error(reply,401,'invalid-credentials');
                 reply.header('Set-Cookie', cookie(raw, r));
-                return { enabled: true, user: publicUser(user), csrf: memberCsrf(raw), ...(recoveryCode ? { recoveryCode } : {}) };
+                return { enabled: true, user: await userPublic(user), csrf: memberCsrf(raw), ...(recoveryCode ? { recoveryCode } : {}) };
             }
             catch(e){return error(reply,e instanceof Error&&e.message==='username-unavailable'?409:503,e instanceof Error&&e.message==='username-unavailable'?'username-unavailable':'community-unavailable');}
             finally {

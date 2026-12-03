@@ -12,17 +12,19 @@ import {createAdminStore} from '../../apps/server/src/admin/store.js';
 
 describe('persistent owner content management',()=>{
  let app:FastifyInstance,directory:string,cookie='',csrf='',boot:ReturnType<typeof AdminBootstrapSchema.parse>,passwordHash='';
+ const username='test-owner';
  const origin='http://127.0.0.1:4320',password='test-only-password-not-an-owner-credential';
- const config=()=>loadAdminConfig(false,{ADMIN_ENABLED:'true',ADMIN_STORAGE_DIR:directory,ADMIN_PASSWORD_HASH:passwordHash,ADMIN_SESSION_SECRET:'b'.repeat(64),ADMIN_ALLOWED_ORIGINS:origin,ADMIN_IMAGE_HOSTS:'images.example.test'});
+ const config=()=>loadAdminConfig(false,{ADMIN_ENABLED:'true',ADMIN_USERNAME:username,ADMIN_STORAGE_DIR:directory,ADMIN_PASSWORD_HASH:passwordHash,ADMIN_SESSION_SECRET:'b'.repeat(64),ADMIN_ALLOWED_ORIGINS:origin,ADMIN_IMAGE_HOSTS:'images.example.test'});
  const request=(path:string,body:Record<string,unknown>,method:'POST'|'PUT'='POST')=>app.inject({method,url:'/api/admin/'+path,headers:{cookie,origin,'x-csrf-token':csrf},payload:body});
  beforeAll(async()=>{directory=await mkdtemp(join(tmpdir(),'dallabusan-admin-'));passwordHash=await hashAdminPassword(password);app=await createRuntimeApp({adminConfig:config()});});
  afterAll(async()=>{await app?.close();if(directory)await rm(directory,{recursive:true,force:true});});
  it('hashes passwords with random salts and rejects the wrong password',async()=>{expect(await verifyAdminPassword(password,passwordHash)).toBe(true);expect(await verifyAdminPassword('incorrect',passwordHash)).toBe(false);expect(await verifyAdminPassword(password,'bad')).toBe(false);expect(passwordHash).not.toContain(password);});
  it('requires authentication, exact origin and session cookies',async()=>{
   expect((await app.inject('/api/admin/bootstrap')).statusCode).toBe(401);
-  expect((await app.inject({method:'POST',url:'/api/admin/login',headers:{origin:'https://evil.test'},payload:{password}})).statusCode).toBe(403);
+  expect((await app.inject({method:'POST',url:'/api/admin/login',headers:{origin:'https://evil.test'},payload:{username,password}})).statusCode).toBe(403);
   expect((await app.inject({method:'POST',url:'/api/admin/login',headers:{origin},payload:{password:'wrong'}})).statusCode).toBe(401);
-  const login=await app.inject({method:'POST',url:'/api/admin/login',headers:{origin},payload:{password}});expect(login.statusCode).toBe(200);
+  for(const payload of [{username:'another-owner',password},{password}]){const denied=await app.inject({method:'POST',url:'/api/admin/login',headers:{origin},payload});expect(denied.statusCode).toBe(401);expect(denied.json()).toEqual({error:'로그인 정보를 확인하세요.'});}
+  const login=await app.inject({method:'POST',url:'/api/admin/login',headers:{origin},payload:{username,password}});expect(login.statusCode).toBe(200);
   const header=String(login.headers['set-cookie']);expect(header).toContain('HttpOnly');expect(header).toContain('SameSite=Strict');expect(header).toContain('Path=/api/admin');cookie=header.split(';')[0]??'';
   const result:unknown=login.json();const parsed=await import('zod');csrf=parsed.z.object({csrf:parsed.z.string()}).parse(result).csrf;
   const response=await app.inject({url:'/api/admin/bootstrap',headers:{cookie}});expect(response.statusCode).toBe(200);expect(response.headers['cache-control']).toBe('no-store');boot=AdminBootstrapSchema.parse(response.json());expect(boot.courses).toHaveLength(150);expect(boot.places.length).toBe(734);expect(response.body).not.toContain(passwordHash);expect(response.body).not.toContain('ATTRACTION_SERVICE_KEY');
@@ -62,10 +64,10 @@ describe('persistent owner content management',()=>{
  it('revokes sessions on logout and limits repeated invalid passwords',async()=>{
   expect((await request('logout',{})).statusCode).toBe(200);expect((await app.inject({url:'/api/admin/bootstrap',headers:{cookie}})).statusCode).toBe(401);
   for(let i=0;i<5;i++)expect((await app.inject({method:'POST',url:'/api/admin/login',headers:{origin},payload:{password:'wrong'}})).statusCode).toBe(401);
-  expect((await app.inject({method:'POST',url:'/api/admin/login',headers:{origin},payload:{password}})).statusCode).toBe(429);
+  expect((await app.inject({method:'POST',url:'/api/admin/login',headers:{origin},payload:{username,password}})).statusCode).toBe(429);
  });
  it('disables all writes and never creates admin storage in a read-only runtime',async()=>{
-  const server=await createRuntimeApp({readOnlySnapshot:true,adminConfig:config()});try{expect((await server.inject('/api/admin/session')).statusCode).toBe(503);expect((await server.inject({method:'POST',url:'/api/admin/login',headers:{origin},payload:{password}})).statusCode).toBe(503);expect((await server.inject('/api/site-settings')).json()).toEqual(DEFAULT_SITE_SETTINGS);}finally{await server.close();}
+  const server=await createRuntimeApp({readOnlySnapshot:true,adminConfig:config()});try{expect((await server.inject('/api/admin/session')).statusCode).toBe(503);expect((await server.inject({method:'POST',url:'/api/admin/login',headers:{origin},payload:{username,password}})).statusCode).toBe(503);expect((await server.inject('/api/site-settings')).json()).toEqual(DEFAULT_SITE_SETTINGS);}finally{await server.close();}
  });
  it('expires server sessions on idle and absolute deadlines',()=>{
   const store=createAdminStore(join(directory,'unit'));try{store.newSession(digest('one'),0);expect(store.session(digest('one'),1800000)).toBe(false);store.newSession(digest('two'),0);for(let i=1;i<16;i++)expect(store.session(digest('two'),i*1700000)).toBe(true);expect(store.session(digest('two'),28800000)).toBe(false);}finally{store.close();}

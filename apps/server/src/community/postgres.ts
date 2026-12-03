@@ -40,6 +40,15 @@ export function createPostgresCommunityStore(connectionString:string,db:MemberSq
  async function transaction(commands:SqlCommand[]){await ready();try{return z.array(Rows).parse(await db.transaction(commands));}catch{throw Error('Member storage unavailable');}}
  async function userById(id:string){const row=(await query('SELECT * FROM db_members WHERE id=$1',[id]))[0];return row?User.parse(row):null;}
  const store:CommunityRepository={
+  async provisionDemo(username,nickname,password,recovery,records){
+   const id=randomUUID();
+   const result=await transaction([
+    {text:'INSERT INTO db_members VALUES($1,$2,$3,$4,$5) ON CONFLICT(username) DO NOTHING',params:[id,username,nickname,password,recovery]},
+    {text:`INSERT INTO db_quest_progress SELECT m.id,r.version,r."stepId",'manual',r."completedAt" FROM db_members m CROSS JOIN jsonb_to_recordset($3::jsonb) AS r(version text,"stepId" text,"completedAt" text) WHERE m.username=$1 AND m.password=$2 ON CONFLICT(user_id,version,step_id) DO NOTHING`,params:[username,password,JSON.stringify(records)]},
+    {text:'SELECT * FROM db_members WHERE username=$1 AND password=$2',params:[username,password]},
+   ]);
+   const row=result.at(-1)?.[0];if(!row)throw Error('owner-account-conflict');return User.parse(row);
+  },
   ready,close:()=>undefined,
   async user(username){const row=(await query('SELECT * FROM db_members WHERE username=$1',[username]))[0];return row?User.parse(row):null;},
   userById,

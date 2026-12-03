@@ -7,7 +7,7 @@ const rows = {
   recover: ['계정 복구','Recover account','アカウント復旧','恢复账号','復原帳號'],
   username: ['아이디 (영문 소문자·숫자·밑줄 4~24자)','Username (4–24 lowercase letters, numbers, underscores)','ID（英小文字・数字・_、4～24文字）','账号（4–24位小写字母、数字、下划线）','帳號（4–24位小寫字母、數字、底線）'],
   nickname: ['공개 닉네임','Public nickname','公開ニックネーム','公开昵称','公開暱稱'],
-  password: ['비밀번호 (12~128자)','Password (12–128 characters)','パスワード（12～128文字）','密码（12–128字符）','密碼（12–128字元）'],
+  password: ['비밀번호 (8~128자)','Password (8–128 characters)','パスワード（8～128文字）','密码（8–128字符）','密碼（8–128字元）'],
   recovery: ['복구 코드','Recovery code','復旧コード','恢复码','復原碼'],
   keepCode: ['이 코드를 안전한 곳에 보관하세요. 비밀번호 복구에 필요하며 다시 표시되지 않습니다. 복구하면 기존 코드는 폐기됩니다.','Keep this code safely. It is shown once and is needed to reset your password. Recovery replaces the old code.','このコードは一度だけ表示されます。安全に保管してください。復旧時に旧コードは無効になります。','请安全保存此码，仅显示一次。用于重置密码，恢复后旧码失效。','請安全保存此碼，僅顯示一次。用於重設密碼，復原後舊碼失效。'],
   savedCode: ['복구 코드를 보관했습니다','I saved my recovery code','復旧コードを保管しました','已保存恢复码','已保存復原碼'],

@@ -9,7 +9,21 @@ export function registerAdminRoutes(app:FastifyInstance,config:AdminConfig,conte
  app.addHook('onSend',async(request,reply)=>{if(request.url.startsWith('/api/admin')||['/admin','/admin.html'].includes(request.url.split('?')[0]??''))reply.header('Cache-Control','no-store').header('Referrer-Policy','no-referrer').header('X-Frame-Options','DENY');});
  app.get('/api/site-settings',async(_r,reply)=>{reply.header('Cache-Control','no-store');return SiteSettingsSchema.parse(content.current().settings);});
  app.get('/api/admin/session',async(r,reply)=>{if(!enabled(reply))return;const value=sessionCookie(r);if(!value||!store?.session(digest(value),Date.now()))return reply.code(401).send({error:'로그인이 필요합니다.'});return{authenticated:true,csrf:csrf(config.secret,value)};});
- app.post('/api/admin/login',{bodyLimit:2048},async(r,reply)=>{if(!enabled(reply))return;if(!origin(r))return reply.code(403).send({error:'허용된 주소에서 로그인하세요.'});const body=z.strictObject({password:z.string().min(1).max(256)}).safeParse(r.body);if(!body.success)return reply.code(400).send({error:'비밀번호를 입력하세요.'});const key=digest(config.secret+r.ip);if(!store?.allowed(key,Date.now()))return reply.header('Retry-After','900').code(429).send({error:'로그인 시도가 많습니다. 15분 뒤 다시 시도하세요.'});store.failed(key,Date.now());if(!await verifyAdminPassword(body.data.password,config.passwordHash))return reply.code(401).send({error:'로그인 정보를 확인하세요.'});store.clearAttempts(key);const previous=sessionCookie(r);if(previous)store.logout(digest(previous));const value=token();store.newSession(digest(value),Date.now());reply.header('Set-Cookie',cookie(value,r));return{authenticated:true,csrf:csrf(config.secret,value)};});
+ app.post('/api/admin/login',{bodyLimit:2048},async(r,reply)=>{
+  if(!enabled(reply))return;
+  if(!origin(r))return reply.code(403).send({error:'허용된 주소에서 로그인하세요.'});
+  const body=z.strictObject({username:z.string().trim().max(64).optional(),password:z.string().min(1).max(256)}).safeParse(r.body);
+  if(!body.success)return reply.code(400).send({error:'로그인 정보를 확인하세요.'});
+  const key=digest(config.secret+r.ip);
+  if(!store?.allowed(key,Date.now()))return reply.header('Retry-After','900').code(429).send({error:'로그인 시도가 많습니다. 15분 뒤 다시 시도하세요.'});
+  store.failed(key,Date.now());
+  const passwordMatches=await verifyAdminPassword(body.data.password,config.passwordHash);
+  const usernameMatches=!config.username||equal(body.data.username??'',config.username);
+  if(!passwordMatches||!usernameMatches)return reply.code(401).send({error:'로그인 정보를 확인하세요.'});
+  store.clearAttempts(key);const previous=sessionCookie(r);if(previous)store.logout(digest(previous));
+  const value=token();store.newSession(digest(value),Date.now());reply.header('Set-Cookie',cookie(value,r));
+  return{authenticated:true,csrf:csrf(config.secret,value)};
+ });
  app.post('/api/admin/logout',async(r,reply)=>{const value=authorize(r,reply,true);if(!value)return;store?.logout(digest(value));reply.header('Set-Cookie',cookie('',r,true));return{ok:true};});
  app.get('/api/admin/bootstrap',async(r,reply)=>{if(!authorize(r,reply)||!store)return;const templates=content.templates();return AdminBootstrapSchema.parse({state:AdminStateSchema.parse(store.state()),...templates});});
  app.get('/api/admin/state',async(r,reply)=>{if(!authorize(r,reply)||!store)return;return AdminStateSchema.parse(store.state());});

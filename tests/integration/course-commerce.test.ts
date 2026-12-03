@@ -1,4 +1,4 @@
-import {afterAll,beforeAll,it,expect} from 'vitest';
+import {afterAll,beforeAll,it,expect,vi} from 'vitest';
 import {readFileSync} from 'node:fs';
 import type {FastifyInstance} from 'fastify';
 import {z} from 'zod';
@@ -14,8 +14,8 @@ import {loadDestinationConfig} from '../../apps/server/src/config/destinations.j
 import {createGuideService} from '../../apps/server/src/services/guides.js';
 import {loadGuideSnapshot} from '../../apps/server/src/config/guides.js';
 let app:FastifyInstance;
-beforeAll(async()=>{app=await createRuntimeApp({readOnlySnapshot:true});});
-afterAll(async()=>{await app?.close();});
+beforeAll(async()=>{vi.useFakeTimers({toFake:['Date']});vi.setSystemTime(new Date('2026-11-25T12:00:00Z'));app=await createRuntimeApp({readOnlySnapshot:true});});
+afterAll(async()=>{await app?.close();vi.useRealTimers();});
 it('filters each persona in every language and combines it with category without changing routes',async()=>{
  for(const locale of LocaleSchema.options){
  const all=CoursesResponseSchema.parse((await app.inject('/api/courses?locale='+locale)).json());

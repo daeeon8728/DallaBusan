@@ -1,9 +1,10 @@
 import { z } from 'zod';
 import { LocaleSchema } from './schemas.js';
 
-export const MemberSchema = z.strictObject({ id: z.string().uuid(), username: z.string(), nickname: z.string() });
+export const MemberSchema = z.strictObject({ id: z.string().uuid(), username: z.string(), nickname: z.string(), demo: z.literal(true).optional() });
 export const MemberSessionSchema = z.strictObject({ enabled: z.boolean(), user: MemberSchema.nullable(), csrf: z.string().nullable() });
 export const MemberAuthSchema = MemberSessionSchema.extend({ recoveryCode: z.string().optional() });
+export const CompletedCoursesSchema=z.strictObject({items:z.array(z.strictObject({id:z.string(),title:z.string(),completedAt:z.string(),method:z.enum(['manual','location'])})),total:z.number().int().nonnegative()});
 export const CommunityTargetSchema = z.string().regex(/^(?:quest:choryang|course:(?:(?:fa|da|fo|cu|fr)\d{2}|edit-\d{3}|managed-[a-f0-9-]{36}))$/);
 export const CommunityPostInputSchema = z.strictObject({
   target: CommunityTargetSchema, kind: z.enum(['review', 'tip']), locale: LocaleSchema,

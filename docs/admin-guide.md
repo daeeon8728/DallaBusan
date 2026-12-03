@@ -14,7 +14,7 @@ npm run start
 - 공개 화면: `http://127.0.0.1:3001/`
 - 관리자: `http://127.0.0.1:3001/admin` 또는 `/admin.html`
 - `npm run dev`에서는 `http://127.0.0.1:5173/admin.html`을 사용한다.
-- 초기 비밀번호는 `var/admin/initial-password.txt`에 한 번만 생성된다. 콘솔·Git·브라우저 저장소에 기록하지 않는다. 재실행은 이미 설정된 인증 정보를 덮어쓰지 않는다.
+- 기본 생성 아이디는 `owner`이며 무작위 초기 비밀번호는 `var/admin/initial-password-<무작위값>.txt`에 생성된다. 콘솔·Git·브라우저 저장소에 기록하지 않는다. 기존 초기 비밀번호 파일은 보존한다. 재실행은 이미 설정된 인증 정보를 덮어쓰지 않는다.
 - 기존 `.env` API 값은 보존하며 관리자 변수만 추가한다. `.env.example`은 빈 양식이다.
 
 ## 관리할 수 있는 내용
@@ -44,13 +44,15 @@ npm run start
 
 ## 인증과 영구 저장
 
-- 소유자 1명용 비밀번호 로그인, scrypt(N=32768,r=8,p=3), 16바이트 무작위 salt.
+- 소유자 1명용 아이디·비밀번호 로그인. 서버 전용 `ADMIN_USERNAME`을 지정하며 비밀번호는 `ADMIN_PASSWORD_HASH`에 scrypt(N=32768,r=8,p=3), 16바이트 무작위 salt로 저장한다. 아이디를 설정하지 않은 기존 서버의 비밀번호 전용 인증은 유지한다. 아이디가 설정된 서버는 아이디 누락·불일치도 거부한다.
 - 무작위 세션의 해시만 SQLite에 저장. HttpOnly/SameSite=Strict, HTTPS에서는 Secure. 유휴 30분·절대 8시간, 로그아웃/재로그인 시 폐기·회전.
 - 모든 쓰기는 정확한 허용 Origin과 세션별 CSRF HMAC을 요구한다. CSRF 값은 메모리에만 둔다. 로그인 실패는 IP 원문 대신 secret 기반 digest로 15분당 5회 제한하며 IP를 프록시 헤더로 신뢰하지 않는다.
 - 관리자 HTML과 인증 응답은 no-store/프레임 차단을 적용한다. 관리자 HTML에는 GTM/광고 코드를 넣지 않는다.
 - `var/admin/content.sqlite`는 관광지 원본 DB와 분리된다. `state/history/sessions/attempts` 테이블을 사용한다. JSON 백업에는 콘텐츠만 포함한다. SQLite 자체 백업은 정지 또는 SQLite 백업 절차로 일관된 사본을 확보하며 실행 중 파일 하나만 복사하지 않는다.
 
 ## AWS 운영
+
+원하는 계정으로 설정할 때는 `npm run admin:setup -- --username <아이디> --password-stdin`을 사용하고 비밀번호 한 줄을 표준 입력으로 전달한다. 명령 인자에는 비밀번호를 넣지 않는다. 이미 설정된 계정을 변경할 때만 `--reset-credentials`를 추가한다. 이 옵션은 세션 비밀을 회전하고 기존 관리자 세션·로그인 실패 횟수만 폐기하며 초안·게시본·이력과 다른 API 환경 변수는 보존한다. 적용 전 서버를 멈추고 설정 후 재시작한다. 직접 입력한 비밀번호는 원문 파일로 남기지 않는다.
 
 영구 디스크가 있는 단일 Node 24 프로세스에서 사용한다. `ADMIN_STORAGE_DIR`을 영구 볼륨으로 지정하고 `.env`의 `ADMIN_ALLOWED_ORIGINS`를 실제 **HTTPS Origin**(끝 `/` 없음)으로 바꾼다. HTTP는 로컬호스트만 허용한다. TLS 프록시를 두고 애플리케이션 직접 포트를 공개하지 않는다. 저장소 디렉터리와 초기 비밀번호 파일은 정적 웹 루트 밖에 보관한다. 계정 파일은 별도 비공개로 전달한다.
 

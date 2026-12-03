@@ -20,7 +20,7 @@ test('hotel, reorder, sign-in return, location check-ins and badge form one jour
  await page.getByRole('button',{name:'Create account',exact:true}).first().click();
  await page.getByLabel('Username (4–24 lowercase letters, numbers, underscores)').fill('fj_'+Date.now().toString(36)+'_'+info.project.name.slice(0,1));
  await page.getByLabel('Public nickname').fill('Full journey');
- await page.getByLabel('Password (12–128 characters)').fill('test-only-full-journey-password');
+ await page.getByLabel('Password (8–128 characters)').fill('test-only-full-journey-password');
  await page.getByRole('checkbox').check();await page.getByRole('button',{name:'Create account',exact:true}).last().click();
  await page.getByRole('button',{name:'I saved my recovery code',exact:true}).click();
  await expect(j.locator('.selected-start')).toContainText('Chosen Hotel');

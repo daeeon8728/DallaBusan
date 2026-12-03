@@ -2169,3 +2169,26 @@ lint/typecheck/build 종료0, providers212개, 전체56파일503개 통과. 관�
 - 사용자 요청으로 @vercel/analytics2.0.1을 web workspace에 정확 고정하고 React/Vite용 @vercel/analytics/react의 Analytics를 main.tsx 공통 루트에 한 번 추가했다. Next 전용 import를 사용하지 않는다. 공식 근거: https://vercel.com/docs/analytics/quickstart 및 https://vercel.com/docs/analytics/troubleshooting . SDK의 기본 환경 감지를 사용하며 기존 GA/광고·기능 로직은 보존한다.
 - 검증: npm install 감사 취약점0, lint/typecheck/build 종료0, providers243개 통과. 전체513개 검사에서 자원 경합으로9파일의 초기화/요청 시간 초과가 발생했고, 해당9파일50개를 maxWorkers2로 재검사해 모두 통과했다. 나머지52파일은 최초 실행에서 통과했다. 검사 제한·타임아웃을 완화하지 않았다.
 - dist 서버 모바일 브라우저에서 메인→코스 만들기 SPA 이동 및 Analytics 스크립트 삽입1회/중복 없음 통과. 통계 스크립트는 대역으로 실제 이벤트를 전송하지 않았다. 초기 직접 import.meta.env 모드 지정이 기존 provider 경계 규칙에 걸려 SDK 기본 자동 감지로 바꿔 검사를 통과했다. 배포 전 운영 /_vercel/insights/script.js는404였으며, 프로젝트 Analytics 활성화/배포 후 실제 수집과 대시보드 집계는 코드 삽입 검사와 구분한다.
+
+## 2026-12-02 관리자 아이디·비밀번호 설정 및 로컬 시연
+
+- 요청한 소유자 계정을 로컬 서버에 설정했다. 실제 아이디/비밀번호·해시·세션 비밀은 이 문서와 소스에 기록하지 않는다. 루트 .env에는 ADMIN_USERNAME과 scrypt 해시만 설정하고 세션 비밀을 회전했다. 다른 API 환경 변수·원본 DB·관리 초안/게시 이력은 보존했다. 인증 재설정은 기존 관리자 세션과 로그인 실패 횟수만 폐기한다.
+- 변경 파일: apps/server/src/config/admin.ts, apps/server/src/admin/routes.ts, apps/web/src/admin/AdminPage.tsx, scripts/admin-setup.ts, scripts/test-admin-server.ts, .env.example, docs/admin-guide.md, tests/unit/admin-setup.test.ts, tests/integration/admin.test.ts, tests/admin-e2e/admin.spec.ts 및 본 문서/AGENTS.md. 아이디가 설정된 경우 누락·다른 아이디는 올바른 비밀번호여도 거부한다. 기존 아이디 미설정 서버의 비밀번호 전용 인증은 유지한다. 형식이 잘못된 서버 아이디는 비활성화하며 인증 실패 응답에 계정 존재 여부를 구분하지 않는다.
+- setup CLI는 --username/--password-stdin/명시적 --reset-credentials를 제공한다. 비밀번호는 명령 인자 대신 표준 입력으로 받아 원문 파일을 생성하지 않는다. 계정 미지정 기본 실행은 owner와 무작위 비밀번호를 Git 제외 파일에 생성한다. 기존 설정은 명시적 재설정 전 덮어쓰지 않는다.
+- 검증 종료0: npm run lint, npm run typecheck(Cloudflare 포함), npm run check:providers(243개), npm run build(domain/server/web), npm run test -- --run --maxWorkers=4(62파일/515개 통과). 첫 테스트는 Windows --import에 절대 경로를 전달해 ESM URL 오류로 1개 실패했다. pathToFileURL로 수정하고 전체 재실행에서 통과했다. 기존 검사 비활성화나 제한 완화는 없다.
+- npm run test:e2e:admin 종료0: 데스크톱/모바일2개 모두 통과(24.7초). 테스트 전용 계정·임시 DB와 외부 대역으로 로그인→새 코스→검증/게시→공개 반영→홈 배치→초안 복구를 확인했다. 실제 운영 계정/게시본에는 테스트 편집을 하지 않았다. 캡처는 test-results의 desktop/mobile admin-dashboard.png와 admin-layout.png다.
+- 실행 문제: 격리 실행의 로컬 네트워크 연결 제한 때문에 초기 테스트와 서버 smoke가 연결되지 않았다. 권한을 받아 다시 실행했으며 남아 있던 테스트 서버로4320 포트 충돌이 한 번 발생했다. 앞선 테스트 실행을 종료하고 해당 테스트 프로세스가 정리됐음을 확인한 뒤 재실행했다. 3001 사용자 서버는 유지했다.
+- 실제 dist 서버를 npm run start로 127.0.0.1:3001에 실행했다. /api/health 200, 미인증 /api/admin/session 401/no-store 확인. 브라우저에서 /admin HTML과 아이디·비밀번호 폼을 확인하고 요청한 실제 로컬 계정 로그인→대시보드 표시 성공을 확인했다. 공개 자료 수는 관리자 표시 기준 코스150/상품 원본·초안588/관광지·맛집734이며 현재 공개 판매 상품 전체 수라고 해석하지 않는다. 초안/게시 버전은0/0이고 시연 중 수정·게시는 하지 않았다. 로그인된 관리자 탭을 사용자에게 열어 두었다.
+- 미실행: 공개 배포·커밋·푸시·AWS 운영 인증 설정은 하지 않았다. 현재 Vercel 읽기 전용 배포에서 관리자 쓰기가 지원된다고 표시하지 않는다. 공개 전체 E2E는 반복하지 않았으며 관리자 관련 데스크톱/모바일 회귀와 전체 단위·통합 검사를 수행했다. 실제 제휴 클릭·결제·외부 광고/이미지 반복 요청은 없다.
+
+## 2026-12-03 회원가입·로그인 복구 및 본인 시연 계정
+
+- 운영 재현: apex/www/Vercel 세션 GET은200/enabled였지만 같은 잘못된 로그인 입력에 apex는400, www는403 invalid-origin-or-csrf를 반환했다. Vercel의 기존 COMMUNITY_ALLOWED_ORIGINS Production 값을 정확한 apex/www/Vercel 세 주소로 수정했고 저장 성공·새 배포 필요 메시지를 확인했다. Neon 연결 문자열·비밀번호를 로컬로 가져오지 않았다. CLI는 로그인되지 않은 상태여서 임시 배포나 자격증명 우회를 수행하지 않고 기존 Git 연동 배포를 사용한다.
+- 코드: 로컬 빈 Origin 값의 기본값 처리, 가입/복구8~128자, 로그인 전용 비밀번호 라벨, 소문자 아이디 정규화,5개 언어, 계정 완료 코스 목록, 명시적인 본인 수동 시연 기록 API/SQLite·PostgreSQL 배치 저장, 자격증명을 출력하지 않는 member-demo-setup CLI를 추가했다. 기존 관리자 아이디 설정 변경도 함께 보존한다. 계정·비밀번호·세션 값은 소스/문서에 기록하지 않는다.
+- 수동 시연은 현재 공개 장소의 좌표 지문·퀘스트 버전만 사용하며 기존 위치 기록과 완료 시각을 덮지 않는다. 계정에 demo 표식을 표시하고 운영자 권한을 부여하지 않는다. 다른 회원 ID/원시 좌표를 입력으로 받지 않는다. 일반 회원은 초기 진행0을 유지하며 공개 코스 원본/현장 검수 상태/상품·쿠폰·가격·사진은 수정하지 않았다.
+- 실제 로컬 설정: 표준 입력으로 요청한 비밀번호를 전달해 공개 회원 생성·로그인·로그아웃·재로그인·세션 유지·퀘스트3개/코스150개 완료를 확인했다. 모두 수동 시연 기록이고 위치 인증은false다. 복구 코드는 Git 제외 경로에 보관한다. 기존 계정 비밀번호가 다르면 덮어쓰지 않는다.
+- 최초 전체 단위·통합 실행518개 중516개 통과/2개 실패였다. 실제 날짜가 검수 유효기간을 지나 코스 상품 테스트의4번들 기대가 실패해 테스트의 검수 스냅샷 날짜만 고정했다. 운영 유효기간 검증은 보존했다. 재실행에서 해당 테스트는 통과했다. 병렬 자원 경합으로 관리자/API-runtime의5초 검사가 시간 초과했고 두 파일을 maxWorkers1로 재실행해10개 모두 통과했다. 제한/타임아웃을 늘리거나 검사를 끄지 않았다.
+- 최신 수정 회귀: member-demo/community-postgres2파일12개 통과.8자 가입/비밀번호/대소문자 정규화/로그인 유지, CSRF·잘못된 확인값 차단, 다른 회원 분리,150개 완료·수동 배지, PostgreSQL 원자 배치·비밀번호 충돌·기존 위치 기록 보존을 확인했다.
+- E2E에서 같은 네트워크의 여러 계정이 기존 IP 공통12회 제한으로 함께 차단되는 문제를 재현했다. IP60회/15분과 IP+계정8회/15분으로 분리하고 동시 해시4개 제한은 유지했다. 연속8회 추측 후429와 같은IP 다른 계정 가입 성공을 통합 검사했다. 최초 제한에 걸린 브라우저 실행은 중단 후 깨끗한 테스트 서버로 재실행한다.
+- 최종 lint/typecheck(Cloudflare 포함)/build(domain→server→web)/check:providers244개 통과. Windows 테스트 도우미의 payload 타입과 공개 코스 요약/상세 타입을 명시적으로 구분해 수정했다. 새 테스트 시각·타입 수정 후 검사했다. 공개된 비밀번호 문자열이 apps/packages/scripts/tests/docs에 없는지 확인했다.
+- 최종 브라우저 재검증: 모바일360px/태블릿768px/PC1280px의 회원가입·로그인·세션/배지 유지·시연150코스·GPS 거부 후 수동 기록·개인 여행 순서·호텔 출발점 등21개 모두 통과했다. 외부 광고/지도/이미지는 대역이다. 시연 캡처는 각 프로젝트의 manual-demo-account.png와 choryang-quest.png다.
