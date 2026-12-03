@@ -56,12 +56,12 @@ describe('permanent PostgreSQL member storage',()=>{
   expect((await store.loungeGet(id,reader.id,'2026-11-30'))?.likes).toBe(1);expect((await store.loungeGet(id,reader.id,'2026-12-07'))?.likes).toBe(0);
   await fresh.loungeLike(id,reader.id,'2026-12-07',true);expect((await store.loungeGet(id,reader.id,'2026-12-07'))?.liked).toBe(1);
   expect(await store.loungeDelete(id,reader.id)).toBe(false);
-  const comment=await fresh.loungeAddComment(id,reader.id,{text:'Test-only helpful note',locale:'en'},'2026-12-03T00:01:00Z');expect((await store.loungeComments(id,owner.id,1))).toHaveLength(1);
+  const comment=await fresh.loungeAddComment(id,reader.id,{text:'Test-only helpful note',locale:'en'},'2026-12-03T00:01:00Z');if(!comment)throw Error('Expected stored comment');expect((await store.loungeComments(id,owner.id,1))).toHaveLength(1);
   for(const user of [owner,await store.register('pg_report_two','Reporter','hash','recovery'),await store.register('pg_report_three','Reporter','hash','recovery')])await store.loungeReport('comment',comment,user.id,'test-only spam reason');
   expect((await fresh.loungeComments(id,owner.id,1))).toHaveLength(0);expect((await store.loungeComments(id,reader.id,1))[0]?.status).toBe('hidden');
   const queue=LoungeModerationSchema.parse(await store.loungeQueue());expect(queue.items.some(row=>row.id===comment&&row.reports===3&&row.reasons.length===3)).toBe(true);
   await store.loungeModerate('comment',comment,'published');expect((await fresh.loungeComments(id,owner.id,1))).toHaveLength(1);
-  await store.deleteAccount(owner.id);expect(await fresh.loungeGet(id,reader.id,'2026-12-07')).toBeNull();expect(await fresh.loungeComment(comment)).toBeNull();
+  await store.deleteAccount(owner.id);expect(await fresh.loungeGet(id,reader.id,'2026-12-07')).toBeNull();expect(await fresh.loungeComment(comment)).toBeNull();expect(await fresh.loungeAddComment(id,reader.id,{text:'Parent was deleted',locale:'en'},'2026-12-03T00:02:00Z')).toBeNull();
  });
  it('persists Google identities and consumes browser-bound transactions once across store instances',async()=>{
   const fresh=createPostgresCommunityStore('unused',sql),flow={verifier:'c'.repeat(64),nonce:'d'.repeat(64),locale:'en' as const,returnTo:'day',mode:'login' as const,memberId:null,sessionHash:null};

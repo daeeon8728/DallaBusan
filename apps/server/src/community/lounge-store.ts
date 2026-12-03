@@ -27,7 +27,7 @@ export function createLoungeStore(query:LoungeQuery,members:'members'|'db_member
   async loungeDelete(id:string,userId:string){return (await query('DELETE FROM db_lounge_routes WHERE id=$1 AND author_id=$2 RETURNING id',[id,userId])).length===1;},
   async loungeComments(id:string,viewer:string,page:number){return (await query(comments+` WHERE c.route_id=$1 AND (c.status='published' OR c.author_id=$2) ORDER BY c.created_at,c.id LIMIT 21 OFFSET $3`,[id,viewer,(page-1)*20])).map(row=>Comment.parse(row));},
   async loungeComment(id:string){const row=(await query(comments+' WHERE c.id=$1',[id]))[0];return row?Comment.parse(row):null;},
-  async loungeAddComment(routeId:string,userId:string,input:z.infer<typeof LoungeCommentInputSchema>,now:string){const id=randomUUID();await query(`INSERT INTO db_lounge_comments SELECT $1,id,$3,$4,$5,'published',$6 FROM db_lounge_routes WHERE id=$2 AND status='published' RETURNING id`,[id,routeId,userId,input.text,input.locale,now]);return id;},
+  async loungeAddComment(routeId:string,userId:string,input:z.infer<typeof LoungeCommentInputSchema>,now:string){const id=randomUUID();const rows=await query(`INSERT INTO db_lounge_comments SELECT $1,id,$3,$4,$5,'published',$6 FROM db_lounge_routes WHERE id=$2 AND status='published' RETURNING id`,[id,routeId,userId,input.text,input.locale,now]);return rows.length?id:null;},
   async loungeDeleteComment(id:string,userId:string){return (await query('DELETE FROM db_lounge_comments WHERE id=$1 AND author_id=$2 RETURNING id',[id,userId])).length===1;},
   async loungeReport(kind:'route'|'comment',id:string,userId:string,reason:string){
    const table=kind==='route'?'db_lounge_routes':'db_lounge_comments',reports=kind==='route'?'db_lounge_route_reports':'db_lounge_comment_reports';
