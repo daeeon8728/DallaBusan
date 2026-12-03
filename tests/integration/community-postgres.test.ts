@@ -7,7 +7,7 @@ import {createPostgresCommunityStore,type MemberSql} from '../../apps/server/src
 import {loadCommunityConfig} from '../../apps/server/src/config/community.js';
 import {registerCommunityRoutes} from '../../apps/server/src/community/routes.js';
 import {loadQuest} from '../../apps/server/src/config/quest.js';
-import {MemberAuthSchema,MemberSessionSchema,CommunityPostSchema,CommunityPostsSchema} from '@trip-fit/domain';
+import {MemberAuthSchema,MemberSessionSchema,CommunityPostSchema,CommunityPostsSchema,LoungeModerationSchema} from '@trip-fit/domain';
 import {digest} from '../../apps/server/src/admin/security.js';
 
 describe('permanent PostgreSQL member storage',()=>{
@@ -46,6 +46,22 @@ describe('permanent PostgreSQL member storage',()=>{
  it('serializes username uniqueness and rate windows in SQL',async()=>{
   const attempts=await Promise.allSettled([1,2].map(()=>store.register('race_owner','Race','hash','recovery')));expect(attempts.filter(r=>r.status==='fulfilled')).toHaveLength(1);
   expect(await store.takeLimit('long',1,900000,1000)).toBe(true);expect(await store.takeLimit('short',1,60000,70000)).toBe(true);expect(await store.takeLimit('long',1,900000,70000)).toBe(false);expect(await store.takeLimit('long',1,900000,901001)).toBe(true);
+ });
+ it('shares lounge routes across stores with unique weekly votes, owner isolation, reporting and delete cascades',async()=>{
+  const fresh=createPostgresCommunityStore('unused',sql),owner=await store.register('pg_lounge_owner','Owner','hash','recovery'),reader=await store.register('pg_lounge_reader','Reader','hash','recovery');
+  const input={title:'Test only course',text:'Test-only route story.',locale:'en' as const,refs:[{kind:'destination' as const,id:'one'},{kind:'destination' as const,id:'two'}]};
+  const id=await store.loungeCreate(owner.id,input,'2026-12-03T00:00:00Z');
+  expect((await fresh.loungeGet(id,reader.id,'2026-11-30'))?.title).toBe(input.title);
+  await Promise.all([store.loungeLike(id,reader.id,'2026-11-30',true),fresh.loungeLike(id,reader.id,'2026-11-30',true)]);
+  expect((await store.loungeGet(id,reader.id,'2026-11-30'))?.likes).toBe(1);expect((await store.loungeGet(id,reader.id,'2026-12-07'))?.likes).toBe(0);
+  await fresh.loungeLike(id,reader.id,'2026-12-07',true);expect((await store.loungeGet(id,reader.id,'2026-12-07'))?.liked).toBe(1);
+  expect(await store.loungeDelete(id,reader.id)).toBe(false);
+  const comment=await fresh.loungeAddComment(id,reader.id,{text:'Test-only helpful note',locale:'en'},'2026-12-03T00:01:00Z');expect((await store.loungeComments(id,owner.id,1))).toHaveLength(1);
+  for(const user of [owner,await store.register('pg_report_two','Reporter','hash','recovery'),await store.register('pg_report_three','Reporter','hash','recovery')])await store.loungeReport('comment',comment,user.id,'test-only spam reason');
+  expect((await fresh.loungeComments(id,owner.id,1))).toHaveLength(0);expect((await store.loungeComments(id,reader.id,1))[0]?.status).toBe('hidden');
+  const queue=LoungeModerationSchema.parse(await store.loungeQueue());expect(queue.items.some(row=>row.id===comment&&row.reports===3&&row.reasons.length===3)).toBe(true);
+  await store.loungeModerate('comment',comment,'published');expect((await fresh.loungeComments(id,owner.id,1))).toHaveLength(1);
+  await store.deleteAccount(owner.id);expect(await fresh.loungeGet(id,reader.id,'2026-12-07')).toBeNull();expect(await fresh.loungeComment(comment)).toBeNull();
  });
  it('persists Google identities and consumes browser-bound transactions once across store instances',async()=>{
   const fresh=createPostgresCommunityStore('unused',sql),flow={verifier:'c'.repeat(64),nonce:'d'.repeat(64),locale:'en' as const,returnTo:'day',mode:'login' as const,memberId:null,sessionHash:null};

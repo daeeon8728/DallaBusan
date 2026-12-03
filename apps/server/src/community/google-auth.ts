@@ -12,7 +12,7 @@ const Claims=z.object({sub:z.string().min(1).max(255),nonce:z.string(),name:z.st
 const Query=z.strictObject({locale:LocaleSchema.default('en'),returnTo:z.string().max(90).default('')});
 const readCookie=(r:FastifyRequest,name:string)=>(r.headers.cookie??'').split(';').map(s=>s.trim()).find(s=>s.startsWith(name+'='))?.slice(name.length+1)??'';
 export const googleReturnPath=(returnTo:string,locale:Locale)=>{
- const path=returnTo==='day'?'/build-your-day':returnTo==='choryang'?'/quests/choryang':returnTo==='diary'?'/travel-diary':/^course:[a-z0-9-]{1,80}$/.test(returnTo)?'/courses/'+returnTo.slice(7):'/account';
+ const path=returnTo==='lounge'?'/course-lounge':/^lounge:[a-f0-9-]{36}$/.test(returnTo)?'/course-lounge/'+returnTo.slice(7):returnTo==='day'?'/build-your-day':returnTo==='choryang'?'/quests/choryang':returnTo==='diary'?'/travel-diary':/^course:[a-z0-9-]{1,80}$/.test(returnTo)?'/courses/'+returnTo.slice(7):'/account';
  return path+'?locale='+locale;
 };
 export function createGoogleClient(config:GoogleAuthConfig,fetcher:typeof fetch=fetch,key:JWTVerifyGetKey=createRemoteJWKSet(new URL(GOOGLE_AUTH_ENDPOINTS.jwks),{timeoutDuration:10000})){

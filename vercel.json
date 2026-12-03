@@ -62,6 +62,10 @@
         {
           "source": "/courses/:path*",
           "destination": "/index.html"
+        },
+        {
+          "source": "/course-lounge/:path*",
+          "destination": "/index.html"
         }
       ],
       "installCommand": "cd ../.. && npm ci --include=dev --workspaces --include-workspace-root"

@@ -8,6 +8,7 @@ import {OfferCard} from '../Offer.js';
 import {CoursePhoto} from '../courses/CoursesPage.js';
 import {useBuilder,builderStore} from './useBuilder.js';
 import {SharedRoute} from './SharedRoute.js';
+import {LoungeEntry} from '../community/LoungeEntry.js';
 import './builder.css';
 const MyJourney=lazy(()=>import('./MyJourney.js').then(m=>({default:m.MyJourney})));
 const CourseMap=lazy(()=>import('../courses/CourseMap.js'));
@@ -61,7 +62,7 @@ export function BuilderPage({locale,onNavigate,onOpen}:{locale:Locale;onNavigate
  const issue=saved.problem==='corrupt'?c.corrupt:saved.problem==='unavailable'?c.unavailableStorage:saved.problem==='conflict'?c.conflict:saved.problem==='limit'?c.limit:null;
  const tabCount=(value:typeof tab)=>!catalog?'':value==='places'?catalog.places.length:value==='short'?catalog.modules.filter(m=>m.origin==='shortened'||m.origin==='curated'&&m.band==='short').length:value==='long'?catalog.modules.filter(m=>m.origin==='curated'&&m.band==='long').length:catalog.modules.filter(m=>m.origin==='original').length;
  return <article className="builder-page section-wrap" data-testid="course-builder"><header className="builder-hero"><p className="eyebrow blue">DALLABUSAN / YOUR DAY, YOUR WAY</p><h1>{c.title}</h1><p>{c.intro}</p><p className="builder-steps-guide">{c.stepsGuide}</p><p className="guide-note">{c.localOnly}</p></header>
- {catalog&&<SharedRoute places={catalog.places} locale={locale}/>}<div className="builder-workspace"><section className="builder-library" aria-label={c.browse}><h2>{c.browse}</h2><div className="home-course-tabs" role="group" aria-label={c.browse}>{(['short','long','full','places']as const).map(value=><button key={value} aria-pressed={tab===value} onClick={()=>{setTab(value);setShown(12);}}>{c[value]} {tabCount(value)}</button>)}</div>
+ <LoungeEntry locale={locale} onNavigate={onNavigate} compose/>{catalog&&<SharedRoute places={catalog.places} locale={locale}/>}<div className="builder-workspace"><section className="builder-library" aria-label={c.browse}><h2>{c.browse}</h2><div className="home-course-tabs" role="group" aria-label={c.browse}>{(['short','long','full','places']as const).map(value=><button key={value} aria-pressed={tab===value} onClick={()=>{setTab(value);setShown(12);}}>{c[value]} {tabCount(value)}</button>)}</div>
  <label className="builder-search"><span>{c.search}</span><input type="search" maxLength={100} value={search} onChange={e=>{setSearch(e.target.value);setShown(12);}}/></label>
  {(tab==='short'||tab==='long')&&<div className="builder-selectors"><label>{c.theme}<select aria-label={c.theme} value={theme} onChange={e=>{setTheme(e.target.value);setShown(12);}}><option value="all">{c.all}</option>{BuilderThemeSchema.options.map(value=><option key={value} value={value}>{c.themes[value]}</option>)}</select></label><label>{c.area}<select aria-label={c.area} value={area} onChange={e=>{setArea(e.target.value);setShown(12);}}><option value="">{c.all}</option>{areaOptions.map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label></div>}
  {tab==='places'&&<div className="home-course-tabs" role="group" aria-label={c.places}>{(['all','destination','food','cafe']as const).map(value=><button key={value} aria-pressed={kind===value} onClick={()=>{setKind(value);setShown(12);}}>{c[value]}</button>)}</div>}

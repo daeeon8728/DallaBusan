@@ -52,3 +52,6 @@ var/cloudflare-build/
 
 # Local ad exports, licensed source footage and speech model weights.
 var/media/
+
+# Local browser verification captures, traces and test-only data.
+var/review/

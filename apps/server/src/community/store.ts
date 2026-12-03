@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { CommunityPostSchema, type CommunityPost } from '@trip-fit/domain';
 import {GoogleFlowSchema,type GoogleFlow} from './google-data.js';
+import {createLoungeStore,loungeTables} from './lounge-store.js';
 
 const User = z.object({ id: z.string(), username: z.string(), nickname: z.string(), password: z.string(), recovery: z.string() });
 const Session = z.object({ user_id: z.string(), expires: z.number() });
@@ -25,7 +26,9 @@ export function createCommunityStore(filename: string) {
     CREATE TABLE IF NOT EXISTS google_flows(state_hash TEXT PRIMARY KEY,browser_hash TEXT NOT NULL,data TEXT NOT NULL,expires INTEGER NOT NULL);`);
   const publicPostSelect = `SELECT p.id,p.author_id AS authorId,p.target,p.kind,p.locale,p.visited_on AS visitedOn,p.text,p.status,p.created_at AS createdAt,p.updated_at AS updatedAt,m.nickname FROM community_posts p JOIN members m ON m.id=p.author_id`;
   function transaction<T>(work: () => T): T { db.exec('BEGIN IMMEDIATE'); try { const value = work(); db.exec('COMMIT'); return value; } catch (e) { db.exec('ROLLBACK'); throw e; } }
+  db.exec(loungeTables('members').join(';')+';');
   return {
+    ...createLoungeStore(async(sql,params)=>{const ordered:Array<string|number|null>=[];const text=sql.replace(/\$(\d+)/g,(_match,index:string)=>{const value=params[Number(index)-1];if(value===undefined)throw Error('Missing SQL parameter');ordered.push(value);return '?';});return db.prepare(text).all(...ordered);},'members'),
     saveGoogleFlow(stateHash:string,browserHash:string,flow:GoogleFlow,expires:number){transaction(()=>{db.prepare('DELETE FROM google_flows WHERE expires<=?').run(Date.now());db.prepare('INSERT INTO google_flows VALUES(?,?,?,?)').run(stateHash,browserHash,JSON.stringify(GoogleFlowSchema.parse(flow)),expires);});},
     consumeGoogleFlow(stateHash:string,browserHash:string,now:number){const row=db.prepare('DELETE FROM google_flows WHERE state_hash=? AND browser_hash=? AND expires>? RETURNING data').get(stateHash,browserHash,now);return row&&typeof row.data==='string'?GoogleFlowSchema.parse(JSON.parse(row.data)):null;},
     googleSubject(userId:string){const row=db.prepare('SELECT subject FROM google_identities WHERE user_id=?').get(userId);return row?z.object({subject:z.string()}).parse(row).subject:null;},
@@ -69,4 +72,4 @@ export function createCommunityStore(filename: string) {
   };
 }
 export type CommunityStore = ReturnType<typeof createCommunityStore>;
-export type CommunityRepository = { [K in keyof CommunityStore]: (...args: Parameters<CommunityStore[K]>) => ReturnType<CommunityStore[K]> | Promise<ReturnType<CommunityStore[K]>> };
+export type CommunityRepository = { [K in keyof CommunityStore]: (...args: Parameters<CommunityStore[K]>) => Awaited<ReturnType<CommunityStore[K]>> | Promise<Awaited<ReturnType<CommunityStore[K]>>> };

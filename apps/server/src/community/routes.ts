@@ -12,6 +12,8 @@ import { publicQuest, type QuestSource } from '../config/quest.js';
 import type { CommunityRepository } from './store.js';
 import {registerGoogleAuth,type GoogleClient} from './google-auth.js';
 import type {GoogleAuthConfig} from '../config/google-auth.js';
+import {registerLoungeRoutes} from './lounge-routes.js';
+import type {BuilderCatalog} from '@trip-fit/domain';
 const Username = z.string().trim().toLowerCase().regex(/^[a-z0-9_]{4,24}$/);
 const Password = z.string().min(8).max(128);
 const Nickname = z.string().trim().min(2).max(30).refine(s => !/[<>\r\n]/.test(s));
@@ -38,7 +40,7 @@ export function distanceMeters(a: {
 export function registerCommunityRoutes(app: FastifyInstance, config: CommunityConfig, quest: QuestSource, courseExists: (id: string) => boolean, store?: CommunityRepository, moderator?: {
     config: AdminConfig;
     store: AdminStore;
-}, availability: {quest:()=>boolean;food:()=>boolean;place?:(ref:BuilderRef)=>{lat:number;lng:number}|null;courses?:(locale:Locale)=>QuestCourse[]} = { quest: () => true, food: () => true },google?:{config:GoogleAuthConfig;client?:GoogleClient}) {
+}, availability: {quest:()=>boolean;food:()=>boolean;place?:(ref:BuilderRef)=>{lat:number;lng:number}|null;courses?:(locale:Locale)=>QuestCourse[];builder?:(locale:Locale)=>BuilderCatalog} = { quest: () => true, food: () => true },google?:{config:GoogleAuthConfig;client?:GoogleClient}) {
     const userPublic=async(user:{id:string;username:string;nickname:string;password:string})=>({...publicUser(user,Boolean((await store?.progress(user.id,'journal-demo-v1'))?.length)),passwordAvailable:user.password.startsWith('scrypt:')});
     const visitKey=(ref:BuilderRef,point:{lat:number;lng:number})=>digest(ref.kind+':'+ref.id+':'+point.lat+','+point.lng);
     const courseQuests=(locale:Locale,id?:string)=>(availability.courses?.(locale)??[]).filter(course=>!id||course.id===id).flatMap(course=>{const defined=defineCourseQuest(course,ref=>availability.place?.(ref)??null);return defined?[defined]:[];});
@@ -323,6 +325,7 @@ export function registerCommunityRoutes(app: FastifyInstance, config: CommunityC
             return error(reply, 403, 'invalid-origin-or-csrf'), false;
         return true;
     };
+    registerLoungeRoutes(app,store,{enabled,authenticate,sessionToken,moderate,catalog:availability.builder});
     app.get('/api/admin/community', async (r, reply) => { if (!moderate(r, reply) || !store)
         return; return ModerationQueueSchema.parse(await store.queue()); });
     app.post('/api/admin/community/:id', { bodyLimit: 1024 }, async (r, reply) => { if (!moderate(r, reply, true) || !store)

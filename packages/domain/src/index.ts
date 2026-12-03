@@ -36,4 +36,5 @@ export * from './admin.js';
 export * from './map-links.js';
 
 export * from './community.js';
+export * from './lounge.js';
 export * from './start-search.js';

@@ -4,6 +4,7 @@ import {z} from 'zod';
 import {CommunityPostSchema,type CommunityPost} from '@trip-fit/domain';
 import type {CommunityRepository} from './store.js';
 import {GoogleFlowSchema} from './google-data.js';
+import {createLoungeStore,loungeTables} from './lounge-store.js';
 
 type SqlValue=string|number|null;
 export type SqlCommand={text:string;params?:SqlValue[]};
@@ -24,6 +25,7 @@ const schema=[
  `CREATE TABLE IF NOT EXISTS db_community_limits(key TEXT PRIMARY KEY,count INTEGER NOT NULL,started BIGINT NOT NULL)`,
  `CREATE TABLE IF NOT EXISTS db_google_identities(subject TEXT PRIMARY KEY,user_id TEXT UNIQUE NOT NULL REFERENCES db_members(id) ON DELETE CASCADE)`,
  `CREATE TABLE IF NOT EXISTS db_google_flows(state_hash TEXT PRIMARY KEY,browser_hash TEXT NOT NULL,data TEXT NOT NULL,expires BIGINT NOT NULL)`,
+ ...loungeTables('db_members'),
 ];
 const posts=`SELECT p.id,p.author_id AS "authorId",p.target,p.kind,p.locale,p.visited_on AS "visitedOn",p.text,p.status,p.created_at AS "createdAt",p.updated_at AS "updatedAt",m.nickname FROM db_community_posts p JOIN db_members m ON m.id=p.author_id`;
 function neonSql(connectionString:string):MemberSql {
@@ -43,6 +45,7 @@ export function createPostgresCommunityStore(connectionString:string,db:MemberSq
  async function transaction(commands:SqlCommand[]){await ready();try{return z.array(Rows).parse(await db.transaction(commands));}catch{throw Error('Member storage unavailable');}}
  async function userById(id:string){const row=(await query('SELECT * FROM db_members WHERE id=$1',[id]))[0];return row?User.parse(row):null;}
  const store:CommunityRepository={
+  ...createLoungeStore(query,'db_members'),
   async saveGoogleFlow(stateHash,browserHash,flow,expires){await transaction([{text:'DELETE FROM db_google_flows WHERE expires<=$1',params:[Date.now()]},{text:'INSERT INTO db_google_flows VALUES($1,$2,$3,$4)',params:[stateHash,browserHash,JSON.stringify(GoogleFlowSchema.parse(flow)),expires]}]);},
   async consumeGoogleFlow(stateHash,browserHash,now){const row=(await query('DELETE FROM db_google_flows WHERE state_hash=$1 AND browser_hash=$2 AND expires>$3 RETURNING data',[stateHash,browserHash,now]))[0];return row&&typeof row.data==='string'?GoogleFlowSchema.parse(JSON.parse(row.data)):null;},
   async googleSubject(userId){const row=(await query('SELECT subject FROM db_google_identities WHERE user_id=$1',[userId]))[0];return row?z.object({subject:z.string()}).parse(row).subject:null;},

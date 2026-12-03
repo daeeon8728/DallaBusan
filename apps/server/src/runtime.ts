@@ -98,13 +98,14 @@ export async function createRuntimeApp(options: { serveWeb?: boolean; readOnlySn
   const promotions=createPromotionService(loadPromotionCatalog(),offerConfig,publicOffers);
   const app = buildApp(config, webRoot, createCatalogService(db, attraction.serviceKey !== null, attraction.cacheTtlMs), publicOffers, destinationService, guideService,parking,config.NODE_ENV === 'test' ? undefined : createExchangeService(),promotions);
   registerAdminRoutes(app,adminConfig,managed,adminStore);
+  const builder=createCourseBuilderService(courses,loadCourseModules(courseCatalog),destinationService,publicOffers,loadCourseExpansion(),guideService,parkingAnchors,()=>adminStore?.published().revision??0);
   const baseCommunityConfig=options.communityConfig??loadCommunityConfig(Boolean(options.readOnlySnapshot));
   const communityConfig=options.readOnlySnapshot&&!baseCommunityConfig.connectionString?{...baseCommunityConfig,enabled:false}:baseCommunityConfig;
   const communityStore=communityConfig.enabled?(communityConfig.connectionString?createPostgresCommunityStore(communityConfig.connectionString):createCommunityStore(communityConfig.filename)):undefined;
   registerCommunityRoutes(app,communityConfig,loadQuest(),id=>Boolean(courses.get(id,'ko')),communityStore,adminStore?{config:adminConfig,store:adminStore}:undefined,{quest:()=>Boolean(destinationService.get('busan-266','ko')),food:()=>Boolean(guideService.get('food','1475','ko')),place:ref=>{
     const visible=ref.kind==='destination'?destinationService.get(ref.id,'ko'):guideService.get('food',ref.id,'ko');
     return visible?parkingAnchors.get(ref.kind+':'+ref.id)?.coordinates??null:null;
-  },courses:locale=>courses.list(locale).items},{config:loadGoogleAuthConfig(communityConfig)});
+  },courses:locale=>courses.list(locale).items,builder:locale=>builder.catalog(locale)},{config:loadGoogleAuthConfig(communityConfig)});
   // Regression servers must not inherit a real browser key from the operator's .env.
   const mapLinkConfig=options.mapLinkConfig??(config.NODE_ENV==='test'?{embedKey:null}:loadMapLinkConfig());
   registerStartSearchRoutes(app,createStartSearchService(loadStartSearchConfig()));
@@ -115,7 +116,7 @@ export async function createRuntimeApp(options: { serveWeb?: boolean; readOnlySn
   registerStayBannerRoutes(app,createStayBannerConfig(loadStayBannerConfig(),offerConfig));
   registerStayMapRoutes(app,createStayMapConfig(loadStayMapConfig(),offerConfig));
   registerCourseRoutes(app,courses);
-  registerCourseBuilderRoutes(app,createCourseBuilderService(courses,loadCourseModules(courseCatalog),destinationService,publicOffers,loadCourseExpansion(),guideService,parkingAnchors,()=>adminStore?.published().revision??0));
+  registerCourseBuilderRoutes(app,builder);
   registerFoodAssistanceRoutes(app,createFoodAssistanceService(loadFoodAssistanceConfig(),foodSnapshot,guideService,courses));
   app.addHook('onClose', async () => { await communityStore?.close();adminStore?.close();db.close(); });
   return app;

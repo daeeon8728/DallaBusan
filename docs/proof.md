@@ -2221,3 +2221,16 @@ lint/typecheck/build 종료0, providers212개, 전체56파일503개 통과. 관�
 - 배포·실제 Google 콘솔 승인/계정 로그인 결과는 후속 운영 확인으로 구분한다.
 - 운영 후속 확인: e16647b를 지정 dallabusan main에 푸시했고 Vercel의 커밋 상태 success/Deployment has completed를 확인했다. www의 /api/community/auth/google은200/enabled=true, /start는302/고정 Google host/정확한 www callback/S256, 쿠키는 __Host-/Secure/HttpOnly/Lax를 반환했다. 쿠키 없는 위조 callback은 계정으로302/oauth=state이며 계정 생성/로그인되지 않았다.
 - 운영 /account는200이고 실제 배포 JS 번들에 ‘Google로 계속하기’와 ‘Google 계정 연결’이 모두 포함됐다. 브라우저 연결이 이후 이용 불가가 되어 운영 Google 계정 선택·본인확인/동의·실제 연결 완료까지는 수행하지 않았다. 계정 소유자가 Google 화면을 완료한 결과와 현재 운영 시작 API 검증을 구분한다. Google 사용자/기존 회원 연결·기록을 실제로 변경한 것으로 보고하지 않는다.
+
+## 2026-12-03 회원 화면 개편·부산 코스 라운지
+
+- 로그인/가입을 감천 사진·핵심 안내와 입력 카드의 PC2열, 모바일 입력 우선 화면으로 개편했다. Google/아이디 로그인·가입·복구·비밀번호 표시/숨김과 계정의 코스 라운지 진입을 제공한다. 기존 Google 보안/회원 기록·복구 코드·150개 코스/174개 모듈을 보존했다.
+- /course-lounge에 실제 회원 DB 기반 게시/공유/댓글/주간 좋아요·최신/인기/내 글·내 여행 가져오기를 추가했다. 홈에도 실제 주간 추천을 연결했다. 신규 게시글/댓글은 검수 전 사용자 콘텐츠로 즉시 공개하고 기존 코스 후기 승인 정책과 구분해 동의/표시했다. 상단 메뉴·조합 화면·계정·푸터에서 접근하며 Vercel/Cloudflare SPA 경로를 추가했다.
+- 주요 변경: domain/lounge, community/lounge-store·lounge-routes와 SQLite/Neon 어댑터·runtime, web AccountEntry/auth-copy/account-entry.css·LoungePage/Entry/Home·lounge-copy/css·AccountPage·Google 복귀 경로, 관리자 신고 목록, 배포 경로, 테스트 및 docs/course-lounge-2026-12-03.md·지시/범위 문서. .env·키·제휴 설정·공공 원본은 변경하지 않았다.
+- 공개 ID/순서·닉네임/본문만 게시한다. 2~12개·중복/미공개 ID·민감 추가 필드 거부, 정확한 Origin/세션/CSRF, 본인 글/댓글 삭제, 신고3계정 자동 숨김을 구현했다. 위치/수동 인증·호텔/GPS/사진/개인 메모를 게시물에 넣지 않으며 URL은 UUID 경로와 언어만 공유한다. 사용자 텍스트는 HTML을 실행하지 않는다.
+- 서울 월요일0시를 기준으로 계정·코스·주 복합 PK의1표를 집계한다. 본인 투표·중복/동시 요청과 오래된 주의 표를 차단하고, 0표 때는 추천을 만들어 넣지 않는다. SQLite/PGlite에서 다른 회원 삭제 거부·중복 표·신고/복원·계정 삭제 cascade와 서로 다른 store의 영구 조회를 확인했다. 운영 글·회원·좋아요는 채우지 않았다.
+- 최초 브라우저27개 중24개 통과/코스 게시3개 실패: 소개 입력 라벨에 글자 수가 합쳐져 안정적인 접근성 이름이 없었다. textarea에 정확한 aria-label을 제공하고 글 언어 라벨을 명확히 고쳤다. 새6개를 재검증해 모두 통과(22.9초), 홈 주간 추천 확인까지 추가한 최종6개도 모두 통과(23.3초). 기존 회원/Google/배지21개는 첫 실행에서 모두 통과했다. 별도 관리자 E2E2개도 통과(21.7초).
+- 최종 일반 lint/typecheck(Cloudflare 포함)/check:providers262개/build(domain→server→web) 종료0. 전체66파일/530개 모두 통과(57.76초). 관리자 신고 제목·사유 표시 보완 후 관련4파일19개를 다시 검사해 모두 통과했다. 테스트 helper의 unknown JSON payload 타입은 문자열 직렬화로 고쳤으며 검사 비활성화/any 우회는 하지 않았다.
+- 시연 캡처는 var/review/lounge-2026-12-03 아래 각 mobile/tablet/desktop의 account-login-redesign.png, account-register-redesign.png, lounge-shared-course.png, lounge-weekly-list.png다. PC 로그인/모바일 가입·모바일 추천·PC 게시글을 시각 검토했다. 외부 상품/명소 이미지는 대역으로 차단되어 캡처에 대체 이미지가 보이며 실제 사진 누락으로 판정하지 않았다. 검수 산출물은 .gitignore에 포함해 Git 밖에 보관했다.
+- dist start smoke는 임시4348/메모리 DB에서 가입→게시200→공개2장소/1게시글·0표추천null과 /account·/course-lounge·UUID 상세 직접200을 확인한 뒤 해당 서버만 종료했다. 기존 서버·DB·다른 회원은 바꾸지 않았다. 실운영 게시와 실제 제휴 클릭/광고/예약은 수행하지 않았다.
+- 운영 관리자 수동 검토는 기존 Vercel 관리자 비활성 제약을 유지한다. 회원 신고 자동 숨김/작성자 삭제와 사람의 운영 검토를 혼동하지 않는다. 운영 배포/실제 주소 응답은 후속 기록으로 구분한다.
