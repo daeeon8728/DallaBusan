@@ -40,10 +40,15 @@ export function createPostgresCommunityStore(connectionString:string,db:MemberSq
  async function transaction(commands:SqlCommand[]){await ready();try{return z.array(Rows).parse(await db.transaction(commands));}catch{throw Error('Member storage unavailable');}}
  async function userById(id:string){const row=(await query('SELECT * FROM db_members WHERE id=$1',[id]))[0];return row?User.parse(row):null;}
  const store:CommunityRepository={
+  async progressFor(userId,versions){
+   if(!versions.length)return [];
+   return (await query('SELECT version,step_id AS "stepId",method,completed_at AS "completedAt" FROM db_quest_progress WHERE user_id=$1 AND version IN (SELECT jsonb_array_elements_text($2::jsonb))',[userId,JSON.stringify(versions)])).map(row=>Progress.extend({version:z.string()}).parse(row));
+  },
   async provisionDemo(username,nickname,password,recovery,records){
    const id=randomUUID();
    const result=await transaction([
     {text:'INSERT INTO db_members VALUES($1,$2,$3,$4,$5) ON CONFLICT(username) DO NOTHING',params:[id,username,nickname,password,recovery]},
+    {text:'SELECT id FROM db_members WHERE username=$1 FOR UPDATE',params:[username]},
     {text:`INSERT INTO db_quest_progress SELECT m.id,r.version,r."stepId",'manual',r."completedAt" FROM db_members m CROSS JOIN jsonb_to_recordset($3::jsonb) AS r(version text,"stepId" text,"completedAt" text) WHERE m.username=$1 AND m.password=$2 ON CONFLICT(user_id,version,step_id) DO NOTHING`,params:[username,password,JSON.stringify(records)]},
     {text:'SELECT * FROM db_members WHERE username=$1 AND password=$2',params:[username,password]},
    ]);

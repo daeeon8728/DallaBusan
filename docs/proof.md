@@ -2192,3 +2192,14 @@ lint/typecheck/build 종료0, providers212개, 전체56파일503개 통과. 관�
 - E2E에서 같은 네트워크의 여러 계정이 기존 IP 공통12회 제한으로 함께 차단되는 문제를 재현했다. IP60회/15분과 IP+계정8회/15분으로 분리하고 동시 해시4개 제한은 유지했다. 연속8회 추측 후429와 같은IP 다른 계정 가입 성공을 통합 검사했다. 최초 제한에 걸린 브라우저 실행은 중단 후 깨끗한 테스트 서버로 재실행한다.
 - 최종 lint/typecheck(Cloudflare 포함)/build(domain→server→web)/check:providers244개 통과. Windows 테스트 도우미의 payload 타입과 공개 코스 요약/상세 타입을 명시적으로 구분해 수정했다. 새 테스트 시각·타입 수정 후 검사했다. 공개된 비밀번호 문자열이 apps/packages/scripts/tests/docs에 없는지 확인했다.
 - 최종 브라우저 재검증: 모바일360px/태블릿768px/PC1280px의 회원가입·로그인·세션/배지 유지·시연150코스·GPS 거부 후 수동 기록·개인 여행 순서·호텔 출발점 등21개 모두 통과했다. 외부 광고/지도/이미지는 대역이다. 시연 캡처는 각 프로젝트의 manual-demo-account.png와 choryang-quest.png다.
+- 운영 반영 확인: cc7e0a2를 지정 dallabusan main으로 푸시하고, 새 회원 API의404→401 전환과 실제 www 도메인 회원 생성/로그인/세션 유지 성공을 확인했다. 운영 계정의 퀘스트3개·코스150개는 수동 시연 기록으로 저장됐으며 재로그인 후 유지됐다. 실제 브라우저에서도 해당 계정·시연 고지·초량 배지·완료 코스150개를 확인했다. 이후 사용자 추가 요청에 따라 각 코스별 퀘스트/개별 배지를 확장한다.
+
+## 2026-12-03 추가 요청:150개 코스별 퀘스트·각기 다른 배지
+
+- 기존 초량 이야기와 별도로 공개150개 코스의 장소별 관찰/방문 미션을 자동 구성했다. 각 코스의 ID·순서·장소 namespace/ID·서버 좌표 SHA-256을 저장 버전으로 사용하며 같은 장소의 다른 코스를 자동 완료하지 않는다. 미해결/좌표 누락은 코스 전체 보류, 번역 제목 변경은 버전 유지다. 기존 원본 코스/장소/현장 검수 상태와 다른 회원 기록은 변경하지 않았다.
+- 구현: server community/course-quests.ts·routes/store/postgres, domain CourseQuestResponseSchema, web CourseQuest/CourseBadge/badge-appearance/course-quest-copy/course-quests.css와 코스 상세/회원 배지 보관함, 회원 로그인 후 해당 코스로 돌아오는 경로를 추가했다. docs/course-quests-2026-12-03.md와 intent/spec/plan/catalog-plan/AGENTS를 갱신했다.
+- 미션은 앞선 장소 완료·관찰 확인·현재 버전·CSRF·허용 Origin을 요구한다. 위치40m/정확도40m/60초 기준과 수동 기록을 구분한다. 배지는 모든 장소를 마쳤을 때 지급하며 수동이 하나라도 있으면 수동 배지다. 원시 좌표·사진·퀴즈 정답을 저장하거나 실제 식사/구매/도보 인증을 만들지 않는다.
+- 배지는 SVG6종 테두리·8색·5문양·장식 점·고유 코스 코드로 구성했다. 같은 코스의 디자인은 기기/언어와 무관하게 일정하다. 계정에6개 배지 미리보기와 전체150개 펼침 목록을 제공한다. 모바일 캡처에서 실제 다른 형태/색조/코드와 일반 회원의1개 배지·다른 코스 미완료를 시각 확인했다.
+- 전체64파일/521개 단위·통합 검사에서519개 통과/2개 DTO 실패가 발생했다. 내부 저장 버전 필드가 strict 공개 미션 DTO에 섞이는 문제를 명시적 필드 선택으로 수정했다. 관련 course-quests/member-demo/community-postgres3파일14개 재검증 모두 통과했다. PostgreSQL의 여러 버전 일괄 조회·수동 배치·비밀번호/기존 위치 기록 보존도 검사했다. 검사를 끄거나 스키마를 느슨하게 하지 않았다.
+- 최종 lint/typecheck(Cloudflare 포함)/check:providers249개/build(domain→server→web) 종료0. 브라우저는 PC/태블릿/휴대폰24개 모두 통과(1.8분): 코스별 미션 순서, 가입 후 원래 코스 복귀, 배지 획득/새로고침 유지, 다른 코스 미완료, 계정 보관함, 기존 회원/초량/개인여행을 확인했다. 외부 지도·이미지·광고는 대역이다.
+- 캡처: test-results의 course-quests…/course-quest-earned.png·course-badge-collection.png 및 community-manual-demo…/manual-demo-account.png. 로컬 dist 서버를 재시작하고 요청 계정의 기존 데이터에 현재150개 코스 퀘스트 수동 완료를 추가했다. 운영 반영/실계정 검증은 후속 기록으로 구분한다.

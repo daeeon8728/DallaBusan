@@ -3,6 +3,8 @@ import {FitFinder} from '../discovery/Discovery.js';
 import {fitChoices,fitsVisit} from '../discovery/fit.js';
 import {discoveryCopy} from '../discovery/copy.js';
 import {CourseCommunity} from '../community/CourseCommunity.js';
+import {CourseQuest} from '../community/CourseQuest.js';
+import {courseQuestCopy} from '../community/course-quest-copy.js';
 import {getMapLinkCopy} from '../i18n/map-links.js';
 import {BuilderLink} from '../builder/BuilderLink.js';
 import {CourseBookings} from './CourseBookings.js';
@@ -71,6 +73,7 @@ function CourseDetail({id,locale,onNavigate,onOpen}:{id:string;locale:Locale;onN
     </div></li>;
    })}</ol></section>
   </div>
+  <CourseQuest course={course} locale={locale} onNavigate={onNavigate}/>
   <CourseBookings id={course.id} locale={locale} onOpen={onOpen}/>
   <aside className="course-tips"><h2>{m.tips}</h2><p>{course.tips}</p>{course.category==='family'&&<p className="course-warning">{c.familyNote}</p>}</aside>
   <p className="course-warning">{c.warning}</p><p className="guide-note">{c.onward}</p>
@@ -95,7 +98,7 @@ export function CoursesPage({ route, locale, onNavigate, onOpen }: {
     const mode=modeValue.success?modeValue.data:undefined;
     const visit=fitChoices(window.location.search).visit;
     const items = request.value?.items.filter(item => (!category || item.category === category)&&(!mode||item.route.mode===mode)&&fitsVisit(item,visit)) ?? [];
-    return <>{slug ? <CourseDetail key={slug + locale} id={slug} locale={locale} onNavigate={onNavigate} onOpen={onOpen}/> : <section className="courses-page section-wrap" data-testid="courses-page"><header className="courses-intro"><p className="eyebrow blue">DALLABUSAN / YOUR NEXT CHAPTER</p><h1>{c.title}</h1><p>{c.intro}</p><p className="course-warning">{c.warning}</p></header><FitFinder refine locale={locale} onNavigate={onNavigate}/><a className="quest-entry" href={'/quests/choryang?locale='+locale} onClick={e=>{if(!e.ctrlKey&&!e.metaKey){e.preventDefault();onNavigate('/quests/choryang');}}}>{discoveryCopy(locale).questAction} →</a><BuilderLink locale={locale} onNavigate={onNavigate}/><div className="course-categories" role="group" aria-label={c.nav}>{[undefined, ...CourseCategorySchema.options].map(value => <a key={value ?? 'all'} href={'/courses?locale=' + locale + (value ? '&category=' + value : '')+(mode?'&mode='+mode:'')+(visit?'&visit='+visit:'')} aria-current={category === value ? 'page' : undefined} onClick={e => { if (!e.ctrlKey && !e.metaKey) {
+    return <>{slug ? <CourseDetail key={slug + locale} id={slug} locale={locale} onNavigate={onNavigate} onOpen={onOpen}/> : <section className="courses-page section-wrap" data-testid="courses-page"><header className="courses-intro"><p className="eyebrow blue">DALLABUSAN / YOUR NEXT CHAPTER</p><h1>{c.title}</h1><p>{c.intro}</p><p className="course-warning">{c.warning}</p></header><FitFinder refine locale={locale} onNavigate={onNavigate}/><p className="guide-note">{courseQuestCopy(locale).intro}</p><a className="quest-entry" href={'/quests/choryang?locale='+locale} onClick={e=>{if(!e.ctrlKey&&!e.metaKey){e.preventDefault();onNavigate('/quests/choryang');}}}>{discoveryCopy(locale).questAction} →</a><BuilderLink locale={locale} onNavigate={onNavigate}/><div className="course-categories" role="group" aria-label={c.nav}>{[undefined, ...CourseCategorySchema.options].map(value => <a key={value ?? 'all'} href={'/courses?locale=' + locale + (value ? '&category=' + value : '')+(mode?'&mode='+mode:'')+(visit?'&visit='+visit:'')} aria-current={category === value ? 'page' : undefined} onClick={e => { if (!e.ctrlKey && !e.metaKey) {
         e.preventDefault();
         onNavigate('/courses?' + new URLSearchParams({...(value?{category:value}:{}),...(mode?{mode}: {}),...(visit?{visit}:{})}).toString());
     } }}>{value ? c[value] : c.all}{value && request.value && <span>{request.value.counts[value]}</span>}</a>)}</div><div className="course-mode-filters" role="group" aria-label={getCourseOverviewCopy(locale).route}>{[undefined,...CourseModeSchema.options].map(value=><a key={value??'all'} href={'/courses?'+new URLSearchParams({locale,...(category?{category}:{}),...(value?{mode:value}:{}),...(visit?{visit}:{}),}).toString()} aria-current={mode===value?'page':undefined} onClick={e=>{if(!e.ctrlKey&&!e.metaKey){e.preventDefault();onNavigate('/courses?'+new URLSearchParams({...(category?{category}:{}),...(value?{mode:value}:{}),...(visit?{visit}:{}),}).toString());}}}>{value?value==='walking'?getCourseMapCopy(locale).walk:getCourseMapCopy(locale).drive:c.all}</a>)}</div>{request.error && <div className="error-notice" role="alert">{c.failed}<button onClick={request.retry}>{c.retry}</button></div>}{request.pending && <p role="status">{c.loading}</p>}<p role="status">{items.length} {c.ideas}</p>{request.value&&items.length===0&&<p className="fit-empty" role="status">{discoveryCopy(locale).empty}</p>}<div className="courses-grid" aria-busy={request.pending}>{items.map(course => <a className="course-card" data-testid="course-card" key={course.id} href={'/courses/' + course.id + '?locale=' + locale} onClick={e => { if (!e.ctrlKey && !e.metaKey) {

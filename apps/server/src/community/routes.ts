@@ -2,7 +2,8 @@ import { randomUUID } from 'node:crypto';
 import {isIP} from 'node:net';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
-import { BuilderRefsSchema, type BuilderRef, type Course, CompletedCoursesSchema, CommunityPostInputSchema, CommunityTargetSchema, LocaleSchema, QuestCheckinSchema, QuestProgressSchema, ModerationQueueSchema, type Locale } from '@trip-fit/domain';
+import { BuilderRefsSchema, type BuilderRef, CompletedCoursesSchema, CommunityPostInputSchema, CommunityTargetSchema, LocaleSchema, QuestCheckinSchema, QuestProgressSchema, ModerationQueueSchema, type Locale } from '@trip-fit/domain';
+import {defineCourseQuest,publicCourseQuest,courseQuestStorageVersion,type QuestCourse} from './course-quests.js';
 import { hashAdminPassword as hashPassword, verifyAdminPassword as verifyPassword, token, digest, equal, csrf as adminCsrf } from '../admin/security.js';
 import type { AdminStore } from '../admin/store.js';
 import type { AdminConfig } from '../config/admin.js';
@@ -35,9 +36,10 @@ export function distanceMeters(a: {
 export function registerCommunityRoutes(app: FastifyInstance, config: CommunityConfig, quest: QuestSource, courseExists: (id: string) => boolean, store?: CommunityRepository, moderator?: {
     config: AdminConfig;
     store: AdminStore;
-}, availability: {quest:()=>boolean;food:()=>boolean;place?:(ref:BuilderRef)=>{lat:number;lng:number}|null;courses?:(locale:Locale)=>Array<{id:string;title:string;steps:Array<Pick<Course['steps'][number],'kind'|'id'>>}>} = { quest: () => true, food: () => true }) {
+}, availability: {quest:()=>boolean;food:()=>boolean;place?:(ref:BuilderRef)=>{lat:number;lng:number}|null;courses?:(locale:Locale)=>QuestCourse[]} = { quest: () => true, food: () => true }) {
     const userPublic=async(user:{id:string;username:string;nickname:string})=>publicUser(user,Boolean((await store?.progress(user.id,'journal-demo-v1'))?.length));
     const visitKey=(ref:BuilderRef,point:{lat:number;lng:number})=>digest(ref.kind+':'+ref.id+':'+point.lat+','+point.lng);
+    const courseQuests=(locale:Locale,id?:string)=>(availability.courses?.(locale)??[]).filter(course=>!id||course.id===id).flatMap(course=>{const defined=defineCourseQuest(course,ref=>availability.place?.(ref)??null);return defined?[defined]:[];});
     const error = (reply: FastifyReply, status: number, code: string) => reply.code(status).send({ error: code });
     const enabled = (reply: FastifyReply) => config.enabled && store ? true : (error(reply, 503, 'community-unavailable'), false);
     const origin = (r: FastifyRequest) => typeof r.headers.origin === 'string' && config.origins.includes(r.headers.origin) && (!r.headers['sec-fetch-site'] || r.headers['sec-fetch-site'] === 'same-origin');
@@ -101,22 +103,48 @@ export function registerCommunityRoutes(app: FastifyInstance, config: CommunityC
             const ref={kind:step.kind,id:step.id},point=availability.place?.(ref);if(!point)continue;
             const key=visitKey(ref,point);records.set(key,{version:visitVersion,stepId:key,completedAt:now});
         }
+        const quests=courseQuests('en'),placeCount=records.size;
+        for(const course of quests)for(const step of course.steps){const version=courseQuestStorageVersion(course);records.set(version+':'+step.id,{version,stepId:step.id,completedAt:now});}
         await store.provisionDemo(user.username,user.nickname,user.password,user.recovery,[...records.values(),
             ...quest.steps.map(s=>({version:quest.version,stepId:s.id,completedAt:now})),
             {version:'journal-demo-v1',stepId:'manual-demo-records',completedAt:now},
         ]);
-        return {ok:true,demo:true,questSteps:quest.steps.length,places:records.size};
+        return {ok:true,demo:true,questSteps:quest.steps.length,places:placeCount,courseQuests:quests.length};
     });
     app.get('/api/community/courses',async(r,reply)=>{
         const user=await authenticate(r,reply);if(!user||!store)return;
         const query=LocaleQuery.safeParse(r.query);if(!query.success)return error(reply,400,'invalid-query');
-        const records=await store.progress(user.id,visitVersion);
-        const items=(availability.courses?.(query.data.locale)??[]).flatMap(course=>{
-            const done=course.steps.map(step=>{if(step.kind==='note'||!step.id)return undefined;const ref={kind:step.kind,id:step.id};const point=availability.place?.(ref);return point?records.find(p=>p.stepId===visitKey(ref,point)):undefined;});
-            if(!done.length||done.some(p=>!p))return [];
-            return [{id:course.id,title:course.title,completedAt:done.flatMap(p=>p?[p.completedAt]:[]).sort().at(-1)??'',method:done.every(p=>p?.method==='location')?'location' as const:'manual' as const}];
+        const quests=courseQuests(query.data.locale),records=await store.progressFor(user.id,quests.map(courseQuestStorageVersion));
+        const items=quests.flatMap(course=>{
+            const progress=publicCourseQuest(course,records.filter(row=>row.version===courseQuestStorageVersion(course)));
+            return progress.badge?[{id:course.courseId,title:course.title,completedAt:progress.badge.earnedAt,method:progress.badge.method}]:[];
         });
         return CompletedCoursesSchema.parse({items,total:items.length});
+    });
+    app.get('/api/community/courses/:id/quest',async(r,reply)=>{
+        const id=z.strictObject({id:z.string().max(80)}).safeParse(r.params),query=LocaleQuery.safeParse(r.query);
+        if(!id.success||!query.success)return error(reply,400,'invalid-query');
+        const course=courseQuests(query.data.locale,id.data.id)[0];if(!course)return error(reply,404,'course-quest-unavailable');
+        const raw=sessionToken(r),user=config.enabled&&raw?await store?.session(digest(raw),Date.now()):null;
+        return publicCourseQuest(course,user?await store?.progress(user.id,courseQuestStorageVersion(course))??[]:[]);
+    });
+    app.post('/api/community/courses/:id/quest',{bodyLimit:2048},async(r,reply)=>{
+        const user=await authenticate(r,reply,true);if(!user||!store)return;
+        const id=z.strictObject({id:z.string().max(80)}).safeParse(r.params),query=LocaleQuery.safeParse(r.query);
+        const body=z.strictObject({version:z.string().regex(/^[a-f0-9]{64}$/),stepId:z.string().max(100),observed:z.literal(true),method:z.enum(['manual','location']),position:QuestCheckinSchema.shape.position}).safeParse(r.body);
+        if(!id.success||!query.success||!body.success)return error(reply,400,'invalid-checkin');
+        const course=courseQuests(query.data.locale,id.data.id)[0];if(!course)return error(reply,404,'course-quest-unavailable');
+        if(course.version!==body.data.version)return error(reply,409,'course-quest-changed');
+        const index=course.steps.findIndex(step=>step.id===body.data.stepId),step=course.steps[index];if(!step)return error(reply,404,'missing-step');
+        if(!await store.takeLimit('course-quest:'+user.id,60,60000,Date.now()))return error(reply,429,'try-later');
+        const version=courseQuestStorageVersion(course),done=await store.progress(user.id,version);
+        if(course.steps.slice(0,index).some(previous=>!done.some(row=>row.stepId===previous.id)))return error(reply,409,'previous-step-required');
+        if(body.data.method==='location'){
+            const point=body.data.position,now=Date.now();
+            if(!point||point.accuracy>40||now-point.capturedAt>60000||point.capturedAt-now>10000||distanceMeters(point,step.point)>40)return error(reply,422,'location-not-confirmed');
+        }
+        await store.complete(user.id,version,step.id,body.data.method,new Date().toISOString());
+        return publicCourseQuest(course,await store.progress(user.id,version));
     });
     app.get('/api/community/journey',async(r,reply)=>{
         const user=await authenticate(r,reply);if(!user||!store)return;

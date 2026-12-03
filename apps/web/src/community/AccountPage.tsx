@@ -6,10 +6,14 @@ import { communityCopy, communityError } from './copy.js';
 import {myJourneyCopy} from '../i18n/my-journey.js';
 import { BadgeMark } from './BadgeMark.js';
 import {accountCopy} from './account-copy.js';
+import {CourseBadge} from './CourseBadge.js';
+import {courseQuestCopy} from './course-quest-copy.js';
 
 function CompletedCourses({locale,onNavigate}:{locale:Locale;onNavigate:(path:string)=>void}){
  const request=useGuideRequest('/api/community/courses?locale='+locale,CompletedCoursesSchema),c=communityCopy(locale),copy=accountCopy(locale);
- return <section data-testid="completed-courses"><h2>{copy.completed} · {request.value?.total??0}</h2>{request.pending?<p role="status">{c.loading}</p>:request.error?<button onClick={request.retry}>{c.retry}</button>:<details><summary>{copy.completed} ({request.value?.total??0})</summary><ol>{request.value?.items.map(course=><li key={course.id}><a href={'/courses/'+course.id+'?locale='+locale} onClick={e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();onNavigate('/courses/'+course.id);}}}>{course.title}</a><small> · {course.method==='location'?c.locationRecord:c.manualRecord}</small></li>)}</ol></details>}</section>;
+ return <section data-testid="completed-courses"><h2>{copy.completed} · {request.value?.total??0}</h2>{request.pending?<p role="status">{c.loading}</p>:request.error?<button onClick={request.retry}>{c.retry}</button>:<>
+  {Boolean(request.value?.total)&&<><h3>{courseQuestCopy(locale).badge}</h3><div className="course-badge-grid">{request.value?.items.slice(0,6).map(course=><a key={course.id} data-testid="course-badge-card" href={'/courses/'+course.id+'?locale='+locale} onClick={e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();onNavigate('/courses/'+course.id);}}}><CourseBadge id={course.id} title={course.title} earned locale={locale}/><span>{course.title}</span></a>)}</div></>}
+  <details><summary>{copy.completed} ({request.value?.total??0})</summary><ol className="completed-course-list">{request.value?.items.map(course=><li key={course.id}><CourseBadge id={course.id} title={course.title} earned locale={locale}/><div><a href={'/courses/'+course.id+'?locale='+locale} onClick={e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();onNavigate('/courses/'+course.id);}}}>{course.title}</a><small>{course.method==='location'?c.locationRecord:c.manualRecord}</small></div></li>)}</ol></details></>}</section>;
 }
 
 function MemberBadges({locale}:{locale:Locale}) {
@@ -19,7 +23,8 @@ function MemberBadges({locale}:{locale:Locale}) {
 export function AccountPage({locale,onNavigate}:{locale:Locale;onNavigate:(path:string)=>void}) {
   const c=communityCopy(locale),member=useMember();
   const returnId=new URLSearchParams(window.location.search).get('returnTo');
-  const returnPath=returnId==='day'?'/build-your-day':returnId==='choryang'?'/quests/choryang':returnId==='diary'?'/travel-diary':null;
+  const returnCourse=returnId?.startsWith('course:')?returnId.slice(7):'';
+  const returnPath=returnId==='day'?'/build-your-day':returnId==='choryang'?'/quests/choryang':returnId==='diary'?'/travel-diary':/^[a-z0-9-]{1,80}$/.test(returnCourse)?'/courses/'+returnCourse:null;
   const [mode,setMode]=useState<'login'|'register'|'recover'>('login'),[username,setUsername]=useState(''),[nickname,setNickname]=useState(''),[password,setPassword]=useState(''),[code,setCode]=useState(''),[consent,setConsent]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
   async function action(work:()=>Promise<void>) {setBusy(true);setError('');try{await work();}catch(e){setError(e instanceof Error&&e.message==='invalid-account-input'?accountCopy(locale).invalid:communityError(e instanceof Error?e.message:'',locale));}finally{setBusy(false);}}
   return <section className="community-page section-wrap"><h1>{c.account}</h1>{error&&<p role="alert">{error}</p>}{member.session===null?<p role="status">{c.loading}</p>:!member.session.enabled?<div role="alert"><p>{c.unavailable}</p><button onClick={()=>void action(member.reload)}>{c.retry}</button></div>:member.session.user?<>

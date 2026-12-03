@@ -23,6 +23,10 @@ export function createCommunityStore(filename: string) {
   const publicPostSelect = `SELECT p.id,p.author_id AS authorId,p.target,p.kind,p.locale,p.visited_on AS visitedOn,p.text,p.status,p.created_at AS createdAt,p.updated_at AS updatedAt,m.nickname FROM community_posts p JOIN members m ON m.id=p.author_id`;
   function transaction<T>(work: () => T): T { db.exec('BEGIN IMMEDIATE'); try { const value = work(); db.exec('COMMIT'); return value; } catch (e) { db.exec('ROLLBACK'); throw e; } }
   return {
+    progressFor(userId:string,versions:string[]){
+      if(!versions.length)return [];
+      return db.prepare('SELECT version,step_id AS stepId,method,completed_at AS completedAt FROM quest_progress WHERE user_id=? AND version IN ('+versions.map(()=>'?').join(',')+')').all(userId,...versions).map(row=>Progress.extend({version:z.string()}).parse(row));
+    },
     provisionDemo(username:string,nickname:string,password:string,recovery:string,records:Array<{version:string;stepId:string;completedAt:string}>) {
       return transaction(()=>{
         let user=this.user(username);

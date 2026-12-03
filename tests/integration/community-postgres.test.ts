@@ -36,6 +36,7 @@ describe('permanent PostgreSQL member storage',()=>{
   const records=[{version:'demo-test',stepId:'one',completedAt:'2026-12-03T00:00:00Z'}];
   const user=await store.provisionDemo('pg_demo','Demo','demo-hash','demo-recovery',records);
   expect((await store.progress(user.id,'demo-test'))[0]?.method).toBe('manual');
+  expect((await store.progressFor(user.id,['demo-test']))[0]?.version).toBe('demo-test');
   await store.complete(user.id,'demo-test','one','location','2026-12-03T00:01:00Z');
   await store.provisionDemo('pg_demo','Demo','demo-hash','demo-recovery',records);
   expect((await store.progress(user.id,'demo-test'))[0]?.method).toBe('location');
