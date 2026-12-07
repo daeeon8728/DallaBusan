@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { CompletedCoursesSchema, MemberSessionSchema, QuestProgressSchema, type Locale } from '@trip-fit/domain';
+import { useState, type MouseEvent } from 'react';
+import { CompletedCoursesSchema, CoursesResponseSchema, MemberSessionSchema, QuestProgressSchema, type Locale } from '@trip-fit/domain';
 import { useGuideRequest } from '../hooks/useGuideRequest.js';
 import { useMember, memberApi } from './session.js';
 import { communityCopy, communityError } from './copy.js';
@@ -7,16 +7,19 @@ import {myJourneyCopy} from '../i18n/my-journey.js';
 import { BadgeMark } from './BadgeMark.js';
 import {accountCopy} from './account-copy.js';
 import {CourseBadge} from './CourseBadge.js';
-import {courseQuestCopy} from './course-quest-copy.js';
 import {GoogleSignIn,GoogleNotice} from './GoogleSignIn.js';
 import {AccountEntry} from './AccountEntry.js';
 import {loungeCopy} from './lounge-copy.js';
+import './account-badges.css';
 
 function CompletedCourses({locale,onNavigate}:{locale:Locale;onNavigate:(path:string)=>void}){
- const request=useGuideRequest('/api/community/courses?locale='+locale,CompletedCoursesSchema),c=communityCopy(locale),copy=accountCopy(locale);
- return <section data-testid="completed-courses"><h2>{copy.completed} · {request.value?.total??0}</h2>{request.pending?<p role="status">{c.loading}</p>:request.error?<button onClick={request.retry}>{c.retry}</button>:<>
-  {Boolean(request.value?.total)&&<><h3>{courseQuestCopy(locale).badge}</h3><div className="course-badge-grid">{request.value?.items.slice(0,6).map(course=><a key={course.id} data-testid="course-badge-card" href={'/courses/'+course.id+'?locale='+locale} onClick={e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();onNavigate('/courses/'+course.id);}}}><CourseBadge id={course.id} title={course.title} earned locale={locale}/><span>{course.title}</span></a>)}</div></>}
-  <details><summary>{copy.completed} ({request.value?.total??0})</summary><ol className="completed-course-list">{request.value?.items.map(course=><li key={course.id}><CourseBadge id={course.id} title={course.title} earned locale={locale}/><div><a href={'/courses/'+course.id+'?locale='+locale} onClick={e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();onNavigate('/courses/'+course.id);}}}>{course.title}</a><small>{course.method==='location'?c.locationRecord:c.manualRecord}</small></div></li>)}</ol></details></>}</section>;
+ const request=useGuideRequest('/api/community/courses?locale='+locale,CompletedCoursesSchema),catalog=useGuideRequest('/api/courses?locale='+locale,CoursesResponseSchema),c=communityCopy(locale),copy=accountCopy(locale);
+ const openCourse=(event:MouseEvent<HTMLAnchorElement>,id:string)=>{if(!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey){event.preventDefault();onNavigate('/courses/'+id);}};
+ const earned=new Map((request.value?.items??[]).map(course=>[course.id,course]));
+ const badges=[...(catalog.value?.items??[])].sort((a,b)=>Number(earned.has(b.id))-Number(earned.has(a.id))||a.title.localeCompare(b.title,locale));
+ return <section data-testid="completed-courses" className="account-badge-collection"><header className="account-badge-heading"><div><h2>{copy.badgeCollection}</h2><p>{copy.badgeCollectionHint}</p></div><strong data-testid="badge-count">{earned.size} / {catalog.value?.total??0}</strong></header>{request.pending||catalog.pending?<p role="status">{c.loading}</p>:request.error||catalog.error?<div role="alert"><p>{c.failed}</p><button onClick={()=>{request.retry();catalog.retry();}}>{c.retry}</button></div>:<>
+  <div className="course-badge-grid" data-testid="badge-collection">{badges.map(course=>{const completion=earned.get(course.id),isEarned=Boolean(completion);return <a className={isEarned?'is-earned':'is-unearned'} key={course.id} data-testid="course-badge-card" href={'/courses/'+course.id+'?locale='+locale} onClick={event=>openCourse(event,course.id)}><CourseBadge id={course.id} title={course.title} earned={isEarned} locale={locale}/><span className="account-badge-name">{course.title}</span><strong className="account-badge-status">{isEarned?copy.badgeEarned:copy.badgeUnearned}</strong>{completion&&<small>{completion.method==='location'?c.locationRecord:c.manualRecord}</small>}</a>;})}</div>
+  <details><summary>{copy.completed} ({request.value?.total??0})</summary><ol className="completed-course-list">{request.value?.items.map(course=><li key={course.id}><CourseBadge id={course.id} title={course.title} earned locale={locale}/><div><a href={'/courses/'+course.id+'?locale='+locale} onClick={event=>openCourse(event,course.id)}>{course.title}</a><small>{course.method==='location'?c.locationRecord:c.manualRecord}</small></div></li>)}</ol></details></>}</section>;
 }
 
 function MemberBadges({locale}:{locale:Locale}) {

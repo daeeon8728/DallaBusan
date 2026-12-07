@@ -1,0 +1,15 @@
+.account-badge-collection{margin:28px 0;padding:clamp(18px,3vw,30px);border:1px solid #dbe6e1;border-radius:20px;background:linear-gradient(145deg,#f7faf8,#fff)}
+.account-badge-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:8px}
+.account-badge-heading h2{margin:0;font-size:clamp(21px,3vw,28px)}
+.account-badge-heading p{margin:7px 0 0;color:#64756d;font-size:14px;line-height:1.6}
+.account-badge-heading>strong{flex:none;padding:9px 13px;border-radius:999px;background:#e8f1ec;color:#315c4d;font-size:14px;font-variant-numeric:tabular-nums}
+.account-badge-collection .course-badge-grid a.is-earned{background:#f0f7f2;border-color:#b9d5c4;color:#214f3e;box-shadow:0 5px 16px #244f3c0c}
+.account-badge-collection .course-badge-grid a.is-unearned{background:#f3f4f4;border-color:#e0e2e1;color:#717875}
+.account-badge-collection .course-badge-grid a.is-earned .course-badge{opacity:1;filter:none}
+.account-badge-collection .course-badge-grid a.is-unearned .course-badge{opacity:.48;filter:grayscale(1)}
+.account-badge-name{font-weight:650;line-height:1.5}
+.account-badge-status{font-size:12px;line-height:1.4}
+.account-badge-collection .is-earned .account-badge-status{color:#286445}
+.account-badge-collection .is-unearned .account-badge-status{color:#777e7a}
+.account-badge-collection .course-badge-grid a>small{font-size:11px;color:#5e7468;line-height:1.5}
+@media(max-width:600px){.account-badge-collection{padding:16px 12px;border-radius:15px}.account-badge-heading{align-items:flex-start}.account-badge-heading p{font-size:12px}.account-badge-heading>strong{padding:7px 9px;font-size:12px}.account-badge-collection .course-badge-grid a>small{font-size:10px}}

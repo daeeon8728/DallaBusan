@@ -2237,3 +2237,6 @@ lint/typecheck/build 종료0, providers212개, 전체56파일503개 통과. 관�
 - 2026-12-04 후속 오류 처리: 재조회 실패 시 기존 코스/댓글을 보존하고 정보가 오래된 동안 가져오기·좋아요를 비활성화한다. 재시도로 최신 상태를 받은 뒤 다시 사용할 수 있다. 댓글 작성 직전 부모 코스가 숨김/삭제되어 INSERT가0행이면 성공을 반환하지 않으며 입력을 지우지 않는다. nullable 반환을 명시적으로 검사했다.
 - 해당 변경 후 typecheck/전체 build와 추가 web build 모두 종료0, SQLite/PG 관련13개 모두 통과했다. 503 재조회 실패→기존 제목/목록 유지·버튼 차단→재시도 복구→다시 좋아요의 브라우저 검사까지 최종6개가 모두 통과(22.2초)했다. 초기 a477d69 운영 API는200/게시글0/추천null을 반환했으며 운영에 테스트 글·표를 만들지 않았다. 최종 코드 배포 확인은 아래 후속 기록으로 구분한다.
 - 2026-12-04 운영 최종 확인: 2f820c1의 Vercel 상태 success/Deployment has completed를 확인했다. /account·/course-lounge·UUID 공유 상세의 직접 진입은200이고, 실제 JS에 새 account-form-card·lounge-composer·lounge-home·한국어 게시 버튼이 포함됐다. 게시판 API200/실제 게시0/추천null이며 비인증 게시 요청은401이었다. 운영의 원본 코스150·조합174·공개 장소200도 유지됐다. 실제 회원의 게시/댓글/좋아요는 두 로컬 테스트 브라우저와 PGlite에서 검증했고 운영 데이터로 시연 글·표를 생성하지 않았다.
+- 2026-12-07 계정의 코스 배지 화면을 전체 공개 코스 컬렉션으로 바꿨다. 획득 배지는 컬러 카드로 상단 정렬하고, 미획득 배지는 회색 처리와 상태 라벨로 표시한다. 계정 언어 5종, 획득/전체 수, 기존 완료 기록 목록을 유지했다.
+- 변경 파일: `apps/web/src/community/AccountPage.tsx`, `apps/web/src/community/account-copy.ts`, `apps/web/src/community/account-badges.css`.
+- `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run build` 모두 종료 코드 0. 기존 Zod 주석 및 대형 번들 경고만 확인했다. 브라우저/운영 확인과 테스트 스위트는 이번 변경에서 실행하지 않았다.
