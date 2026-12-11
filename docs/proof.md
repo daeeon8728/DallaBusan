@@ -2241,5 +2241,7 @@ lint/typecheck/build 종료0, providers212개, 전체56파일503개 통과. 관�
 - 변경 파일: `apps/web/src/community/AccountPage.tsx`, `apps/web/src/community/account-copy.ts`, `apps/web/src/community/account-badges.css`.
 - `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run build` 모두 종료 코드 0. 기존 Zod 주석 및 대형 번들 경고만 확인했다. 브라우저/운영 확인과 테스트 스위트는 이번 변경에서 실행하지 않았다.
 - 2026-12-12 AdSense ads.txt 접근 보강: www 호스트를 `https://dallabusan.com`으로 영구 리다이렉트하고 `apps/web/public/robots.txt`에 `/ads.txt` 허용을 명시했다. `vercel.json`은 공개 ads.txt 응답에서 이미 확인된 게시자 행을 보존했다.
-- DNS 점검에서 apex A와 www CNAME은 Vercel을 가리켰고, 실제 응답은 `Server: Vercel`, Cloudflare `CF-Ray` 없음이었다. apex/www/HTTP/HTTPS 모두 현재 ads.txt 본문을 200 text/plain으로 반환했고 robots.txt는 기존 404였다. fake `Mediapartners-Google` User-Agent 요청은 200을 보였으나 실제 Google crawler IP 테스트는 아니다.
+- 배포 전 DNS 점검에서 apex A와 www CNAME은 Vercel을 가리켰고, 실제 응답은 `Server: Vercel`, Cloudflare `CF-Ray` 없음이었다. 두 호스트는 모두 200으로 파일을 반환했으나 정규 호스트 redirect가 없고 robots.txt는404였다. fake `Mediapartners-Google` User-Agent 요청은200을 보였으나 실제 Google crawler IP 테스트는 아니다.
 - `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd test -- --run tests/unit/deployment-routes.test.ts`(1파일/2테스트), `npm.cmd run build` 통과. 테스트 첫 시도는 `.vite-temp` 쓰기 권한 오류였고 권한 승인 후 동일 테스트가 통과했다. 기존 Zod 주석 및 대형 번들 경고 외 빌드 오류 없음.
+- 배포 커밋 `583202d`의 실제 HTTPS 응답 확인: apex ads.txt 200/0 redirect, www ads.txt 308 후 최종 apex 200/1 redirect, HTTP apex HTTPS apex 308 후200/1 redirect, HTTP www HTTPS apex 308+www apex 308 후200/2 redirects. 최종 본문과 `text/plain; charset=utf-8` 일치. robots.txt는200 및 `Allow: /ads.txt`.
+- Google AdSense 사이트 목록의 Check for updates는 실행하지 않았다. 브라우저 계정 UI에서 마지막 crawl 시각과 이후 갱신/승인 여부는 별도 확인 대상이다.

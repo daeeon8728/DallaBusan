@@ -59,4 +59,5 @@ config의 승인 상태는 getting-ready로 기록하며 enabled=false/동의 �
 - AdSense 목록의 마지막 확인은 2026-11-30이었다. 공개 점검에서 apex/www/Vercel 주소가 ads.txt 본문과 `text/plain`으로 200을 반환했고, Google 크롤러 User-Agent 문자열을 보낸 요청도 동일했다. 이는 실제 Google 크롤러/IP 검증은 아니다.
 - 두 도메인은 Vercel A/CNAME으로 직접 연결됐고 응답 `Server: Vercel`, `CF-Ray` 없음으로 Cloudflare 프록시/WAF가 앞에 있는 상태가 아니었다. robots.txt는404로 명시 차단 규칙이 없었다.
 - Vercel에 www 요청을 apex HTTPS로 308 보내는 조건부 host redirect를 추가하고 `robots.txt`에 `/ads.txt` 허용을 명시했다. 게시자 행은 변경하지 않았다.
-- 배포 후 root/www 및 HTTP/HTTPS의 응답 체인, canonical host, body와 content-type, robots.txt를 다시 확인해야 한다. AdSense의 Check for updates와 승인 상태는 별도 운영 UI 상태이며 자동으로 바뀐다고 간주하지 않는다.
+- 수정 커밋 `583202d`를 DallaBusan main에 배포했다. `https://www.dallabusan.com/ads.txt`는 apex로308, HTTP apex는 HTTPS apex로308, HTTP www는 두 번 리다이렉트되어 모두 `https://dallabusan.com/ads.txt`의200 `text/plain; charset=utf-8` 및 정확한 seller 행에 도착한다. `robots.txt`도200이며 `/ads.txt` 허용을 명시한다.
+- DNS는 Vercel A/CNAME 응답이고 HTTP `Server: Vercel`, `CF-Ray` 없음으로 확인했다. Cloudflare 프록시/WAF 차단은 현재 호스팅 경로의 원인이 아니다. AdSense의 Check for updates와 승인 상태는 별도 운영 UI 상태이며 자동으로 바뀐다고 간주하지 않는다.
