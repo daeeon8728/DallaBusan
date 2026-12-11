@@ -53,3 +53,10 @@
 로그인 AdSense에서 메타 태그 확인을 실행해 **사이트가 확인되었습니다**를 확인했다. 이어 기존 사이트의 비계약 검토 요청 버튼을 눌렀고 **준비 중 / 사이트의 광고 게재 가능 여부 검토 중 / 리뷰가 요청됨**을 확인했다. Google 화면은 보통 며칠, 경우에 따라2~4주를 안내한다. 이는 승인 완료가 아니다. 처음 목록의 ads.txt 찾을 수 없음 표시가 Google 재수집으로 해제됐다고 주장하지 않는다. 공개 파일은 이미200이며 별도 수집 지연이 가능하다.
 
 config의 승인 상태는 getting-ready로 기록하며 enabled=false/동의 검토 pending을 유지한다. 실광고 활성화와 CMP·개인정보 안내의 운영자 검토는 후속이며 Ready가 오기 전에 자동 활성화하지 않는다. 지급·계약/개인정보 설정은 변경하지 않았다.
+
+## 2026-12-12 ads.txt 재수집 경로 보강
+
+- AdSense 목록의 마지막 확인은 2026-11-30이었다. 공개 점검에서 apex/www/Vercel 주소가 ads.txt 본문과 `text/plain`으로 200을 반환했고, Google 크롤러 User-Agent 문자열을 보낸 요청도 동일했다. 이는 실제 Google 크롤러/IP 검증은 아니다.
+- 두 도메인은 Vercel A/CNAME으로 직접 연결됐고 응답 `Server: Vercel`, `CF-Ray` 없음으로 Cloudflare 프록시/WAF가 앞에 있는 상태가 아니었다. robots.txt는404로 명시 차단 규칙이 없었다.
+- Vercel에 www 요청을 apex HTTPS로 308 보내는 조건부 host redirect를 추가하고 `robots.txt`에 `/ads.txt` 허용을 명시했다. 게시자 행은 변경하지 않았다.
+- 배포 후 root/www 및 HTTP/HTTPS의 응답 체인, canonical host, body와 content-type, robots.txt를 다시 확인해야 한다. AdSense의 Check for updates와 승인 상태는 별도 운영 UI 상태이며 자동으로 바뀐다고 간주하지 않는다.
