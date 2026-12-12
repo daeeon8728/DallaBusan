@@ -23,7 +23,7 @@ function BuilderBookings({refs,locale,onOpen,allowStays}:{refs:BuilderRef[];loca
  const c=getBuilderCopy(locale),query=new URLSearchParams({locale,places:refs.map(builderPlaceKey).join(',')});
  const request=useGuideRequest('/api/course-builder/offers?'+query,BuilderOffersSchema);
  const value=request.value?.locale===locale&&request.value.refs.map(builderPlaceKey).join(',')===refs.map(builderPlaceKey).join(',')?request.value:null;
- return <section className="builder-bookings" data-testid="builder-bookings"><h2>{c.products}</h2><p>{c.bookingNote}</p>{request.pending&&<p role="status">{c.loading}</p>}{request.error&&<div role="alert">{c.failed}<button onClick={request.retry}>{c.retry}</button></div>}
+ return <section id="builder-bookings" className="builder-bookings" data-testid="builder-bookings"><h2>{c.products}</h2><p>{c.bookingNote}</p>{request.pending&&<p role="status">{c.loading}</p>}{request.error&&<div role="alert">{c.failed}<button onClick={request.retry}>{c.retry}</button></div>}
  {value&&!value.groups.some(group=>group.items.length>0)&&<p>{c.noProducts}</p>}{value?.groups.filter(group=>group.items.length>0).map(group=><section key={builderPlaceKey(group.ref)} data-testid="builder-product-group"><h3>{group.name}</h3><div className="builder-product-grid">{group.items.map(offer=><OfferCard key={offer.id} offer={offer} locale={locale} onOpen={onOpen}/>)}</div></section>)}
  {allowStays&&value&&value.stays.length>0&&<section data-testid="builder-stays"><h3>{c.stays}</h3><div className="builder-product-grid">{value.stays.map(offer=><OfferCard key={offer.id} offer={offer} locale={locale} onOpen={onOpen}/>)}</div></section>}</section>;
 }
@@ -36,6 +36,20 @@ export function BuilderPage({locale,onNavigate,onOpen}:{locale:Locale;onNavigate
  const [notice,setNotice]=useState<'added'|'duplicate'|'limit'|'replaced'|null>(null),[confirm,setConfirm]=useState<'reset'|'reload'|null>(null),[includeMeals,setIncludeMeals]=useState(false),[previewId,setPreviewId]=useState<string|null>(null),[drafts,setDrafts]=useState<Record<string,string[]>>({}),[replacing,setReplacing]=useState<string|null>(null),[theme,setTheme]=useState('all'),[area,setArea]=useState(''),[connections,setConnections]=useState(true);
  const byKey=useMemo(()=>new Map(catalog?.places.map(place=>[builderPlaceKey(place),place])??[]),[catalog]);
  const byModule=useMemo(()=>new Map(catalog?.modules.map(module=>[module.id,module])??[]),[catalog]);
+ const presetApplied=useRef(false);
+ useEffect(()=>{
+  if(!catalog||presetApplied.current)return;
+  const preset=new URLSearchParams(window.location.search).get('preset');
+  if(preset!=='gamcheon')return;
+  presetApplied.current=true;
+  const place=catalog.places.find(item=>item.kind==='destination'&&/gamcheon|감천문화마을/i.test(item.name+' '+(item.originalName??'')));
+  if(!place)return;
+  const key=builderPlaceKey(place),module=catalog.modules.filter(item=>item.refs.some(ref=>builderPlaceKey(ref)===key)).sort((a,b)=>a.refs.length-b.refs.length)[0];
+  const refs=module?(module.refs.filter(ref=>catalog.places.find(item=>builderPlaceKey(item)===builderPlaceKey(ref))?.role!=='restaurant').map(ref=>({...ref,fromModule:module.id}))):[{kind:place.kind,id:place.id}];
+  const result=builderStore.add(refs);
+  const timer=window.setTimeout(()=>setNotice(result),0);
+  return()=>window.clearTimeout(timer);
+ },[catalog]);
  const choices=useMemo(()=>new Map(catalog?.modules.map(module=>[module.id,module.refs.filter(ref=>drafts[module.id]?drafts[module.id]?.includes(builderPlaceKey(ref)):includeMeals||byKey.get(builderPlaceKey(ref))?.role!=='restaurant')])??[]),[catalog,drafts,includeMeals,byKey]);
  const previewModule=previewId?byModule.get(previewId):undefined,previewRefs=previewModule?choices.get(previewModule.id)??EMPTY_REFS:EMPTY_REFS;
  const mapRefs=useMemo<BuilderDraftRef[]>(()=>previewModule?previewRefs.map(ref=>({...ref,fromModule:previewModule.id})):saved.refs,[previewModule,previewRefs,saved.refs]);
@@ -69,7 +83,7 @@ export function BuilderPage({locale,onNavigate,onOpen}:{locale:Locale;onNavigate
  <label className="builder-near"><input type="checkbox" checked={near} disabled={!anchor?.coordinates&&!near} onChange={e=>{setNear(e.target.checked);setShown(12);}}/>{replacing?c.nearReplace:c.near}</label>{near&&<p className="guide-note">{c.nearNote}</p>}
  <label className="builder-meal-toggle"><input data-testid="include-meals" type="checkbox" checked={includeMeals} onChange={e=>setIncludeMeals(e.target.checked)}/>{c.includeMeals}</label><p className="guide-note">{c.optionalMeals}</p>
  {replacing&&<div className="builder-replacing" role="status">{c.replace}: {byKey.get(replacing)?.name}<button onClick={()=>setReplacing(null)}>{c.cancelReplace}</button></div>}
- {request.pending&&<p role="status">{c.loading}</p>}{request.error&&<div role="alert">{c.failed}<button onClick={request.retry}>{c.retry}</button></div>}
+ {request.pending&&<div className="builder-catalog-skeleton" role="status" aria-label={c.loading}><span className="sr-only">{c.loading}</span><i/><i/><i/></div>}{request.error&&<div role="alert">{c.failed}<button onClick={request.retry}>{c.retry}</button></div>}
  {catalog&&<><div className="builder-choice-grid">{tab==='places'?places.slice(0,shown).map(place=><section className="builder-choice" data-testid="builder-place" data-place-key={builderPlaceKey(place)} key={builderPlaceKey(place)}><CoursePhoto key={place.image?.url??builderPlaceKey(place)} course={{title:place.name,image:place.image}} locale={locale}/><div><span className="eyebrow blue">{place.role==='cafe'?c.cafe:place.kind==='food'?c.food:c.destination}</span><h3>{place.name}</h3>{place.contentTranslation==='machine'&&<p className="guide-note">{getLocalizationCopy(locale).machine}</p>}{place.menu&&<p className="builder-menu">{place.menu}</p>}<p>{duration(place.stayMinutes,locale,c.reviewTime)}</p>{place.image&&<details className="photo-credit"><summary>{c.source}</summary><p>{place.image.credit}</p></details>}<button data-testid="add-place" onClick={()=>addPlace(place)}>{replacing?c.replaceWith:c.add} ＋</button></div></section>):modules.slice(0,shown).map(module=>{
  const chosen=choices.get(module.id)??[],points=chosen.map(ref=>byKey.get(builderPlaceKey(ref))?.coordinates),distance=points.some(p=>!p)?null:points.reduce((sum,p,i)=>{const before=points[i-1];return sum+(i&&p&&before?builderDistanceKm(before,p):0);},0),keys=new Set(chosen.map(builderPlaceKey)),minutes=chosen.reduce((sum,ref)=>sum+(module.visits.find(v=>builderPlaceKey(v.ref)===builderPlaceKey(ref))?.minutes??byKey.get(builderPlaceKey(ref))?.stayMinutes??0),0);
  return <section key={module.id} className="builder-choice" data-testid="builder-module" data-module-id={module.id}><CoursePhoto key={module.image?.url??module.id} course={{title:module.title,image:module.image}} locale={locale}/><div><p className="eyebrow blue">{module.mode==='driving'?getCourseMapCopy(locale).drive+' · ':''}{module.area?module.area+' · ':''}{module.origin==='curated'?c.themes[module.theme]:module.mode==='walking'?getCourseMapCopy(locale).walk:getCourseMapCopy(locale).drive}</p><h3 title={module.title}>{module.title}</h3><p className="builder-edit-hint">{c.chooseStops}</p><ol className="builder-template-stops">{module.refs.map(ref=><li key={builderPlaceKey(ref)}><label><input type="checkbox" checked={keys.has(builderPlaceKey(ref))} aria-label={byKey.get(builderPlaceKey(ref))?.name??ref.id} onChange={e=>toggleStop(module,ref,e.target.checked)}/><span>{byKey.get(builderPlaceKey(ref))?.name}</span></label></li>)}</ol><p className="builder-module-duration">{duration(minutes,locale,c.reviewTime)} · {chosen.length}/{module.refs.length}</p>
@@ -91,7 +105,7 @@ export function BuilderPage({locale,onNavigate,onOpen}:{locale:Locale;onNavigate
  {(saved.refs.length>0||saved.problem==='corrupt')&&<button className="builder-reset" onClick={()=>setConfirm('reset')}>{c.reset}</button>}{confirm&&<div className="builder-confirm" data-testid="builder-confirm"><p>{c.confirmNote}</p><button onClick={()=>{if(confirm==='reset')builderStore.reset();else builderStore.reload();setConfirm(null);setSelected(null);setNotice(null);setPreviewId(null);setReplacing(null);}}>{c.confirm}</button><button onClick={()=>setConfirm(null)}>{c.cancel}</button></div>}
  </aside></div>
  {previewModule&&<p className="builder-preview-products">{c.previewOnly} · {previewModule.title}</p>}
- {active.length>0?<BuilderBookings refs={active} locale={locale} onOpen={onOpen} allowStays={allowStays}/>:<section className="builder-bookings"><h2>{c.products}</h2><p>{c.noProducts}</p></section>}
- {!planVisible&&<a className="builder-mobile-summary" href="#builder-my-day">{previewModule?c.preview:c.plan} · {previewModule?previewRefs.length:saved.refs.length}/12 ↑</a>}
+ {active.length>0?<BuilderBookings refs={active} locale={locale} onOpen={onOpen} allowStays={allowStays}/>:<section id="builder-bookings" className="builder-bookings"><h2>{c.products}</h2><p>{c.noProducts}</p></section>}
+ {active.length>0&&<div className="builder-mobile-summary" data-plan-visible={planVisible}><a href="#builder-my-day">{previewModule?c.preview:c.plan} · {previewModule?previewRefs.length:saved.refs.length}/12</a><a href="#builder-bookings">{c.products} →</a></div>}
  </article>;
 }

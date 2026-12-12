@@ -39,6 +39,8 @@ describe('complete public API tourism search', () => {
     try {
       const result = (await app.inject('/api/offers?q=Gamcheon&limit=48')).json();
       expect(result.items.some((item: {id:string})=>item.id==='b-282525')).toBe(true);
+      const linkedIds=new Set(destinations.relatedOfferIdsForSearch('Gamcheon'));
+      expect(result.items.filter((item:{category:string})=>item.category==='stay').every((item:{id:string})=>linkedIds.has(item.id))).toBe(true);
       const onlyStay = (await app.inject('/api/offers?q=감천&category=stay')).json();
       expect(onlyStay.items).toHaveLength(1);
       const provider=onlyStay.items[0].provider.id;

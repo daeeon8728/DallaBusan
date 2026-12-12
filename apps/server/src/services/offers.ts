@@ -110,11 +110,25 @@ export function createOfferService(input: OfferCatalogConfig, today = () => new 
     list(query: OfferQuery, relatedIds: ReadonlySet<string> = new Set()) {
       const all = current().map(offer=>localize(offer,query.locale));
       const needle = query.q.normalize('NFKC').toLocaleLowerCase(query.locale);
+      const explicitStaySearch=/hotel|stay|accommodation|宿泊|ホテル|住宿|酒店|酒店住宿|숙소|호텔/i.test(needle);
       let filtered = all.filter(offer =>
         (!query.category || offer.category === query.category) && (!query.provider || offer.provider.id === query.provider)
         && (!query.scope || offer.scope === query.scope)
-        && (!needle || [offer.title,offer.originalTitle,...Object.values(translations.get(offer.id)??{})].some(value=>typeof value==='string'&&value.normalize('NFKC').toLocaleLowerCase(query.locale).includes(needle)) || relatedIds.has(offer.id)));
-      if(query.view==='home'){const seen=new Set<string>();filtered=filtered.filter(offer=>{const key=groups.get(offer.id);if(!key)return true;if(seen.has(key))return false;seen.add(key);return true;});}
+        && (!needle || relatedIds.has(offer.id) || (offer.category!=='stay'||query.category==='stay'||explicitStaySearch)&&[offer.title,offer.originalTitle,...Object.values(translations.get(offer.id)??{})].some(value=>typeof value==='string'&&value.normalize('NFKC').toLocaleLowerCase(query.locale).includes(needle))));
+      if(needle)filtered.sort((a,b)=>Number(relatedIds.has(b.id))-Number(relatedIds.has(a.id)));
+      if(query.view==='home'){
+        const seen=new Set<string>();
+        filtered=filtered.filter(offer=>{const key=groups.get(offer.id);if(key&&seen.has(key))return false;if(key)seen.add(key);return true;});
+      }
+      if(query.homeSelection==='experiences'&&query.category!=='stay'){
+        filtered=filtered.filter(offer=>offer.category!=='stay'&&offer.scope==='busan');
+        const seen=new Set<string>();filtered=filtered.filter(offer=>{const key=groups.get(offer.id);if(key&&seen.has(key))return false;if(key)seen.add(key);return true;});
+        const queues=new Map<string,PublicOffer[]>();
+        for(const offer of filtered){const queue=queues.get(offer.provider.id)??[];queue.push(offer);queues.set(offer.provider.id,queue);}
+        const balanced:PublicOffer[]=[];let remaining=true;
+        while(remaining){remaining=false;for(const queue of queues.values()){const offer=queue.shift();if(offer){balanced.push(offer);remaining=true;}}}
+        filtered=balanced;
+      }
       const activeIds = new Set(all.map(offer => offer.provider.id));
       return OffersResponseSchema.parse({
         items: filtered.slice((query.page - 1) * query.limit, query.page * query.limit),

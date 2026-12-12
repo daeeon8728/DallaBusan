@@ -16,6 +16,7 @@ export const OfferQuerySchema = z.strictObject({
   scope: OfferScopeSchema.optional(), page: z.coerce.number().int().min(1).max(1000).default(1),
   limit: z.coerce.number().int().min(1).max(48).default(24),
   view: z.enum(['catalog','home']).default('catalog'),
+  homeSelection:z.enum(['experiences']).optional(),
 });
 export const PublicProviderSchema = z.strictObject({ id: ProviderIdSchema, displayName: z.string().min(1) });
 export const PublicOfferSchema = z.strictObject({

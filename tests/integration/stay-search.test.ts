@@ -4,7 +4,7 @@ import {LocaleSchema,DEFAULT_CURRENCY_BY_LOCALE,StaySearchResponseSchema,StaySea
 import {loadStaySearchConfig,createStaySearchConfig} from '../../apps/server/src/config/stay-search.js';
 import {loadOfferCatalogConfig} from '../../apps/server/src/config/offers.js';
 import {registerStaySearchRoutes} from '../../apps/server/src/routes/stay-search.js';
-const criteria={checkIn:'2026-12-10',checkOut:'2026-12-13',adults:4,rooms:2,childAges:[7,0]};
+const criteria={checkIn:'2026-12-20',checkOut:'2026-12-23',adults:4,rooms:2,childAges:[7,0]};
 const source=()=>createStaySearchConfig(loadStaySearchConfig(),loadOfferCatalogConfig(),()=> '2026-11-25');
 describe('shared partner stay conditions',()=>{
  it('uses each issued template with identical dates, rooms, adults and child ages in five currencies',()=>{
@@ -15,7 +15,7 @@ describe('shared partner stay conditions',()=>{
   }
  });
  it('rejects invalid dates, excessive stays, ages and occupancy instead of dropping unsupported guests',()=>{
-  const service=source();for(const bad of [{...criteria,checkIn:'2026-02-29'},{...criteria,checkIn:'2026-11-24'},{...criteria,checkIn:'2027-11-26',checkOut:'2027-11-27'},{...criteria,checkOut:criteria.checkIn},{...criteria,checkOut:'2027-02-01'},{...criteria,adults:1},{...criteria,rooms:0},{...criteria,childAges:[18]},{...criteria,childAges:[-1]},{...criteria,childAges:[1,2,3,4,5]}])expect(()=>service.search('en',bad)).toThrow();
+  const service=source();for(const bad of [{...criteria,checkIn:'2026-02-29'},{...criteria,checkIn:'2026-11-24'},{...criteria,checkIn:'2027-12-14',checkOut:'2027-12-15'},{...criteria,checkOut:criteria.checkIn},{...criteria,checkOut:'2027-02-01'},{...criteria,adults:1},{...criteria,rooms:0},{...criteria,childAges:[18]},{...criteria,childAges:[-1]},{...criteria,childAges:[1,2,3,4,5]}])expect(()=>service.search('en',bad)).toThrow();
   const zero=service.search('en',{...criteria,childAges:[]});for(const item of zero.items){const p=loadStaySearchConfig().partners.find(p=>p.id===item.id);if(!p)throw Error('No partner');const u=new URL(item.href);expect(u.searchParams.get(p.bindings.children)).toBe('0');expect(u.searchParams.get(p.bindings.childAges)).toBe('');}
  });
  it('fails closed on changed tracking, hosts, aliases and parameter collisions',()=>{

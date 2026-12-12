@@ -26,7 +26,7 @@
   "details": "查看商品",
   "book": "前往预订平台",
   "external": "将在新标签页打开外部预订网站。",
-  "disclosure": "本页面包含联盟推广链接。通过链接预订时，Trip Fit可能获得佣金。",
+  "disclosure": "本页面包含联盟推广链接。通过链接预订时，dallaBusan可能获得佣金。",
   "reference": "参考价",
   "unknownPrice": "前往平台查询价格",
   "priceNote": "此价格为显示日期的参考价。最终价格因日期、人数和选项而异。",
@@ -49,6 +49,7 @@
   "availability": "请向销售平台确认库存及取消、退款条款。",
   "readOnly": "无需注册即可浏览。预订和付款在外部平台进行。",
   "priceDate": "价格查询日期",
+  "stalePrice": "价格已超过7天。请向销售方确认当前总价。",
   "categories": {
     "ticket": "门票·通票",
     "tour": "一日游",

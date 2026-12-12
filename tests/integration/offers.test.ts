@@ -35,6 +35,12 @@ describe('affiliate destination and public data boundary', () => {
     expect(new Set(config.offers.map(offer => offer.id)).size).toBe(config.offers.length);
     expect(result.items.every(offer => offer.href.startsWith('https:'))).toBe(true);
   });
+  it('curates the home view to linked Busan activities and balances current providers',()=>{
+    const result=service(loadOfferCatalogConfig()).list(OfferQuerySchema.parse({locale:'en',view:'home',homeSelection:'experiences',limit:24}));
+    expect(result.items.length).toBeGreaterThan(0);
+    expect(result.items.every(offer=>offer.scope==='busan'&&offer.category!=='stay')).toBe(true);
+    expect(new Set(result.items.map(offer=>offer.provider.id)).size).toBeGreaterThan(1);
+  });
   it.each([
     'https://booking.example.test.evil.test/products/one?ref=verified',
     'https://booking.example.test@evil.test/products/one?ref=verified',

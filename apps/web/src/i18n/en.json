@@ -26,7 +26,7 @@
   "details": "View experience",
   "book": "Continue to booking",
   "external": "Opens an external booking site in a new tab.",
-  "disclosure": "This page contains affiliate links. Trip Fit may earn a commission when you book through them.",
+  "disclosure": "This page contains affiliate links. dallaBusan may earn a commission when you book through them.",
   "reference": "Reference price",
   "unknownPrice": "Check price with provider",
   "priceNote": "Price observed on the date shown. Final prices depend on dates, party size and options.",
@@ -49,6 +49,7 @@
   "availability": "Confirm availability and cancellation or refund terms with the provider.",
   "readOnly": "Browse without an account. Booking and payment take place on the provider's website.",
   "priceDate": "Price observed",
+  "stalePrice": "Price is over 7 days old. Confirm the current total with the provider.",
   "categories": {
     "ticket": "Tickets & passes",
     "tour": "Day tours",

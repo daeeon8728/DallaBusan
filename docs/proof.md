@@ -2245,3 +2245,45 @@ lint/typecheck/build 종료0, providers212개, 전체56파일503개 통과. 관�
 - `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd test -- --run tests/unit/deployment-routes.test.ts`(1파일/2테스트), `npm.cmd run build` 통과. 테스트 첫 시도는 `.vite-temp` 쓰기 권한 오류였고 권한 승인 후 동일 테스트가 통과했다. 기존 Zod 주석 및 대형 번들 경고 외 빌드 오류 없음.
 - 배포 커밋 `583202d`의 실제 HTTPS 응답 확인: apex ads.txt 200/0 redirect, www ads.txt 308 후 최종 apex 200/1 redirect, HTTP apex HTTPS apex 308 후200/1 redirect, HTTP www HTTPS apex 308+www apex 308 후200/2 redirects. 최종 본문과 `text/plain; charset=utf-8` 일치. robots.txt는200 및 `Allow: /ads.txt`.
 - Google AdSense 사이트 목록의 Check for updates는 실행하지 않았다. 브라우저 계정 UI에서 마지막 crawl 시각과 이후 갱신/승인 여부는 별도 확인 대상이다.
+
+## 2026-12-12 전환율·모바일 유입 개선
+
+- 사용자 제공 요구사항을 반영했다. 공개 브랜드/제휴 고지는 dallaBusan으로 통일하고, 빈 제휴 이벤트와 홈 라운지(게시 없음)는 홈에서 숨긴다. 기존 라운지 페이지·회원/코스/퀘스트 기능은 유지한다.
+- 홈 히어로를 감천문화마을 이미지로 바꾸고 5개 언어의 인기 장소 바로가기를 추가했다. 감천 링크는 `/build-your-day?preset=gamcheon`으로 실제 공개 코스 모듈의 정류장을 자동 추가하며, 기존 내 코스는 덮어쓰지 않는다. 광안리·해운대·해동용궁사·송도는 각각 관광지 상세와 연결한다.
+- 홈의 첫 제휴 상품 목록 전용 선택(`homeSelection=experiences`)은 숙소와 부산 외 범위를 제외하고, 검수된 대표 상품 그룹은 중복 노출하지 않으며 활성 제공사를 순환해 최대24개를 표시한다. 기존 일반 검색·숙소 검색·카탈로그의 제공사 그룹 계약은 유지한다. 직접 검색은 연결 상품을 우선하고 관련 연결이 없는 숙소를 관광지 검색에 섞지 않는다.
+- 가격은 원본 관측일을 카드/상세에 표시한다. 7일 넘은 가격에는 판매처에서 현재 총액을 확인하라는 안내를 5개 언어로 제공한다. 2026-11-10/2026-11-23 가격의 실제 갱신이나 예약 총액을 확인한 것으로 간주하지 않는다. 홈 선택 24개 중 평점·후기 수·소요시간·취소 조건·포함 항목 데이터는 공개 DTO/검증된 제휴 피드에 없으므로 값을 만들거나 “Not confirmed”로 표시하지 않는다. 만료된 예약조건 claim도 숨기고, 유효한 출처 claim만 렌더링한다.
+- 모바일 내비게이션은 57px sticky 헤더와 접이식 메뉴로 바꿨다. 홈/빌더 하단 고정 CTA는 safe-area를 반영하고, 상품 상세는 바텀시트와 고정 예약 버튼을 제공한다. 브라우저 검증에서 드러난 상세창이 즉시 닫히는 native `close` 이벤트 문제를 제거했다. 빌더의 첫 장소 선택 로딩은 스켈레톤으로 보인다.
+- 운영자명·사업자등록번호·주소·전화·이메일은 `apps/web/src/config/footer-business.ts`의 비어 있는 값으로 분리했다. 빈 값은 공개하지 않으며 실제 Gmail을 새 문의 연락처로 노출하지 않는다. 값 입력 후 푸터에 5개 언어 라벨과 함께 표시된다.
+- 선택 홈 목록은 24개 실제 레지스트리 행으로 구성된다. 각 source URL 및 원본 ID는 `config/catalog/offers.json`에 있다. 평점/후기 출처는 전 항목 미연결이며, 아래 날짜는 라이브 판매가가 아닌 레지스트리 관측일이다.
+
+| ID | 상품 (영문 원문) | 제공사 | 가격 관측일 |
+| --- | --- | --- | --- |
+| b-74132 | Busan Sky Capsule, Gamcheon & Blueline Park Day Tour | Klook | 2026-11-10 |
+| a-ticket-68151207 | Songdo Marine Cable Car | Trip.com | 2026-11-10 |
+| e-12213 | Spa Land Busan Ticket \| Shinsegae Centum City | KKday | 2026-11-23 |
+| b-148741 | Haeundae Sky Capsule & Busan Night Tour | Klook | 2026-11-10 |
+| a-ticket-137759829 | Skyline Luge Busan | Trip.com | 2026-11-10 |
+| e-131061 | Busan Day Tour \| Gamcheon & Haedong Yonggungsa | KKday | 2026-11-23 |
+| b-75094 | Lotte World Adventure Busan All-Day Pass | Klook | 2026-11-10 |
+| a-ticket-52529207 | Spa Land Centum City | Trip.com | 2026-11-10 |
+| e-134684 | Busan Public Yacht Tour \| Gwangalli Haeundae \| Yachtholic | KKday | 2026-11-23 |
+| b-91702 | With Yacht Busan Yacht Tour | Klook | 2026-11-10 |
+| a-ticket-136624941 | Lotte World Adventure Busan | Trip.com | 2026-11-10 |
+| e-11186 | Busan 1-Day Tour\|Sky Capsule, Gamcheon, Bamboo Forest, Huinnyeoul, Yonggungsa, Jagalchi & More | KKday | 2026-11-23 |
+| b-43419 | YachtHolic Premium Yacht Tour, Pets Welcome | Klook | 2026-11-10 |
+| a-ticket-131154386 | Haeundae Blueline Park | Trip.com | 2026-11-10 |
+| e-267802 | Hillspa Ocean View Jjimjilbang and Sauna in Haeundae, Busan | KKday | 2026-11-23 |
+| b-111713 | Haeundae & Gwangalli River Cruise | Klook | 2026-11-10 |
+| a-ticket-92862 | SEA LIFE Busan Aquarium | Trip.com | 2026-11-10 |
+| e-593956 | Busan Songdo Yacht Tour \| Sunset, Night Fireworks, Songdo Marine Cable Car Ocean View, Cliff Ocean View & Rose Gift | KKday | 2026-11-23 |
+| b-142589 | Busan Luggage Delivery: Station, Airport, Port & Hotels | Klook | 2026-11-10 |
+| a-ticket-143198331 | Club D Oasis | Trip.com | 2026-11-10 |
+| e-931142 | Christmas Village Busan 2026 Admission Ticket | KKday | 2026-11-23 |
+| b-144212 | Busan Essential Highlights Day Tour | Klook | 2026-11-10 |
+| a-ticket-131154384 | Busan X the Sky | Trip.com | 2026-11-10 |
+| e-260335 | Busan Full-Day Tour: Yonggungsa, Gamcheon, and UN Cemetery | KKday | 2026-11-23 |
+
+- 변경 파일: `.env.example`, `README.md`, `apps/server/src/services/offers.ts`, `apps/web/src/App.tsx`, `HomeCourses.tsx`, `Offer.tsx`, `Promotions.tsx`, `booking/BookingGuide.tsx`, `builder/BuilderPage.tsx`, `community/LoungePage.tsx`, `discovery/Discovery.tsx`, `config/footer-business.ts`, `i18n/footer-business.ts`, `i18n/{en,ja,ko,zh-CN,zh-TW}.json`, `i18n/guide.ts`, `styles/redesign.css`, `packages/domain/src/offers.ts`, 관련 offers/destination-search/booking-guide/stay-search 통합 검사.
+- 검증: `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run check:providers`(263 소스 파일), `npm.cmd run test -- --run`(66 파일/532 테스트), `npm.cmd run build` 모두 성공. Vitest 첫 실행은 sandbox의 `.vite-temp` 임시파일 쓰기 거부로 시작하지 못해 승인 후 다시 실행했으며 전체 통과했다. 빌드에는 의존성 주석 경고와 기존 500KB 초과 chunk 경고가 남아 있다.
+- Chrome 레이아웃 검사(개발 API 대역 사용): 360×740, 390×844, 540×1170 모두 document scrollWidth가 viewport와 일치했고, 페이지 오류는 없었다. 각 너비에서 헤더57px, 인기 장소5개, 홈 코스 카드4개, 홈 CTA가 확인됐다. 감천 프리셋은 실제 공개 장소 3개를 추가했고 첫 장소는 Gamcheon Culture Village였으며 세 너비에서 빌더 고정 CTA가 보였다. 상세 모달은 360px에서 x=0, y=59, w=360, h=681로 열리고 예약 CTA가 존재했다. 이 검사는 텍스트 잘림을 전체 자동 판독한 것과 외부 예약/운영 사이트 검증을 뜻하지 않는다.
+- 사용자가 직접 채울 값은 `apps/web/src/config/footer-business.ts`의 `operatorName`, `businessRegistrationNumber`, `address`, `phone`, `email`이다. 실제 대표자·사업자 정보는 제공되지 않아 비워 두었다. 공개 운영 배포/실제 API 최신 가격·리뷰·예약 조건, 라이브 공급사 사이트, 실제 Instagram 딥링크 전환은 이번 검증에 포함되지 않았다.

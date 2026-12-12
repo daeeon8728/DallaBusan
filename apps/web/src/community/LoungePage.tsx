@@ -13,7 +13,8 @@ import './lounge.css';
 type Props={locale:Locale;onNavigate:(path:string)=>void};
 export function LoungeHome({locale,onNavigate}:Props){
  const c=loungeCopy(locale),request=useGuideRequest('/api/community/lounge?locale='+locale+'&sort=popular',LoungeListSchema),featured=request.value?.featured;
- return <section className="lounge-home section-wrap"><header><div><p className="eyebrow blue">BUSAN COURSE LOUNGE</p><h2>{featured?c.weekly:c.title}</h2></div><a href={'/course-lounge?locale='+locale} onClick={e=>{if(!e.ctrlKey&&!e.metaKey){e.preventDefault();onNavigate('/course-lounge');}}}>{c.title} →</a></header>{featured?<><RouteCard route={featured} featured locale={locale} onNavigate={onNavigate}/><p className="guide-note">{c.weeklyNote}</p></>:<div className="lounge-home-empty"><p>{c.intro}</p><a className="lounge-primary" href={'/course-lounge?locale='+locale+'&compose=1'} onClick={e=>{if(!e.ctrlKey&&!e.metaKey){e.preventDefault();onNavigate('/course-lounge?compose=1');}}}>{c.share} ＋</a></div>}</section>;
+ if(!request.value||request.value.items.length===0)return null;
+ return <section className="lounge-home section-wrap"><header><div><p className="eyebrow blue">DALLABUSAN COMMUNITY</p><h2>{featured?c.weekly:c.title}</h2></div><a href={'/course-lounge?locale='+locale} onClick={e=>{if(!e.ctrlKey&&!e.metaKey){e.preventDefault();onNavigate('/course-lounge');}}}>{c.title} →</a></header>{featured?<><RouteCard route={featured} featured locale={locale} onNavigate={onNavigate}/><p className="guide-note">{c.weeklyNote}</p></>:<div className="lounge-home-grid">{request.value.items.slice(0,3).map(route=><RouteCard key={route.id} route={route} locale={locale} onNavigate={onNavigate}/>)}</div>}</section>;
 }
 function RouteCard({route,locale,onNavigate,featured=false}:{route:LoungeRoute;featured?:boolean}&Props){
  const c=loungeCopy(locale),href='/course-lounge/'+route.id;
