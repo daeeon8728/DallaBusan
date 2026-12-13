@@ -2287,3 +2287,13 @@ lint/typecheck/build 종료0, providers212개, 전체56파일503개 통과. 관�
 - 검증: `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run check:providers`(263 소스 파일), `npm.cmd run test -- --run`(66 파일/532 테스트), `npm.cmd run build` 모두 성공. Vitest 첫 실행은 sandbox의 `.vite-temp` 임시파일 쓰기 거부로 시작하지 못해 승인 후 다시 실행했으며 전체 통과했다. 빌드에는 의존성 주석 경고와 기존 500KB 초과 chunk 경고가 남아 있다.
 - Chrome 레이아웃 검사(개발 API 대역 사용): 360×740, 390×844, 540×1170 모두 document scrollWidth가 viewport와 일치했고, 페이지 오류는 없었다. 각 너비에서 헤더57px, 인기 장소5개, 홈 코스 카드4개, 홈 CTA가 확인됐다. 감천 프리셋은 실제 공개 장소 3개를 추가했고 첫 장소는 Gamcheon Culture Village였으며 세 너비에서 빌더 고정 CTA가 보였다. 상세 모달은 360px에서 x=0, y=59, w=360, h=681로 열리고 예약 CTA가 존재했다. 이 검사는 텍스트 잘림을 전체 자동 판독한 것과 외부 예약/운영 사이트 검증을 뜻하지 않는다.
 - 사용자가 직접 채울 값은 `apps/web/src/config/footer-business.ts`의 `operatorName`, `businessRegistrationNumber`, `address`, `phone`, `email`이다. 실제 대표자·사업자 정보는 제공되지 않아 비워 두었다. 공개 운영 배포/실제 API 최신 가격·리뷰·예약 조건, 라이브 공급사 사이트, 실제 Instagram 딥링크 전환은 이번 검증에 포함되지 않았다.
+
+## 2026-12-13 Instagram 모바일 환영 바텀 시트
+
+- `utm_source=instagram`으로 첫 진입하고 뷰포트가 767px 이하인 경우 1.2초 후 하단 바텀 시트를 노출한다. 닫기·바깥 클릭·Escape·CTA는 `dallabusan:instagram-welcome:v1` sessionStorage 키로 현재 탭 세션에서 다시 노출되지 않게 했다. 데스크톱·일반 UTM에는 표시하지 않는다.
+- 문구는 기존 `readUiLocale` 결과에 따라 영어/한국어/일본어/중국어 간체/번체로 제공하고, 유효하지 않은 locale은 기존 브라우저 언어 감지 규칙에 따라 영어 기본값을 사용한다.
+- CTA는 기존 `/build-your-day?preset=gamcheon` 프리셋으로 이동해 검증된 감천문화마을 코스 3개 정류장을 보여 준다. 새 AI 일정 생성이나 별도 추천 데이터는 추가하지 않았다.
+- 변경 파일: `apps/web/src/App.tsx`, `apps/web/src/campaigns/InstagramWelcomeSheet.tsx`, `apps/web/src/campaigns/instagram-welcome-sheet.css`, `apps/web/src/i18n/instagram-welcome.ts`, `tests/e2e/instagram-welcome.spec.ts`.
+- `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run check:providers`(266개 소스 파일), `npm.cmd run test -- --run`(66개 파일/532개 테스트), `npm.cmd run build` 통과. Playwright Instagram E2E 6개 통과, 모바일 전용 사례의 태블릿/데스크톱 조합 6개는 의도된 skip; 일반 UTM·UTM 누락은 모바일/태블릿/데스크톱에서 미노출 확인.
+- 모바일 360×800에서 5개 지원 언어, 1.2초 지연, X/바깥 클릭 세션 억제, CTA의 감천문화마을 3개 정류장 프리셋을 검증했다. 지원하지 않는 `fr` locale은 영어 문구로 표시됐다. 실 Instagram 앱 내 브라우저에서의 유입/전환은 별도 운영 검증이다.
+- 첫 E2E 실행은 읽기 전용 샌드박스의 `test-results` 쓰기 제한으로 실패했으며 승인 후 동일 검증을 통과했다. 빌드에는 기존 의존성 주석 및 500KB 초과 청크 경고가 남아 있다. 운영 배포/푸시는 하지 않았다.

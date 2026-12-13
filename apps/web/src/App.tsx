@@ -37,6 +37,7 @@ import { DestinationPage, DestinationResults, MonthlyDestinations } from './Dest
 import { getGuideCopy } from './i18n/guide.js';
 import {FOOTER_BUSINESS_INFO} from './config/footer-business.js';
 import {getFooterBusinessCopy} from './i18n/footer-business.js';
+import {InstagramWelcomeSheet} from './campaigns/InstagramWelcomeSheet.js';
 
 function canonicalRoute(path:string) { return path==='/courses/inspiration'||path.startsWith('/courses/inspiration/') ? '/recommended'+path.slice('/courses/inspiration'.length) : path; }
 
@@ -165,6 +166,7 @@ export default function App() {
     <footer className="site-footer section-wrap"><div className="footer-brand"><a className="brand" href={'/?locale='+locale} aria-label="dallaBusan"><img src="/brand/dallabusan-logo.png" alt="dallaBusan" width="1254" height="1254" loading="lazy" /></a><p>{copy.tagline}</p></div><div className="footer-information"><a href={'/travel-diary?locale='+locale} onClick={e=>{if(!e.ctrlKey&&!e.metaKey){e.preventDefault();navigate('/travel-diary');}}}>{diaryCopy(locale).title}</a><BuilderLink locale={locale} onNavigate={navigate}/><LoungeEntry locale={locale} onNavigate={navigate}/><TravelToolsLink locale={locale} onNavigate={navigate}/><p>{copy.disclosure}</p><p>{copy.readOnly}</p><p data-testid="pricing-notice">{copy.pricingNotice}</p>{FOOTER_BUSINESS_INFO.operatorName&&<p><strong>{businessCopy.operator}:</strong> {FOOTER_BUSINESS_INFO.operatorName}</p>}{FOOTER_BUSINESS_INFO.businessRegistrationNumber&&<p><strong>{businessCopy.registration}:</strong> {FOOTER_BUSINESS_INFO.businessRegistrationNumber}</p>}{FOOTER_BUSINESS_INFO.address&&<address><strong>{businessCopy.address}:</strong> {FOOTER_BUSINESS_INFO.address}</address>}{FOOTER_BUSINESS_INFO.phone&&<p><strong>{businessCopy.phone}:</strong> <a href={'tel:'+FOOTER_BUSINESS_INFO.phone}>{FOOTER_BUSINESS_INFO.phone}</a></p>}{FOOTER_BUSINESS_INFO.email&&<p><strong>{businessCopy.email}:</strong> <a href={'mailto:'+FOOTER_BUSINESS_INFO.email}>{FOOTER_BUSINESS_INFO.email}</a></p>}<details><summary>{copy.photoCredits}</summary><p><a href="https://commons.wikimedia.org/wiki/File:Gwangalli_Beach.jpg" target="_blank" rel="noreferrer">Gwangalli Beach — Chelsea Hicks</a> · <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noreferrer">CC BY 2.0</a> · cropped for display.</p><p><a href="https://commons.wikimedia.org/wiki/File:Gamcheon_Culture_Village.jpg" target="_blank" rel="noreferrer">Gamcheon Culture Village — Bernard Gagnon</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noreferrer">CC0</a> · cropped for display.</p><p><a href="/review-assets/credits.json" target="_blank" rel="noreferrer">{copy.photoCredits} ↗</a></p></details><span>© {new Date().getFullYear()} dallaBusan</span></div></footer>
     <ExchangeNotice locale={locale}/><DiaryDock locale={locale} onNavigate={navigate}/>
 
+    <InstagramWelcomeSheet locale={locale} onNavigate={navigate}/>
     <OfferDialog offer={selected} locale={locale} onClose={() => setSelected(null)} />
   </>;
 }
