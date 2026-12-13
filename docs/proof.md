@@ -2297,3 +2297,11 @@ lint/typecheck/build 종료0, providers212개, 전체56파일503개 통과. 관�
 - `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run check:providers`(266개 소스 파일), `npm.cmd run test -- --run`(66개 파일/532개 테스트), `npm.cmd run build` 통과. Playwright Instagram E2E 6개 통과, 모바일 전용 사례의 태블릿/데스크톱 조합 6개는 의도된 skip; 일반 UTM·UTM 누락은 모바일/태블릿/데스크톱에서 미노출 확인.
 - 모바일 360×800에서 5개 지원 언어, 1.2초 지연, X/바깥 클릭 세션 억제, CTA의 감천문화마을 3개 정류장 프리셋을 검증했다. 지원하지 않는 `fr` locale은 영어 문구로 표시됐다. 실 Instagram 앱 내 브라우저에서의 유입/전환은 별도 운영 검증이다.
 - 첫 E2E 실행은 읽기 전용 샌드박스의 `test-results` 쓰기 제한으로 실패했으며 승인 후 동일 검증을 통과했다. 빌드에는 기존 의존성 주석 및 500KB 초과 청크 경고가 남아 있다. 운영 배포/푸시는 하지 않았다.
+
+## 2026-12-13 모바일 코스 제작·공유 개선
+
+- 모바일 `/build-your-day`에서 코스 목록이 빈 일정/편집 패널보다 먼저 보이도록 순서를 바로잡았다. 코스 목록·내 일정·상품 영역으로 이동하는 고정 하단 바로 작은 화면에서 탐색을 보조한다. 기존 12개씩 더 보기와 짧은 코스/5시간 이상/원본 코스/장소 탭은 유지했다.
+- 코스 공유는 브라우저 `navigator.share`가 없으면 클립보드 복사를 사용한다. 클립보드 API가 거부되면 URL 텍스트 영역을 선택하고 `execCommand('copy')`를 시도하며, 이것도 막힌 환경에서는 선택 가능한 URL과 수동 복사 안내를 남긴다. 코스 링크는 선택 장소 ID와 순서를 포함하고 Instagram 추적 UTM은 넣지 않는다.
+- 변경 파일: `apps/web/src/builder/BuilderPage.tsx`, `apps/web/src/builder/TripKit.tsx`, `apps/web/src/builder/builder.css`, `tests/e2e/course-builder.spec.ts`, `tests/e2e/trip-kit.spec.ts`.
+- 검증: `npm.cmd run build` 통과(기존 Zod 주석 및 500KB 초과 청크 경고). `npm.cmd run typecheck`, `npm.cmd run check:providers`(266개 소스 파일), `npm.cmd run test -- --run`(66개 파일/532개 테스트), `npm.cmd run lint` 모두 통과. E2E `course-builder.spec.ts`와 `trip-kit.spec.ts`는 37개 통과/2개 의도된 태블릿·데스크톱 skip. 회귀 항목은 모바일 코스 목록 우선 배치·더보기와 클립보드 API 거부 시 복사 폴백이다. lint 첫 실행에서 테스트의 빈 catch 블록을 지적해 설명 주석을 추가한 뒤 전체 통과했다.
+- E2E는 갱신한 `dist`를 로컬 테스트 서버로 제공하는 방식이며, 실제 Instagram 앱 내 브라우저/기기 공유 메뉴에서의 실행과 Vercel 공개 배포는 확인하지 않았다.

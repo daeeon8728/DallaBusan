@@ -7,3 +7,5 @@
 @media(max-width:650px){.builder-choice-grid{grid-template-columns:1fr}}
 
 @media(max-width:600px){.builder-page .builder-choice .course-photo{height:88px;aspect-ratio:auto}.builder-page .builder-choice>div:not(.course-photo){padding:12px}.builder-page .builder-choice h3{font-size:16px}}
+
+@media(max-width:650px){.builder-page .builder-workspace{display:flex;flex-direction:column}.builder-page .builder-library{order:0;width:100%;scroll-margin-top:16px}.builder-page .builder-plan{order:1;position:static;max-height:none;width:100%;overflow:visible;scroll-margin-top:16px}.builder-page .builder-mobile-summary{gap:4px;padding:6px}.builder-page .builder-mobile-summary>a{flex:1 1 0;min-width:0;padding:6px 5px;font-size:clamp(10px,2.8vw,13px);line-height:1.25;text-align:center}}

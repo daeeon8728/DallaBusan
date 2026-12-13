@@ -54,3 +54,14 @@ test('the travel kit stays usable in all five interface languages',async({page,c
   await expect(kit.getByLabel(c.caption)).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  }
 });
+
+test('copies a course link when an in-app browser blocks the Clipboard API',async({page,context})=>{
+ await page.addInitScript(()=>{try{Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw Error('clipboard denied');}}});}catch{/* The fallback still runs if the browser protects this property. */}document.execCommand=()=>true;});
+ await context.route('https://**/*',r=>r.fulfill({status:204,body:''}));
+ await page.goto('/build-your-day?locale=en#route=destination:busan-373');
+ const shared=page.getByTestId('shared-route');await shared.getByRole('button',{name:'Add these places to my route',exact:true}).click();
+ const kit=page.getByTestId('trip-kit');await kit.locator('.trip-kit-tabs').getByRole('button',{name:'Share with a companion',exact:true}).click();
+ await kit.getByRole('button',{name:'Copy route link',exact:true}).click();
+ await expect(kit.getByRole('status')).toContainText('Link copied');
+ await expect(kit.getByRole('textbox',{name:'Route link'})).toHaveValue(/#route=/);
+});
