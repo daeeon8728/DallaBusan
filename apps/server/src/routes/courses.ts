@@ -2,12 +2,17 @@ import { z } from 'zod';
 import type { FastifyInstance } from 'fastify';
 import { LocaleSchema, CourseCategorySchema, CoursePersonaSchema } from '@trip-fit/domain';
 import type { CourseService } from '../services/courses.js';
+function localeOnly(query: unknown) {
+  if (!query || typeof query !== 'object' || Array.isArray(query)) return {};
+  const locale = (query as Record<string, unknown>).locale;
+  return locale === undefined ? {} : { locale };
+}
 const Query = z.object({ locale: LocaleSchema.default('en'), category: CourseCategorySchema.optional(),persona:CoursePersonaSchema.optional() });
 export function registerCourseRoutes(app: FastifyInstance, service: CourseService) {
     app.get('/api/courses/:id/offers',async(request,reply)=>{
       reply.header('Cache-Control','no-store');
       const params=z.strictObject({id:z.string().regex(/^(?:(fa|da|fo|cu|fr)[0-9]{2}|edit-[0-9]{3}|managed-[a-f0-9-]{36})$/)}).safeParse(request.params);
-      const query=z.strictObject({locale:LocaleSchema.default('en')}).safeParse(request.query);
+      const query=z.strictObject({locale:LocaleSchema.default('en')}).safeParse(localeOnly(request.query));
       if(!params.success||!query.success)return reply.code(400).send({error:'Invalid query'});
       return service.offers(params.data.id,query.data.locale)??reply.code(404).send({error:'Not Found'});
     });
