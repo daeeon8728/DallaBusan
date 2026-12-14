@@ -42,12 +42,16 @@ import {InstagramWelcomeSheet} from './campaigns/InstagramWelcomeSheet.js';
 function canonicalRoute(path:string) { return path==='/courses/inspiration'||path.startsWith('/courses/inspiration/') ? '/recommended'+path.slice('/courses/inspiration'.length) : path; }
 
 const QUICK_CATEGORIES: OfferCategory[] = ['ticket', 'tour', 'yacht', 'package', 'activity', 'stay'];
+const OFFER_QUERY_KEYS = ['locale', 'q', 'category', 'provider', 'scope', 'page', 'limit', 'view', 'homeSelection'] as const;
+function offerParamsFromSearch(params: URLSearchParams) {
+  return Object.fromEntries(OFFER_QUERY_KEYS.flatMap(key => params.has(key) ? [[key, params.get(key) ?? '']] : []));
+}
 const DiaryPage=lazy(()=>import('./diary/DiaryPage.js'));
 const MENU_LABELS:Record<Locale,string>={ko:'메뉴 열기',en:'Open menu',ja:'メニューを開く','zh-CN':'打开菜单','zh-TW':'開啟選單'};
 
 export default function App() {
   const initialParams = new URLSearchParams(window.location.search);
-  const parsedInitial = OfferQuerySchema.safeParse(Object.fromEntries(initialParams));
+  const parsedInitial = OfferQuerySchema.safeParse(offerParamsFromSearch(initialParams));
   const initial = parsedInitial.success ? parsedInitial.data : OfferQuerySchema.parse({});
   const [route, setRoute] = useState(canonicalRoute(window.location.pathname));
   const [navigationVersion,setNavigationVersion]=useState(0);
@@ -79,7 +83,7 @@ export default function App() {
     const back = () => {
       setRoute(canonicalRoute(window.location.pathname)); setNavigationVersion(value=>value+1); setSelected(null); setMobileNavOpen(false);
       const params = new URLSearchParams(window.location.search);
-      const parsed = OfferQuerySchema.safeParse(Object.fromEntries(params));
+      const parsed = OfferQuerySchema.safeParse(offerParamsFromSearch(params));
       const filters = parsed.success ? parsed.data : OfferQuerySchema.parse({});
       setSearch(filters.q); setQuery(filters.q); setCategory(filters.category ?? ''); setProvider(filters.provider ?? ''); setScope(filters.scope ?? ''); setPage(filters.page);
       setLocale(readUiLocale(window.location.search));
