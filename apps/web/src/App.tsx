@@ -109,17 +109,19 @@ export default function App() {
   }, [route,locale,query,category,provider,scope,page,isCourses]);
   useEffect(() => { const metadata=getCopy(locale); document.documentElement.lang = locale; document.title = metadata.pageTitle; document.querySelector('meta[name="description"]')?.setAttribute('content',metadata.metaDescription); }, [locale]);
   useEffect(() => {
-    const controller = new AbortController();
+    let active = true;
     const version = ++requestVersion.current;
     const params = new URLSearchParams({ locale, q: query, page: String(page), limit: '24', view:route==='/'?'home':'catalog', ...(route==='/'?{homeSelection:'experiences'}:{}) });
     if (category) params.set('category', category);
     if (provider) params.set('provider', provider);
     if (scope) params.set('scope', scope);
-    void fetch('/api/offers?' + params.toString(), { signal: controller.signal, headers: { Accept: 'application/json' } })
+    // Keep requests compatible with embedded browsers that may mishandle abort signals.
+    // Stale responses are ignored below rather than aborting the underlying fetch.
+    void fetch('/api/offers?' + params.toString(), { cache: 'no-store', headers: { Accept: 'application/json' } })
       .then(async response => { if (!response.ok) throw new Error('Catalog unavailable'); const input: unknown = await response.json(); return OffersResponseSchema.parse(input); })
-      .then(result => { if (!controller.signal.aborted && version === requestVersion.current) { setData(result); setState('ready'); } })
-      .catch(() => { if (!controller.signal.aborted && version === requestVersion.current) setState('failed'); });
-    return () => controller.abort();
+      .then(result => { if (active && version === requestVersion.current) { setData(result); setState('ready'); } })
+      .catch(() => { if (active && version === requestVersion.current) setState('failed'); });
+    return () => { active = false; };
   }, [locale, query, category, provider, scope, page, attempt, route]);
   const loading = state === 'loading';
   function updateFilter(change: () => void) { setState('loading'); setPage(1); setAttempt(value => value + 1); change(); }
