@@ -11,7 +11,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'apps', 'w
 SITE = 'https://dallabusan.com'
 ADSENSE = 'ca-pub-9707649247569634'
 # TODO(owner): replace with a real monitored inbox before AdSense re-review.
-CONTACT_EMAIL = '[YOUR_EMAIL]'
+CONTACT_EMAIL = 'ldu060303@gmail.com'
 
 CSS = """
 :root{--ink:#17324a;--muted:#5b6b7a;--line:#dfe7ee;--accent:#0b6fa4;--bg:#fbfcfd}
