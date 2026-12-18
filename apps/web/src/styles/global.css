@@ -99,3 +99,7 @@
   .site-header .header-actions{margin-left:auto}
   .site-header .header-nav{order:2;flex:1 0 100%;width:100%;flex-wrap:wrap;justify-content:flex-start;gap:0 18px;margin:0;overflow:visible}
 }
+
+.footer-policy-links{display:flex;gap:18px;flex-wrap:wrap;margin:14px 0 6px}
+.footer-policy-links a{color:#3d5a73;font-size:12px;font-weight:600;text-decoration:none;min-height:34px;display:inline-flex;align-items:center}
+.footer-policy-links a:hover{text-decoration:underline}

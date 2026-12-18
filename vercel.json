@@ -66,6 +66,34 @@
         {
           "source": "/course-lounge/:path*",
           "destination": "/index.html"
+        },
+        {
+          "source": "/about",
+          "destination": "/about.html"
+        },
+        {
+          "source": "/contact",
+          "destination": "/contact.html"
+        },
+        {
+          "source": "/privacy-policy",
+          "destination": "/privacy-policy.html"
+        },
+        {
+          "source": "/terms",
+          "destination": "/terms.html"
+        },
+        {
+          "source": "/guides",
+          "destination": "/guides.html"
+        },
+        {
+          "source": "/guides/:slug",
+          "destination": "/guides/:slug.html"
+        },
+        {
+          "source": "/courses",
+          "destination": "/index.html"
         }
       ],
       "installCommand": "cd ../.. && npm ci --include=dev --workspaces --include-workspace-root"

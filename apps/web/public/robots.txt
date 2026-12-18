@@ -1,2 +1,5 @@
 User-agent: *
-Allow: /ads.txt
+Allow: /
+Disallow: /admin
+
+Sitemap: https://dallabusan.com/sitemap.xml

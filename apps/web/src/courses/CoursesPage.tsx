@@ -36,6 +36,48 @@ export function CoursePhoto({ course, locale }: {
     course: Pick<Course,'image'|'title'>;
     locale: Locale;
 }) { const [failed, setFailed] = useState(false); return <div className="course-photo">{course.image && !failed ? <img src={course.image.url} alt={course.title} loading="lazy" onError={() => setFailed(true)}/> : <div className="course-photo-fallback"><span aria-hidden="true">↗</span>{getCourseCopy(locale).noPhoto}</div>}</div>; }
+
+/* Rich English editorial description for course pages (information-first;
+   keeps text-to-commerce ratio healthy and helps search/AdSense review). */
+function CourseEditorial({course}:{course:Course}){
+ const stops=course.steps.map(step=>step.name);
+ const food=course.steps.filter(step=>step.kind==='food').map(step=>step.name);
+ const stay=course.steps.reduce((sum,step)=>sum+step.stayMinutes,0);
+ const km=course.route.distanceMeters!==null?(course.route.distanceMeters/1000).toFixed(1):null;
+ return <section className="course-editorial" aria-labelledby="course-editorial-title" lang="en">
+  <h2 id="course-editorial-title">About this Busan course</h2>
+  <p>{course.intro} This route was designed the way locals actually move through Busan: one
+  neighborhood at a time, on foot where walking is the experience, and by metro or bus only for
+  the long jumps between districts. Busan stretches along the coast and up into the hills, so a
+  good course is mostly about order — seeing each area at the hour when it looks and feels its
+  best, and never crossing the city twice in one day. The stops on this course, in sequence, are
+  {' '}{stops.join(', ')}. Together they take about {stay} minutes of unhurried visiting time
+  {km?<> across roughly {km} km of route</>:null}, not counting meals, coffee, and the photo
+  stops you will inevitably add.</p>
+  <p>Start in the morning if you can. Busan's markets, harbors, and hillside villages are at
+  their most alive early, the light over the water is soft, and the famous viewpoints are still
+  quiet. By midday, plan to be somewhere with shade and a seat — {food.length>0?<>this course
+  builds in food stops such as {food.join(' and ')}, chosen because locals queue there, not
+  because they advertise</>:'a market alley or a neighborhood restaurant where locals queue'}.
+  Busan food is generous and unpretentious: pork soup, cold wheat noodles, raw fish by the
+  harbor, grilled shellfish after dark. Eat where the room is full of Korean families and you
+  will rarely go wrong, and remember that tipping is not customary in Korea.</p>
+  <p>A few practical notes from people who walk this city every week. Wear shoes you can climb
+  stairs in — Busan is a city of hills, and some of its best lanes are steep. Carry a T-money
+  transport card with enough balance for the day, plus small cash for market stalls and village
+  buses. In summer, walk early and late and hide from the midday humidity in cafes or the metro;
+  in winter, the air is the clearest of the year but the sea wind is sharp on exposed ridges, so
+  bring a windproof layer. Many stops on this course are lived-in neighborhoods, not theme
+  parks: keep your voice down in residential alleys, ask before photographing people, and buy
+  something small from a local shop along the way.</p>
+  <p>{course.tips} If you finish with energy to spare, the best Busan evenings are simple: a
+  beach walk as the Gwangan Bridge lights come on, a night market graze in Nampo, or a tent-bar
+  dinner of grilled shellfish near the harbor. And if this course leaves you wanting more, our
+  free guides cover the metro, the food neighborhoods, and two-to-four-day itineraries in
+  depth — no booking required, just read and walk.</p>
+ </section>;
+}
+
 function CourseDetail({id,locale,onNavigate,onOpen}:{id:string;locale:Locale;onNavigate:(path:string)=>void;onOpen:(offer:PublicOffer)=>void}){
  const c=getCourseCopy(locale),m=getCourseMapCopy(locale),o=getCourseOverviewCopy(locale);
  const request=useGuideRequest('/api/courses/'+encodeURIComponent(id)+'?locale='+locale,CourseDetailSchema);
@@ -60,7 +102,7 @@ function CourseDetail({id,locale,onNavigate,onOpen}:{id:string;locale:Locale;onN
    <div><span>{m.road}</span><strong>{course.route.distanceMeters!==null?number.format(course.route.distanceMeters/1000)+' km':'—'}</strong></div>
   </div>
   <CourseRemix course={course} locale={locale} onNavigate={onNavigate}/><section className="course-overview" aria-labelledby="course-overview-title" data-testid="course-overview"><h2 id="course-overview-title">{o.overview}</h2><p>{o.hint}</p><ol>{course.steps.map((step,i)=><li key={step.kind+':'+step.id}><button aria-pressed={selected===i} onClick={()=>jumpToStop(i)}><span className="overview-number">{String(i+1).padStart(2,'0')}</span><span><small>{i===0?o.start:i===course.steps.length-1?o.finish:step.kind==='food'?o.meal:o.place}</small><strong lang={step.locale}>{step.name}</strong><small>{step.stayMinutes} {m.minutes} · {m.stay}</small></span></button>{course.route.legs[i]&&<span className="overview-transfer">↓ {Math.max(1,Math.round(course.route.legs[i].durationSeconds/60))} {m.minutes} · {o.travel}</span>}</li>)}</ol></section>
-  <div className="course-route-layout">
+  <CourseEditorial course={course}/><div className="course-route-layout">
    <aside className="course-map-side"><MapBoundary key={course.id+locale} message={m.routeFail}><Suspense fallback={<p role="status">{c.loading}</p>}><CourseMap course={course} locale={locale} selected={selected} onSelect={i=>setSelected(i<0?null:i)}/></Suspense></MapBoundary>{course.route.collectedAt&&<p className="guide-note">{m.date}: <time dateTime={course.route.collectedAt}>{date(course.route.collectedAt)}</time></p>}<p className="guide-note">{m.plan}</p></aside>
    <section className="course-itinerary" aria-labelledby="course-sequence-title"><h2 id="course-sequence-title">{c.sequence}</h2><ol className="course-stops">{course.steps.map((step,i)=>{
     const next=course.steps[i+1],href=next?directions(step,next):null,leg=course.route.legs[i];

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Contact Us | dallaBusan</title>
+<meta name="description" content="Contact the dallaBusan team with questions, corrections, or suggestions about Busan travel guides and walking courses." />
+<link rel="canonical" href="https://dallabusan.com/contact" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="dallaBusan" />
+<meta property="og:title" content="Contact Us | dallaBusan" />
+<meta property="og:description" content="Contact the dallaBusan team with questions, corrections, or suggestions about Busan travel guides and walking courses." />
+<meta property="og:url" content="https://dallabusan.com/contact" />
+<meta name="google-adsense-account" content="ca-pub-9707649247569634" />
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9707649247569634" crossorigin="anonymous"></script>
+<style>
+:root{--ink:#17324a;--muted:#5b6b7a;--line:#dfe7ee;--accent:#0b6fa4;--bg:#fbfcfd}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.75}
+header.site{border-bottom:1px solid var(--line);background:#fff}
+.wrap{max-width:860px;margin:0 auto;padding:0 20px}
+header.site .wrap{display:flex;align-items:center;gap:22px;padding-top:14px;padding-bottom:14px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:20px;color:var(--ink);text-decoration:none}
+nav.main{display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+nav.main a{color:var(--muted);text-decoration:none}nav.main a:hover{color:var(--accent)}
+main{padding:36px 0 56px}
+h1{font-size:32px;line-height:1.3;margin:0 0 8px}h2{font-size:21px;margin:34px 0 8px}h3{font-size:17px;margin:24px 0 6px}
+p,li{font-size:16px}.lede{color:var(--muted);font-size:17px}
+.meta{color:var(--muted);font-size:13px;margin-bottom:24px}
+a{color:var(--accent)}
+.card{border:1px solid var(--line);border-radius:12px;padding:18px 20px;background:#fff;margin:14px 0}
+.card h2{margin:0 0 6px;font-size:19px}.card p{margin:0;color:var(--muted);font-size:15px}
+footer.site{border-top:1px solid var(--line);background:#fff;padding:28px 0 40px;font-size:14px;color:var(--muted)}
+footer.site nav{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:10px}
+footer.site a{color:var(--muted);text-decoration:none}footer.site a:hover{color:var(--accent)}
+form.contact{display:grid;gap:12px;max-width:560px;margin-top:20px}
+form.contact label{font-size:14px;font-weight:600}
+form.contact input,form.contact textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:15px;background:#fff}
+form.contact button{justify-self:start;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:11px 22px;font-size:15px;cursor:pointer}
+.note{background:#eef6fb;border:1px solid #cfe6f3;border-radius:10px;padding:14px 16px;font-size:15px}
+</style>
+</head>
+<body>
+<header class="site"><div class="wrap">
+<a class="brand" href="/">dallaBusan</a>
+<nav class="main" aria-label="Main">
+<a href="/">Home</a><a href="/courses">Courses</a><a href="/guides">Guides</a>
+<a href="/food">Food</a><a href="/recommended">Recommended</a><a href="/about">About</a>
+</nav></div></header>
+<main><div class="wrap">
+
+<h1>Contact Us</h1>
+<p class="lede">Questions about a guide, a correction to a course, or a Busan tip we should add? Get in touch.</p>
+<p>The fastest way to reach the dallaBusan team is by email at
+<strong>[YOUR_EMAIL]</strong>. We read every message and typically reply within a few business days.
+Please note that we cannot help with bookings, payments, refunds, or cancellations for tours and
+tickets bought through our partners (Klook, KKday, Trip.com, Agoda) — for those, contact the
+provider named on your booking confirmation directly.</p>
+<p>When you write to us, it helps to include the page or course you are asking about and, for
+corrections, what you observed on the ground (for example, changed opening hours or a closed
+stairway). Busan changes quickly, and reader reports keep our guides accurate.</p>
+<form class="contact" id="contact-form">
+<label for="cf-name">Your name</label>
+<input id="cf-name" name="name" type="text" autocomplete="name" required />
+<label for="cf-email">Your email</label>
+<input id="cf-email" name="email" type="email" autocomplete="email" required />
+<label for="cf-subject">Subject</label>
+<input id="cf-subject" name="subject" type="text" required />
+<label for="cf-message">Message</label>
+<textarea id="cf-message" name="message" rows="6" required></textarea>
+<button type="submit">Send via your email app</button>
+</form>
+<p class="note">Submitting this form opens your email app with the message pre-filled, addressed to
+[YOUR_EMAIL]. Nothing is stored on our servers.</p>
+<script>
+document.getElementById('contact-form').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var f = e.target;
+  var body = f.message.value + '\n\n— ' + f.name.value + ' (' + f.email.value + ')';
+  window.location.href = 'mailto:[YOUR_EMAIL]?subject=' +
+    encodeURIComponent('[dallaBusan] ' + f.subject.value) + '&body=' + encodeURIComponent(body);
+});
+</script>
+
+</div></main>
+<footer class="site"><div class="wrap">
+<nav aria-label="Footer">
+<a href="/about">About Us</a><a href="/contact">Contact Us</a>
+<a href="/privacy-policy">Privacy Policy</a><a href="/terms">Terms of Service</a>
+<a href="/guides">Busan Travel Guides</a>
+</nav>
+<p>dallaBusan is a Busan-only travel guide and walking-course planner for international visitors.
+Some links on this site are affiliate links; see our Terms of Service for details.</p>
+<p>&copy; dallaBusan. All rights reserved.</p>
+</div></footer>
+</body>
+</html>
