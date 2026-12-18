@@ -45,7 +45,7 @@ export function DiscoveryHero({locale,onNavigate,title}:{title?:string}&Props){
      <p className="discovery-access">{journey.intro}</p><small>{c.access}</small>
    </div>
    <span className="discovery-photo-caption">GAMCHEON · BUSAN</span>
- </div><nav className="popular-place-links" aria-label={popularLabel} data-testid="popular-place-links"><span>{popularLabel}</span>{places.map(place=><a key={place.slug} data-testid={'popular-'+place.slug} href={place.path+'?locale='+locale} onClick={go(place.path)}>{place.title}<span aria-hidden="true"> ↗</span></a>)}</nav><a className="home-mobile-cta" href={'/build-your-day?locale='+locale} onClick={go('/build-your-day')}>{journey.build} <span aria-hidden="true">→</span></a></>;
+ </div><nav className="popular-place-links" aria-label={popularLabel} data-testid="popular-place-links"><span>{popularLabel}</span>{places.map(place=><a key={place.slug} data-testid={'popular-'+place.slug} href={place.path+(place.path.includes('?')?'&':'?')+'locale='+locale} onClick={go(place.path)}>{place.title}<span aria-hidden="true"> ↗</span></a>)}</nav><a className="home-mobile-cta" href={'/build-your-day?locale='+locale} onClick={go('/build-your-day')}>{journey.build} <span aria-hidden="true">→</span></a></>;
 }
 export function DiscoveryBenefits({locale,onNavigate}:Props){
  const c=discoveryCopy(locale),kit=tripKitCopy(locale),diary=diaryCopy(locale);
