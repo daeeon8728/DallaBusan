@@ -40,12 +40,31 @@ export function BuilderPage({locale,onNavigate,onOpen}:{locale:Locale;onNavigate
  useEffect(()=>{
   if(!catalog||presetApplied.current)return;
   const preset=new URLSearchParams(window.location.search).get('preset');
-  if(preset!=='gamcheon')return;
+  // Instagram funnel presets: each pattern is anchored to a real catalog
+  // destination name (localized name or Korean originalName), in route order.
+  const haeundae=/^(haeundae beach|해운대해수욕장|해운대|海雲台海水浴場|海云台海水浴场|海雲臺海水浴場)/i;
+  const cheongsapo=/^(cheongsapo|청사포)/i;
+  const gwangalli=/^(gwangalli beach|광안리해수욕장)/i;
+  const presetStops:Record<string,RegExp[]>={oneday:[haeundae,cheongsapo,gwangalli],skycapsule:[cheongsapo,haeundae],yacht:[gwangalli,haeundae]};
+  const patterns=preset?presetStops[preset]:undefined;
+  if(preset!=='gamcheon'&&!patterns)return;
   presetApplied.current=true;
-  const place=catalog.places.find(item=>item.kind==='destination'&&/gamcheon|감천문화마을/i.test(item.name+' '+(item.originalName??'')));
-  if(!place)return;
-  const key=builderPlaceKey(place),module=catalog.modules.filter(item=>item.refs.some(ref=>builderPlaceKey(ref)===key)).sort((a,b)=>a.refs.length-b.refs.length)[0];
-  const refs=module?(module.refs.filter(ref=>catalog.places.find(item=>builderPlaceKey(item)===builderPlaceKey(ref))?.role!=='restaurant').map(ref=>({...ref,fromModule:module.id}))):[{kind:place.kind,id:place.id}];
+  let refs:BuilderDraftRef[];
+  if(preset==='gamcheon'){
+   const place=catalog.places.find(item=>item.kind==='destination'&&/gamcheon|감천문화마을/i.test(item.name+' '+(item.originalName??'')));
+   if(!place)return;
+   const key=builderPlaceKey(place),module=catalog.modules.filter(item=>item.refs.some(ref=>builderPlaceKey(ref)===key)).sort((a,b)=>a.refs.length-b.refs.length)[0];
+   refs=module?(module.refs.filter(ref=>catalog.places.find(item=>builderPlaceKey(item)===builderPlaceKey(ref))?.role!=='restaurant').map(ref=>({...ref,fromModule:module.id}))):[{kind:place.kind,id:place.id}];
+  }else{
+   const seen=new Set<string>();
+   refs=(patterns??[]).flatMap(pattern=>{
+    const place=catalog.places.find(item=>item.kind==='destination'&&(pattern.test(item.name)||pattern.test(item.originalName??'')));
+    if(!place||seen.has(builderPlaceKey(place)))return [];
+    seen.add(builderPlaceKey(place));
+    return [{kind:place.kind,id:place.id}];
+   });
+   if(refs.length===0)return;
+  }
   const result=builderStore.add(refs);
   const timer=window.setTimeout(()=>{setNotice(result);if(result==='added')setMobilePane('plan');},0);
   return()=>window.clearTimeout(timer);

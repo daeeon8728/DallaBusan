@@ -2305,3 +2305,11 @@ lint/typecheck/build 종료0, providers212개, 전체56파일503개 통과. 관�
 - 변경 파일: `apps/web/src/builder/BuilderPage.tsx`, `apps/web/src/builder/TripKit.tsx`, `apps/web/src/builder/builder.css`, `tests/e2e/course-builder.spec.ts`, `tests/e2e/trip-kit.spec.ts`.
 - 검증: `npm.cmd run build` 통과(기존 Zod 주석 및 500KB 초과 청크 경고). `npm.cmd run typecheck`, `npm.cmd run check:providers`(266개 소스 파일), `npm.cmd run test -- --run`(66개 파일/532개 테스트), `npm.cmd run lint` 모두 통과. E2E `course-builder.spec.ts`와 `trip-kit.spec.ts`는 37개 통과/2개 의도된 태블릿·데스크톱 skip. 회귀 항목은 모바일 코스 목록 우선 배치·더보기와 클립보드 API 거부 시 복사 폴백이다. lint 첫 실행에서 테스트의 빈 catch 블록을 지적해 설명 주석을 추가한 뒤 전체 통과했다.
 - E2E는 갱신한 `dist`를 로컬 테스트 서버로 제공하는 방식이며, 실제 Instagram 앱 내 브라우저/기기 공유 메뉴에서의 실행과 Vercel 공개 배포는 확인하지 않았다.
+
+## 2026-12-26 Instagram 퍼널 프리셋 확장
+
+- 빌더 프리셋에 `oneday`(해운대해수욕장→청사포와 미포→광안리해수욕장), `skycapsule`(청사포와 미포→해운대해수욕장), `yacht`(광안리해수욕장→해운대해수욕장)를 추가했다. 장소는 카탈로그 실명(지역화 이름 또는 한국어 originalName)에 앵커 패턴으로 매칭하고, 못 찾으면 아무것도 담지 않는다. 기존 `gamcheon` 모듈 프리셋 동작은 그대로다. 광안리·청사포 장소에는 각각 요트·스카이캡슐 관련 상품이 카탈로그에 연결돼 있어 정류장 상품 영역에 표시된다.
+- Instagram 웰컴 시트 CTA가 `utm_campaign`(oneday/skycapsule/yacht/gamcheon)에 따라 해당 프리셋으로 분기한다. 캠페인 값이 없거나 알 수 없으면 기존처럼 gamcheon으로 간다.
+- 변경 파일: `apps/web/src/builder/BuilderPage.tsx`, `apps/web/src/campaigns/InstagramWelcomeSheet.tsx`, `tests/e2e/instagram-welcome.spec.ts`(캠페인 분기·신규 프리셋 E2E 2건 추가), `docs/proof.md`. 제휴 링크 개수·위치·버튼 스타일은 건드리지 않았다.
+- 검증: `npm run lint`, `npm run typecheck`, `npm run check:providers`(266개 소스 파일), `npm run build` 통과(기존 chunk 크기 경고만). `npm run test -- --run`은 516 통과/5 실패/11 skip — 실패 5건(community-postgres, course-offers, localization-media, offers, stay-search, deployment-routes)은 이번 변경과 무관한 기존 실패로, 변경을 stash한 상태에서도 deployment-routes 실패가 재현됨을 확인했다.
+- Playwright E2E는 이 환경에 브라우저 바이너리가 없고 설치 승인이 시간 초과돼 실행하지 못했다. 라이브 프리셋 URL 확인은 배포 후 별도 검증이 필요하다.

@@ -72,3 +72,25 @@ test('non-Instagram visits and desktop visits do not show the sheet',async({page
  await page.waitForTimeout(1300);
  if((page.viewportSize()?.width??0)>767) await expect(page.getByTestId('instagram-welcome-sheet')).toHaveCount(0);
 });
+
+test('a yacht campaign CTA opens the yacht builder preset instead of Gamcheon',async({page})=>{
+ test.skip((page.viewportSize()?.width??1280)>767,'The welcome sheet is mobile-only.');
+ await page.goto('/?utm_source=instagram&utm_campaign=yacht&locale=en');
+ const sheet=page.getByTestId('instagram-welcome-sheet');
+ await expect(sheet).toBeVisible({timeout:3000});
+ await sheet.getByRole('button',{name:'View Viral Busan Route 👉'}).click();
+ await expect(page).toHaveURL(/\/build-your-day\?preset=yacht&locale=en/);
+ await expect(page.getByTestId('builder-plan').getByTestId('builder-stop')).toHaveCount(2);
+ await expect(page.getByTestId('builder-plan')).toContainText('Gwangalli Beach');
+});
+
+test('oneday and skycapsule presets prefill their route stops',async({page})=>{
+ await page.goto('/build-your-day?preset=oneday&locale=en');
+ await expect(page.getByTestId('builder-plan').getByTestId('builder-stop')).toHaveCount(3);
+ await expect(page.getByTestId('builder-plan')).toContainText('Haeundae Beach');
+ await expect(page.getByTestId('builder-plan')).toContainText('Gwangalli Beach');
+ await page.evaluate(()=>localStorage.clear());
+ await page.goto('/build-your-day?preset=skycapsule&locale=en');
+ await expect(page.getByTestId('builder-plan').getByTestId('builder-stop')).toHaveCount(2);
+ await expect(page.getByTestId('builder-plan')).toContainText('Cheongsapo');
+});

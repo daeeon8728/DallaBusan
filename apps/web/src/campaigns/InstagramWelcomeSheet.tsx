@@ -22,6 +22,10 @@ function wasDismissed() {
 export function InstagramWelcomeSheet({ locale, onNavigate }: { locale: Locale; onNavigate: (path: string) => void }) {
   const [open, setOpen] = useState(false);
   const copy = getInstagramWelcomeCopy(locale);
+  // Route each Reel campaign to its matching builder preset; unknown or
+  // missing campaigns keep the original Gamcheon destination.
+  const campaign = new URLSearchParams(window.location.search).get('utm_campaign')?.trim().toLowerCase();
+  const preset = campaign && ['oneday', 'skycapsule', 'yacht', 'gamcheon'].includes(campaign) ? campaign : 'gamcheon';
 
   useEffect(() => {
     const source = new URLSearchParams(window.location.search).get('utm_source')?.trim().toLowerCase();
@@ -59,7 +63,7 @@ export function InstagramWelcomeSheet({ locale, onNavigate }: { locale: Locale; 
       <p className="instagram-welcome-body">{copy.body}</p>
       <button className="instagram-welcome-cta" type="button" onClick={() => {
         dismiss();
-        onNavigate('/build-your-day?preset=gamcheon');
+        onNavigate('/build-your-day?preset=' + preset);
       }}>{copy.cta}</button>
     </aside>
   </div>;
