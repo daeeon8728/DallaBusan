@@ -25,7 +25,7 @@ export function InstagramWelcomeSheet({ locale, onNavigate }: { locale: Locale; 
   // Route each Reel campaign to its matching builder preset; unknown or
   // missing campaigns keep the original Gamcheon destination.
   const campaign = new URLSearchParams(window.location.search).get('utm_campaign')?.trim().toLowerCase();
-  const preset = campaign && ['oneday', 'skycapsule', 'yacht', 'gamcheon'].includes(campaign) ? campaign : 'gamcheon';
+  const preset = campaign && ['oneday', 'skycapsule', 'yacht', 'gamcheon', 'choryang'].includes(campaign) ? campaign : 'gamcheon';
 
   useEffect(() => {
     const source = new URLSearchParams(window.location.search).get('utm_source')?.trim().toLowerCase();

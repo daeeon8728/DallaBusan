@@ -94,3 +94,10 @@ test('oneday and skycapsule presets prefill their route stops',async({page})=>{
  await expect(page.getByTestId('builder-plan').getByTestId('builder-stop')).toHaveCount(2);
  await expect(page.getByTestId('builder-plan')).toContainText('Cheongsapo');
 });
+
+test('choryang preset prefills the Baekje Hospital to Ibagu-gil route',async({page})=>{
+ await page.goto('/build-your-day?preset=choryang&locale=en');
+ await expect(page.getByTestId('builder-plan').getByTestId('builder-stop')).toHaveCount(3);
+ await expect(page.getByTestId('builder-plan')).toContainText('Former Baekje Hospital');
+ await expect(page.getByTestId('builder-plan')).toContainText('Choryang Ibagu-gil');
+});

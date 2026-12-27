@@ -2313,3 +2313,11 @@ lint/typecheck/build 종료0, providers212개, 전체56파일503개 통과. 관�
 - 변경 파일: `apps/web/src/builder/BuilderPage.tsx`, `apps/web/src/campaigns/InstagramWelcomeSheet.tsx`, `tests/e2e/instagram-welcome.spec.ts`(캠페인 분기·신규 프리셋 E2E 2건 추가), `docs/proof.md`. 제휴 링크 개수·위치·버튼 스타일은 건드리지 않았다.
 - 검증: `npm run lint`, `npm run typecheck`, `npm run check:providers`(266개 소스 파일), `npm run build` 통과(기존 chunk 크기 경고만). `npm run test -- --run`은 516 통과/5 실패/11 skip — 실패 5건(community-postgres, course-offers, localization-media, offers, stay-search, deployment-routes)은 이번 변경과 무관한 기존 실패로, 변경을 stash한 상태에서도 deployment-routes 실패가 재현됨을 확인했다.
 - Playwright E2E는 이 환경에 브라우저 바이너리가 없고 설치 승인이 시간 초과돼 실행하지 못했다. 라이브 프리셋 URL 확인은 배포 후 별도 검증이 필요하다.
+
+## 2026-12-27 초량 프리셋 추가
+
+- 빌더 프리셋에 `choryang`(구 백제병원→초량 이바구길→이바구캠프)을 추가했다. 카탈로그에 168계단·김민부전망대 단독 장소가 없어, 퀘스트 동선의 실명 장소 3개에 앵커 패턴으로 매칭한다. 못 찾으면 아무것도 담지 않는다. 기존 gamcheon/oneday/skycapsule/yacht 동작은 그대로다.
+- Instagram 웰컴 시트 CTA 분기에 `utm_campaign=choryang`을 추가했다.
+- 변경 파일: `apps/web/src/builder/BuilderPage.tsx`, `apps/web/src/campaigns/InstagramWelcomeSheet.tsx`, `tests/e2e/instagram-welcome.spec.ts`(초량 프리셋 E2E 1건 추가), `docs/proof.md`. 제휴 링크 개수·위치·버튼, 가격·평점은 건드리지 않았다.
+- 검증: `npm run lint`, `npm run typecheck`, `npm run check:providers`(266개 소스 파일), `npm run build` 통과(기존 chunk 경고만). 라이브 카탈로그 API로 패턴 매칭 확인: Former Baekje Hospital(busan-266), Choryang Ibagu-gil(busan-2594), Ibagu Camp(busan-2202) 각 1건씩 정확히 매칭. 단, 이 3개 정류장에 연결된 제휴 상품은 현재 카탈로그에 없어 상품 영역은 빈 상태 문구가 표시된다(지어낸 상품 없음).
+- Playwright E2E는 이 환경에 브라우저 바이너리가 없어 실행하지 못했다. 라이브 확인은 배포 후 별도 검증이 필요하다.

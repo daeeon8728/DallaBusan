@@ -45,7 +45,10 @@ export function BuilderPage({locale,onNavigate,onOpen}:{locale:Locale;onNavigate
   const haeundae=/^(haeundae beach|해운대해수욕장|해운대|海雲台海水浴場|海云台海水浴场|海雲臺海水浴場)/i;
   const cheongsapo=/^(cheongsapo|청사포)/i;
   const gwangalli=/^(gwangalli beach|광안리해수욕장)/i;
-  const presetStops:Record<string,RegExp[]>={oneday:[haeundae,cheongsapo,gwangalli],skycapsule:[cheongsapo,haeundae],yacht:[gwangalli,haeundae]};
+  const baekje=/^(former baekje hospital|구 백제병원)/i;
+  const ibagu=/^(choryang ibagu-gil|초량 이바구길)/i;
+  const ibaguCamp=/^(ibagu camp|이바구캠프)/i;
+  const presetStops:Record<string,RegExp[]>={oneday:[haeundae,cheongsapo,gwangalli],skycapsule:[cheongsapo,haeundae],yacht:[gwangalli,haeundae],choryang:[baekje,ibagu,ibaguCamp]};
   const patterns=preset?presetStops[preset]:undefined;
   if(preset!=='gamcheon'&&!patterns)return;
   presetApplied.current=true;
