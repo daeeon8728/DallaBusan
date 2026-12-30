@@ -41,7 +41,6 @@ body{background:#f7f9fc;color:var(--db-ink)}
 .popular-place-links>a:hover{border-color:#2258da;color:#2258da}
 .home-mobile-cta,.mobile-menu-toggle,.mobile-utility-link{display:none}
 .price-observed{display:block;margin-top:4px;color:#68788a;font-size:11px;line-height:1.4}
-.price-stale-note{display:block;margin-top:5px;color:#79571e;font-size:12px;line-height:1.45}
 .builder-catalog-skeleton{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
 .builder-catalog-skeleton i{display:block;height:148px;border-radius:12px;background:linear-gradient(100deg,#eef2f5 20%,#f9fbfc 38%,#eef2f5 58%);background-size:200% 100%;animation:db-skeleton 1.3s ease-in-out infinite}
 @keyframes db-skeleton{to{background-position-x:-200%}}
@@ -120,3 +119,85 @@ body{background:#f7f9fc;color:var(--db-ink)}
  .site-footer{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 }
 @media(max-width:390px){.site-header{padding-left:8px;padding-right:8px;grid-template-columns:minmax(0,1fr) 44px auto;gap:5px}.site-header .brand{width:88px}.site-header .language-select select{width:62px;max-width:62px}.section-wrap{padding-left:14px;padding-right:14px}.home-courses .home-course-grid{gap:8px}.home-courses .home-course-body{padding:9px}.home-courses .home-course-image .course-photo{height:92px}.home-courses .home-course-body h2{font-size:14px}.home-courses .home-course-body li{font-size:14px}}
+
+/* Unified product-card design system (2026-12-30).
+   One card, one CTA, one type scale everywhere a product appears:
+   home catalog, builder presets, course bookings, related offers.
+   Affiliate links, prices and data are untouched; presentation only. */
+:root{
+  --db-blue-dark:#1947b9;
+  --db-card-radius:16px;
+  --db-control-radius:10px;
+  --db-card-pad:16px;
+  --db-cta-height:50px;
+  --db-shadow:0 2px 10px rgba(23,44,67,.06);
+  --db-shadow-hover:0 10px 28px rgba(23,44,67,.13);
+}
+.offer-grid,.builder-product-grid,.related-offer-grid,.course-booking-grid,.course-spot-grid{gap:20px}
+.offer-card{
+  border:1px solid var(--db-line);
+  border-radius:var(--db-card-radius);
+  background:#fff;
+  overflow:hidden;
+  padding-bottom:var(--db-card-pad);
+  box-shadow:var(--db-shadow);
+  transition:transform .18s,box-shadow .18s;
+}
+.offer-card:hover{transform:translateY(-3px);box-shadow:var(--db-shadow-hover)}
+.offer-card>.image-button{border-radius:0}
+.offer-card .offer-image{aspect-ratio:1.52}
+.offer-card>.card-meta,.offer-card>h3,.offer-card>p,.offer-card>.card-bottom,.offer-card>.photo-credit,.offer-card>.booking-language,.offer-card>.cart-add,.offer-card>.add-to-cart{margin-left:var(--db-card-pad);margin-right:var(--db-card-pad)}
+.offer-card .card-meta{font-size:11px;font-weight:650;color:var(--db-blue);margin-top:14px}
+.offer-card .provider-name{font-size:11px;font-weight:500;color:var(--db-muted)}
+.offer-card h3{font-size:15px;font-weight:650;line-height:1.55;letter-spacing:-.2px;margin-top:6px;color:var(--db-ink)}
+.offer-card .scope-note,.offer-card .original-note,.offer-card .translated-note{font-size:11px;line-height:1.55;color:var(--db-muted)}
+.offer-card .card-bottom{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  border-top:1px solid var(--db-line);padding-top:14px;margin-top:auto;
+}
+.offer-card .price-label{font-size:11px;color:var(--db-muted)}
+.offer-card .card-bottom strong{font-size:20px;font-weight:750;letter-spacing:-.4px;line-height:1.3;color:var(--db-ink)}
+.offer-card .price-observed{display:block;margin-top:3px;font-size:11px;color:var(--db-muted);line-height:1.4}
+/* Card CTA: one prominent purchase-path button on every card. */
+.offer-card .card-cta{
+  flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-height:var(--db-cta-height);min-width:118px;padding:12px 18px;
+  border:0;border-radius:var(--db-control-radius);
+  background:var(--db-blue);color:#fff;
+  font-size:14px;font-weight:700;line-height:1.2;white-space:nowrap;cursor:pointer;
+  transition:background .15s,transform .15s;
+}
+.offer-card .card-cta:hover{background:var(--db-blue-dark)}
+.offer-card .card-cta:active{transform:translateY(1px)}
+.offer-card .cart-add{
+  min-height:46px;border:1px solid #cdddeb;border-radius:var(--db-control-radius);
+  background:#f2f7fc;color:#1b4e7e;font-size:13px;font-weight:600;margin-top:12px;
+}
+/* Dialog purchase CTA matches the card CTA, one step larger. */
+.primary-button,.booking-link{
+  border-radius:var(--db-control-radius);background:var(--db-blue);
+  font-weight:700;transition:background .15s;
+}
+.primary-button:hover,.booking-link:hover{background:var(--db-blue-dark)}
+.offer-dialog .booking-link{
+  width:100%;min-height:58px;padding:16px 24px;margin-top:22px;
+  font-size:16px;box-shadow:0 8px 22px rgba(34,88,218,.28);
+}
+.dialog-price>strong{font-size:28px;font-weight:750;letter-spacing:-.4px;color:var(--db-ink)}
+/* Visible keyboard focus, same ring on every interactive card element. */
+.offer-card button:focus-visible,.offer-card a:focus-visible,.booking-link:focus-visible,.primary-button:focus-visible{
+  outline:3px solid rgba(34,88,218,.45);outline-offset:2px;
+}
+@media(max-width:650px){
+  .offer-grid,.builder-product-grid,.related-offer-grid,.course-booking-grid,.course-spot-grid{gap:16px}
+  .offer-card{padding-bottom:14px}
+  .offer-card>.card-meta,.offer-card>h3,.offer-card>p,.offer-card>.card-bottom,.offer-card>.photo-credit,.offer-card>.booking-language,.offer-card>.cart-add,.offer-card>.add-to-cart{margin-left:14px;margin-right:14px}
+  .offer-card h3{font-size:15px}
+  .offer-card .card-meta{font-size:11px}
+  .offer-card .card-bottom strong{font-size:19px}
+  .offer-card .card-cta{min-width:112px;min-height:50px;font-size:14px;padding:12px 16px}
+}
+@media(prefers-reduced-motion:reduce){
+  .offer-card{transition:none}
+  .offer-card:hover{transform:none}
+}

@@ -2321,3 +2321,13 @@ lint/typecheck/build 종료0, providers212개, 전체56파일503개 통과. 관�
 - 변경 파일: `apps/web/src/builder/BuilderPage.tsx`, `apps/web/src/campaigns/InstagramWelcomeSheet.tsx`, `tests/e2e/instagram-welcome.spec.ts`(초량 프리셋 E2E 1건 추가), `docs/proof.md`. 제휴 링크 개수·위치·버튼, 가격·평점은 건드리지 않았다.
 - 검증: `npm run lint`, `npm run typecheck`, `npm run check:providers`(266개 소스 파일), `npm run build` 통과(기존 chunk 경고만). 라이브 카탈로그 API로 패턴 매칭 확인: Former Baekje Hospital(busan-266), Choryang Ibagu-gil(busan-2594), Ibagu Camp(busan-2202) 각 1건씩 정확히 매칭. 단, 이 3개 정류장에 연결된 제휴 상품은 현재 카탈로그에 없어 상품 영역은 빈 상태 문구가 표시된다(지어낸 상품 없음).
 - Playwright E2E는 이 환경에 브라우저 바이너리가 없어 실행하지 못했다. 라이브 확인은 배포 후 별도 검증이 필요하다.
+
+## 2026-12-30 상품 카드 가격 경고 제거·구매 CTA·디자인 통일
+
+사용자 지시(2026-12-30): 오래된 가격 경고 문구를 안 보이게 하고, 구매하게 만들고, UI/UX/디자인을 획일화.
+
+- `apps/web/src/Offer.tsx`: 카드와 상세창에서 "Price is over 7 days old" 등 7일 경과 가격 경고(`price-stale-note`, `isOldReferencePrice`) 렌더링 제거. 참고 가격과 가격 확인일 표시는 그대로 유지, 가격·평점 데이터 무변경. 카드 하단 액션 버튼에 `card-cta` 클래스 추가.
+- `apps/web/src/styles/redesign.css`: 상품 카드 디자인 시스템 통일 섹션 추가. 홈 카탈로그·빌더 프리셋(gamcheon/oneday/skycapsule/yacht/choryang)·코스 예약·관련 상품이 같은 카드(반경 16px, 패딩 16px, 그림자, 제목 15px, 가격 20px)와 같은 CTA(파란 솔리드, 최소 높이 50px, 최소 너비 118px)를 사용. 상세창 예약 버튼은 같은 스타일의 큰 버전(58px, 16px). 키보드 포커스 링 통일, 모바일(650px 이하) 간격·크기 통일, reduced-motion 존중. 죽은 `.price-stale-note` 규칙 제거.
+- 제휴 링크 URL·개수·위치 무변경. 카드 CTA는 기존처럼 상세창을 열고, 예약 링크는 최신 상세 조회 후에만 노출되는 기존 흐름 유지.
+- 검증: `npm run lint` 통과, `npm run typecheck` 통과, `npm run check:providers` 통과(266파일), `npm run build` 통과(기존 chunk 크기 경고만), `npm run test -- --run` 516 통과 / 5 실패 / 11 건너뜀(2026-12-26 기록과 같은 기존 실패 수, 이번 변경과 무관).
+- 미실행: Playwright E2E(브라우저 바이너리 없음), 라이브 확인은 별도 수행.

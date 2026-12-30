@@ -16,7 +16,6 @@ import { getDetailCopy } from './i18n/details.js';
 import { getCopy } from './i18n/index.js';
 
 type IconName = 'search' | 'arrow' | 'ticket' | 'tour' | 'yacht' | 'package' | 'activity' | 'spa' | 'snap' | 'transport' | 'stay' | 'food';
-function isOldReferencePrice(observedOn:string){const observed=Date.parse(observedOn+'T00:00:00Z');return Number.isFinite(observed)&&Date.now()-observed>7*24*60*60*1000;}
 export function Icon({ name, size = 22 }: { name: IconName; size?: number }) {
   const paths: Record<IconName, string> = {
     search: 'm21 21-5-5 M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0',
@@ -62,7 +61,7 @@ export function OfferCard({ offer, locale, onOpen, actionLabel }: { offer: Publi
     {offer.localizationStatus === 'fallback' && <p className="original-note">{copy.original}</p>}{offer.localizationStatus === 'translated' && <p className="translated-note">{getDetailCopy(locale).translated}</p>}
     <BookingLanguage offer={offer} locale={locale}/><PhotoCredit offer={offer} locale={locale} />
     <p className="scope-note">{copy.scopes[offer.scope]}</p>
-    <div className="card-bottom"><div>{price&&<><span className="price-label">{copy.reference}</span><strong><Price amount={price.amount} currency={price.currency} locale={locale}/></strong><small className="price-observed">{copy.priceDate}: {price.observedOn}</small>{isOldReferencePrice(price.observedOn)&&<small className="price-stale-note">{copy.stalePrice}</small>}</>}</div><button className="text-action" onClick={() => onOpen(offer)}>{actionLabel??copy.details}<Icon name="arrow" size={16} /></button></div>
+    <div className="card-bottom"><div>{price&&<><span className="price-label">{copy.reference}</span><strong><Price amount={price.amount} currency={price.currency} locale={locale}/></strong><small className="price-observed">{copy.priceDate}: {price.observedOn}</small></>}</div><button className="text-action card-cta" onClick={() => onOpen(offer)}>{actionLabel??copy.details}<Icon name="arrow" size={16} /></button></div>
     <AddToCart offer={offer} locale={locale}/>
   </article>;
 }
@@ -91,7 +90,7 @@ function OfferDialogContent({offer,locale,onSelect,bookingLabel}:{offer:PublicOf
       {offer.localizationStatus==='fallback'&&<p className="original-note">{copy.original}</p>}{offer.localizationStatus==='translated'&&<p className="translated-note">{getDetailCopy(locale).translated}</p>}
       {offer.localizationStatus==='translated'&&<details className="original-title"><summary>{getDetailCopy(locale).originalTitle}</summary><p lang={offer.originalTitleLocale}>{offer.originalTitle}</p><p>{getDetailCopy(locale).translationNote}</p></details>}
       <BookingLanguage offer={offer} locale={locale}/><p className="dialog-provider">{offer.provider.displayName}</p>
-      {offer.referencePrice&&<div className="dialog-price"><span>{copy.reference}</span><strong><Price amount={offer.referencePrice.amount} currency={offer.referencePrice.currency} locale={locale}/></strong><small>{copy.priceDate}: {offer.referencePrice.observedOn}</small>{isOldReferencePrice(offer.referencePrice.observedOn)&&<small className="price-stale-note">{copy.stalePrice}</small>}</div>}
+      {offer.referencePrice&&<div className="dialog-price"><span>{copy.reference}</span><strong><Price amount={offer.referencePrice.amount} currency={offer.referencePrice.currency} locale={locale}/></strong><small>{copy.priceDate}: {offer.referencePrice.observedOn}</small></div>}
       <AddToCart offer={offer} locale={locale}/><p className="fine-print">{copy.priceNote}</p><p className="fine-print">{copy.availability}</p>
       <button className="booking-guide-jump" onClick={()=>{const heading=document.getElementById('booking-guide-heading');heading?.scrollIntoView({block:'start'});heading?.focus({preventScroll:true});}}>{getBookingGuideCopy(locale).jump} ↓</button>
       <a className="primary-button booking-link" href={offer.href} target="_blank" rel="sponsored noopener noreferrer">{bookingLabel??copy.book}<Icon name="arrow" size={20}/></a>
